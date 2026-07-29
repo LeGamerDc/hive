@@ -84,6 +84,56 @@ func TestKeyJob_CloseDrainsQueuedTasks(t *testing.T) {
 	}
 }
 
+// TestKeyJob_DispatchConcurrentWithClose 验证关闭准入屏障：
+// 与 Close 竞争时，Dispatch 要么明确返回 ErrPoolClosed，要么其任务最终被执行。
+func TestKeyJob_DispatchConcurrentWithClose(t *testing.T) {
+	const (
+		rounds      = 200
+		dispatchers = 32
+	)
+
+	for round := 0; round < rounds; round++ {
+		p := New[int](WithMaxWorkers(8), WithQueueSize(dispatchers))
+
+		start := make(chan struct{})
+		var callers sync.WaitGroup
+		var accepted atomic.Int32
+		var ran atomic.Int32
+
+		for i := 0; i < dispatchers; i++ {
+			callers.Add(1)
+			go func(key int) {
+				defer callers.Done()
+				<-start
+
+				err := p.Dispatch(key%4, func() { ran.Add(1) })
+				switch err {
+				case nil:
+					accepted.Add(1)
+				case ErrPoolClosed:
+				default:
+					t.Errorf("round %d: Dispatch returned unexpected error: %v", round, err)
+				}
+			}(i)
+		}
+
+		close(start)
+		runtime.Gosched()
+		p.Close()
+		callers.Wait()
+
+		if err := p.WaitClose(5 * time.Second); err != nil {
+			t.Fatalf("round %d: WaitClose failed: %v", round, err)
+		}
+		if got, want := ran.Load(), accepted.Load(); got != want {
+			t.Fatalf("round %d: Dispatch 返回 nil 的任务被遗漏，executed=%d accepted=%d", round, got, want)
+		}
+		if got := p.TaskCount(); got != 0 {
+			t.Fatalf("round %d: TaskCount = %d, want 0", round, got)
+		}
+	}
+}
+
 // TestKeyJob_CloseDrainsBacklog 验证 drain 会把 per-key 积压也跑完，
 // 而不只是清空入口 channel。
 func TestKeyJob_CloseDrainsBacklog(t *testing.T) {
@@ -174,6 +224,56 @@ func TestKeyJob_WaitCloseTimeout(t *testing.T) {
 	close(block)
 	if err := p.WaitClose(5 * time.Second); err != nil {
 		t.Errorf("WaitClose after unblock failed: %v", err)
+	}
+}
+
+func TestKeyJob_WaitCloseAlreadySettledWithZeroTimeout(t *testing.T) {
+	p := New[int]()
+	if err := p.WaitClose(time.Second); err != nil {
+		t.Fatalf("initial WaitClose failed: %v", err)
+	}
+
+	for i := 0; i < 100; i++ {
+		if err := p.WaitClose(0); err != nil {
+			t.Fatalf("settled pool returned error with zero timeout: %v", err)
+		}
+	}
+}
+
+// TestKeyJob_WaitCloseTimeoutDoesNotLeaveWaiters 验证超时只让调用方返回，
+// 不会为每次调用额外留下一个等待 runDone 的 goroutine。
+func TestKeyJob_WaitCloseTimeoutDoesNotLeaveWaiters(t *testing.T) {
+	p := New[int](WithMaxWorkers(1), WithQueueSize(1))
+
+	started := make(chan struct{})
+	block := make(chan struct{})
+	if err := p.Dispatch(0, func() {
+		close(started)
+		<-block
+	}); err != nil {
+		t.Fatalf("Dispatch failed: %v", err)
+	}
+	<-started
+
+	before := runtime.NumGoroutine()
+	const attempts = 20
+	for i := 0; i < attempts; i++ {
+		if err := p.WaitClose(time.Millisecond); err != ErrTimeout {
+			close(block)
+			t.Fatalf("WaitClose #%d: expected ErrTimeout, got %v", i, err)
+		}
+	}
+
+	runtime.Gosched()
+	after := runtime.NumGoroutine()
+	if after > before+3 {
+		close(block)
+		t.Fatalf("WaitClose 超时残留等待者：before=%d after=%d", before, after)
+	}
+
+	close(block)
+	if err := p.WaitClose(5 * time.Second); err != nil {
+		t.Fatalf("WaitClose after unblock failed: %v", err)
 	}
 }
 
@@ -431,7 +531,7 @@ func TestKeyJob_NoGoroutineLeak(t *testing.T) {
 		}
 	}
 
-	// settled 的等待 goroutine 在 close(allDone) 之后才退出，给它一点收尾时间
+	// 给刚结束的调度器和 worker 一点时间完成 goroutine 注销
 	deadline := time.Now().Add(2 * time.Second)
 	var after int
 	for time.Now().Before(deadline) {
