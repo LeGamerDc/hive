@@ -10,7 +10,6 @@ import (
 	"github.com/google/uuid"
 )
 
-// TestNew 测试创建哈希环
 func TestNew(t *testing.T) {
 	nodes := map[string]string{
 		"node-1": "server1",
@@ -24,7 +23,6 @@ func TestNew(t *testing.T) {
 	}
 }
 
-// TestGet 测试基本查询功能
 func TestGet(t *testing.T) {
 	nodes := map[string]string{
 		"node-1": "server1",
@@ -33,7 +31,6 @@ func TestGet(t *testing.T) {
 	}
 	ring := New(nodes)
 
-	// 测试能获取到节点
 	val, ok := ring.Get("user:12345")
 	if !ok {
 		t.Error("Get() returned false, want true")
@@ -43,7 +40,6 @@ func TestGet(t *testing.T) {
 	}
 }
 
-// TestGetConsistency 测试一致性：相同 key 返回相同节点
 func TestGetConsistency(t *testing.T) {
 	nodes := map[string]string{
 		"node-1": "server1",
@@ -55,7 +51,6 @@ func TestGetConsistency(t *testing.T) {
 	key := "user:12345"
 	first, _ := ring.Get(key)
 
-	// 多次查询应返回相同结果
 	for i := 0; i < 100; i++ {
 		val, _ := ring.Get(key)
 		if val != first {
@@ -64,7 +59,6 @@ func TestGetConsistency(t *testing.T) {
 	}
 }
 
-// TestGetDistribution 测试不同 key 能分布到不同节点
 func TestGetDistribution(t *testing.T) {
 	nodes := map[string]string{
 		"node-1": "server1",
@@ -79,13 +73,11 @@ func TestGetDistribution(t *testing.T) {
 		seen[val] = true
 	}
 
-	// 1000 个 key 应该分布到多个节点
 	if len(seen) < 2 {
 		t.Errorf("Keys distributed to only %d nodes, want >= 2", len(seen))
 	}
 }
 
-// TestGetEmpty 测试空环
 func TestGetEmpty(t *testing.T) {
 	ring := New[string](nil)
 
@@ -101,14 +93,12 @@ func TestGetEmpty(t *testing.T) {
 	}
 }
 
-// TestGetSingleNode 测试单节点
 func TestGetSingleNode(t *testing.T) {
 	nodes := map[string]string{
 		"only-node": "single-server",
 	}
 	ring := New(nodes)
 
-	// 所有 key 都应路由到唯一的节点
 	for i := 0; i < 100; i++ {
 		val, ok := ring.Get("key:" + strconv.Itoa(i))
 		if !ok {
@@ -120,27 +110,23 @@ func TestGetSingleNode(t *testing.T) {
 	}
 }
 
-// TestWithReplicas 测试自定义虚拟节点数
 func TestWithReplicas(t *testing.T) {
 	nodes := map[string]string{
 		"node-1": "server1",
 		"node-2": "server2",
 	}
 
-	// 使用较少的虚拟节点
 	ring := New(nodes, WithReplicas(10))
 	if ring.Len() != 2 {
 		t.Errorf("Len() = %d, want 2", ring.Len())
 	}
 
-	// 验证功能正常
 	_, ok := ring.Get("test-key")
 	if !ok {
 		t.Error("Get() returned false")
 	}
 }
 
-// TestWithReplicasInvalid 测试无效的 replicas 值
 func TestWithReplicasInvalid(t *testing.T) {
 	nodes := map[string]string{
 		"node-1": "server1",
@@ -160,14 +146,12 @@ func TestWithReplicasInvalid(t *testing.T) {
 	}
 }
 
-// TestWithHashFunc 测试自定义哈希函数
 func TestWithHashFunc(t *testing.T) {
 	nodes := map[string]string{
 		"node-1": "server1",
 		"node-2": "server2",
 	}
 
-	// 使用带盐的哈希函数
 	salt := []byte("test-salt")
 	customHash := func(data []byte) uint32 {
 		h := fnv.New32a()
@@ -179,7 +163,6 @@ func TestWithHashFunc(t *testing.T) {
 	ring1 := New(nodes)
 	ring2 := New(nodes, WithHashFunc(customHash))
 
-	// 不同哈希函数可能产生不同的分布
 	key := "test-key"
 	val1, _ := ring1.Get(key)
 	val2, _ := ring2.Get(key)
@@ -190,7 +173,6 @@ func TestWithHashFunc(t *testing.T) {
 	}
 }
 
-// TestWithHashFuncNil 测试 nil 哈希函数
 func TestWithHashFuncNil(t *testing.T) {
 	nodes := map[string]string{
 		"node-1": "server1",
@@ -204,7 +186,6 @@ func TestWithHashFuncNil(t *testing.T) {
 	}
 }
 
-// TestDeterministic 测试确定性：相同输入产生相同的环
 func TestDeterministic(t *testing.T) {
 	nodes := map[string]string{
 		"node-1": "server1",
@@ -215,7 +196,6 @@ func TestDeterministic(t *testing.T) {
 	ring1 := New(nodes)
 	ring2 := New(nodes)
 
-	// 相同输入应产生相同分布
 	for i := 0; i < 100; i++ {
 		key := "key:" + strconv.Itoa(i)
 		val1, _ := ring1.Get(key)
@@ -226,7 +206,6 @@ func TestDeterministic(t *testing.T) {
 	}
 }
 
-// TestPointerValues 测试指针类型值
 func TestPointerValues(t *testing.T) {
 	type Server struct {
 		Name string
@@ -268,7 +247,6 @@ var keyPatterns = map[string]func(i int) string{
 	"uuid":         func(i int) string { return uuid.NewString() },
 }
 
-// distributionStats 计算分布统计信息
 type distributionStats struct {
 	mean   float64
 	stdDev float64
@@ -318,8 +296,7 @@ func calcStats(counts map[string]int) distributionStats {
 	}
 }
 
-// TestDistributionUniformity 测试分布均匀性
-// 这个测试输出详细的统计信息供人工分析
+// TestDistributionUniformity 输出各种节点/key 模式下的分布统计，供人工分析，不做断言。
 func TestDistributionUniformity(t *testing.T) {
 	if testing.Short() {
 		t.Skip("skipping distribution test in short mode")
@@ -340,7 +317,6 @@ func TestDistributionUniformity(t *testing.T) {
 			fmt.Printf("%-10s %10s %10s %10s %10s %10s\n", "Replicas", "Mean", "StdDev", "CV", "Min", "Max")
 
 			for _, replicas := range replicaCounts {
-				// 创建节点
 				nodes := make(map[string]string, nodeCount)
 				for i := 0; i < nodeCount; i++ {
 					nodeKey := nodePatternFunc(i)
@@ -349,7 +325,6 @@ func TestDistributionUniformity(t *testing.T) {
 
 				ring := New(nodes, WithReplicas(replicas))
 
-				// 统计分布
 				counts := make(map[string]int)
 				for i := 0; i < keyCount; i++ {
 					key := keyPatternFunc(i)
@@ -397,19 +372,19 @@ func benchmarkNew(b *testing.B, nodeCount int) {
 
 func BenchmarkGet(b *testing.B) {
 	nodes := make(map[string]string, 100)
-	for i := 0; i < 100; i++ {
+	for i := range 100 {
 		key := fmt.Sprintf("node-%d", i)
 		nodes[key] = key
 	}
 	ring := New(nodes)
 
 	keys := make([]string, 1000)
-	for i := 0; i < 1000; i++ {
+	for i := range 1000 {
 		keys[i] = fmt.Sprintf("key-%d", i)
 	}
 
 	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for i := range b.N {
 		ring.Get(keys[i%1000])
 	}
 }

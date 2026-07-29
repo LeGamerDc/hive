@@ -22,12 +22,10 @@ func TestCache_BasicOperations(t *testing.T) {
 		t.Errorf("Get(b) = %v, %v; want 2, true", v, ok)
 	}
 
-	// Test Len
 	if c.Len() != 3 {
 		t.Errorf("Len() = %d; want 3", c.Len())
 	}
 
-	// Test Get non-existent key
 	if _, ok := c.Get("nonexistent"); ok {
 		t.Error("Get(nonexistent) should return false")
 	}

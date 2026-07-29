@@ -1,6 +1,7 @@
 package keyjob
 
 import (
+	"runtime"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -10,14 +11,14 @@ import (
 func TestKeyJob_BasicDispatch(t *testing.T) {
 	p := New[int](WithMaxWorkers(4), WithQueueSize(100))
 
-	var counter int32
+	var counter atomic.Int32
 	var wg sync.WaitGroup
 
 	for i := 0; i < 100; i++ {
 		wg.Add(1)
 		key := i % 10 // 10 个不同的 key
 		err := p.Dispatch(key, func() {
-			atomic.AddInt32(&counter, 1)
+			counter.Add(1)
 			wg.Done()
 		})
 		if err != nil {
@@ -27,8 +28,8 @@ func TestKeyJob_BasicDispatch(t *testing.T) {
 
 	wg.Wait()
 
-	if counter != 100 {
-		t.Errorf("expected counter=100, got %d", counter)
+	if got := counter.Load(); got != 100 {
+		t.Errorf("expected counter=100, got %d", got)
 	}
 
 	if err := p.WaitClose(time.Second); err != nil {
@@ -39,95 +40,168 @@ func TestKeyJob_BasicDispatch(t *testing.T) {
 func TestKeyJob_DispatchAfterClose(t *testing.T) {
 	p := New[string](WithMaxWorkers(2))
 	p.Close()
+	p.Close() // 可重复调用
 
-	err := p.Dispatch("key", func() {})
-	if err != ErrPoolClosed {
+	if err := p.Dispatch("key", func() {}); err != ErrPoolClosed {
 		t.Errorf("expected ErrPoolClosed, got %v", err)
 	}
 }
 
-func TestKeyJob_QueueFull(t *testing.T) {
-	// 测试 QueueFull 的场景：快速派发大量任务直到队列满
-	// 由于 run goroutine 会不断从 channel 取任务，我们需要快速派发
-	p := New[int](WithMaxWorkers(1), WithQueueSize(5))
+// TestKeyJob_CloseDrainsQueuedTasks 验证核心关闭契约：
+// 所有 Dispatch 都先于 Close 返回时，已入队的任务一个都不能丢。
+//
+// 曾经的 bug：drain 进入时不先收干 taskCh 缓冲区就判定退出，而 run 的 select
+// 在 ctx.Done() 与 taskCh 同时就绪时随机选边，于是"Dispatch 全部返回 nil 之后再
+// Close"依然会静默丢任务。单轮命中概率低，靠多轮放大。
+func TestKeyJob_CloseDrainsQueuedTasks(t *testing.T) {
+	const (
+		rounds       = 300
+		tasksPerRun  = 8
+		waitDeadline = 5 * time.Second
+	)
 
-	// 用一个阻塞任务占住唯一的 worker
+	for i := 0; i < rounds; i++ {
+		p := New[int](WithMaxWorkers(4), WithQueueSize(64))
+
+		// 让调度器先停在 select 上，任务才会真正积在 channel 缓冲里
+		runtime.Gosched()
+		time.Sleep(200 * time.Microsecond)
+
+		var ran atomic.Int32
+		for j := 0; j < tasksPerRun; j++ {
+			if err := p.Dispatch(j, func() { ran.Add(1) }); err != nil {
+				t.Fatalf("round %d: Dispatch failed: %v", i, err)
+			}
+		}
+
+		// 此处所有 Dispatch 均已返回 nil，与 Close 无并发
+		if err := p.WaitClose(waitDeadline); err != nil {
+			t.Fatalf("round %d: WaitClose failed: %v", i, err)
+		}
+		if got := ran.Load(); got != tasksPerRun {
+			t.Fatalf("round %d: 已入队任务被丢弃，executed=%d want=%d", i, got, tasksPerRun)
+		}
+	}
+}
+
+// TestKeyJob_CloseDrainsBacklog 验证 drain 会把 per-key 积压也跑完，
+// 而不只是清空入口 channel。
+func TestKeyJob_CloseDrainsBacklog(t *testing.T) {
+	p := New[int](WithMaxWorkers(1), WithQueueSize(64))
+
 	started := make(chan struct{})
 	block := make(chan struct{})
-	err := p.Dispatch(0, func() {
+	var ran atomic.Int32
+
+	// 占住唯一的 worker，后续任务只能在 key 队列里排队
+	if err := p.Dispatch(0, func() {
 		close(started)
 		<-block
-	})
-	if err != nil {
-		t.Fatalf("first dispatch failed: %v", err)
+		ran.Add(1)
+	}); err != nil {
+		t.Fatalf("Dispatch failed: %v", err)
 	}
+	<-started
 
-	<-started // 等待任务开始执行
-
-	// 快速派发任务，直到失败
-	// 由于 worker 被阻塞，调度器无法调度新任务，所以 channel 会慢慢填满
-	var gotQueueFull bool
-	for i := 0; i < 1000; i++ {
-		err := p.Dispatch(i+1, func() {})
-		if err == ErrQueueFull {
-			gotQueueFull = true
-			break
-		}
-		if err != nil {
-			t.Fatalf("unexpected error: %v", err)
+	const backlog = 20
+	for i := 0; i < backlog; i++ {
+		if err := p.Dispatch(0, func() { ran.Add(1) }); err != nil {
+			t.Fatalf("Dispatch failed: %v", err)
 		}
 	}
 
-	if !gotQueueFull {
-		t.Log("Warning: could not trigger ErrQueueFull, run goroutine is processing too fast")
-	}
-
+	p.Close()
 	close(block)
+
 	if err := p.WaitClose(5 * time.Second); err != nil {
-		t.Errorf("WaitClose failed: %v", err)
+		t.Fatalf("WaitClose failed: %v", err)
+	}
+	if got := ran.Load(); got != backlog+1 {
+		t.Errorf("drain 未跑完积压任务，executed=%d want=%d", got, backlog+1)
+	}
+}
+
+// TestKeyJob_DispatchQueueFull 验证入口队列满时 Dispatch 立即失败而不是阻塞。
+//
+// 直接构造 KeyJob 而不经 New：调度器一旦运行就会不停地把 taskCh 搬进 per-key 队列，
+// 从外部很难稳定地把缓冲区打满，用 New 写出来的只能是概率性测试。
+func TestKeyJob_DispatchQueueFull(t *testing.T) {
+	const capacity = 4
+	p := &KeyJob[int]{taskCh: make(chan *task[int], capacity)}
+
+	for i := 0; i < capacity; i++ {
+		if err := p.Dispatch(i, func() {}); err != nil {
+			t.Fatalf("Dispatch #%d failed: %v", i, err)
+		}
+	}
+
+	done := make(chan error, 1)
+	go func() { done <- p.Dispatch(capacity, func() {}) }()
+
+	select {
+	case err := <-done:
+		if err != ErrQueueFull {
+			t.Errorf("expected ErrQueueFull, got %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("Dispatch 在队列满时阻塞了，应当立即返回 ErrQueueFull")
+	}
+
+	if got := p.TaskCount(); got != capacity {
+		t.Errorf("TaskCount = %d, want %d（失败的 Dispatch 不应计数）", got, capacity)
 	}
 }
 
 func TestKeyJob_WaitCloseTimeout(t *testing.T) {
 	p := New[int](WithMaxWorkers(1), WithQueueSize(10))
 
+	started := make(chan struct{})
 	block := make(chan struct{})
 	_ = p.Dispatch(0, func() {
-		<-block // 永久阻塞
+		close(started)
+		<-block
 	})
+	<-started
 
-	// 等待一小段时间让任务开始
-	time.Sleep(50 * time.Millisecond)
-
-	err := p.WaitClose(100 * time.Millisecond)
-	if err != ErrTimeout {
+	if err := p.WaitClose(50 * time.Millisecond); err != ErrTimeout {
 		t.Errorf("expected ErrTimeout, got %v", err)
 	}
+	// 超时后重复 WaitClose 仍应超时，且不会因为等待者被消费掉而误报 nil
+	if err := p.WaitClose(50 * time.Millisecond); err != ErrTimeout {
+		t.Errorf("second WaitClose: expected ErrTimeout, got %v", err)
+	}
 
-	close(block) // 释放阻塞
+	close(block)
+	if err := p.WaitClose(5 * time.Second); err != nil {
+		t.Errorf("WaitClose after unblock failed: %v", err)
+	}
 }
 
-// TestKeyJob_SerialExecution 测试同一个 key 的任务串行执行
+// TestKeyJob_SerialExecution 测试同一个 key 的任务串行执行且保持 FIFO
 func TestKeyJob_SerialExecution(t *testing.T) {
 	p := New[string](WithMaxWorkers(8), WithQueueSize(1000))
 
 	const key = "serial-key"
 	const taskCount = 100
 
-	// 记录执行顺序
 	var mu sync.Mutex
 	executionOrder := make([]int, 0, taskCount)
+
+	var inFlight atomic.Int32
+	var overlapped atomic.Bool
 
 	var wg sync.WaitGroup
 	for i := 0; i < taskCount; i++ {
 		wg.Add(1)
 		idx := i
 		err := p.Dispatch(key, func() {
-			// 模拟一些工作
-			time.Sleep(time.Microsecond * 10)
+			if inFlight.Add(1) > 1 {
+				overlapped.Store(true)
+			}
 			mu.Lock()
 			executionOrder = append(executionOrder, idx)
 			mu.Unlock()
+			inFlight.Add(-1)
 			wg.Done()
 		})
 		if err != nil {
@@ -137,7 +211,9 @@ func TestKeyJob_SerialExecution(t *testing.T) {
 
 	wg.Wait()
 
-	// 验证执行顺序严格递增
+	if overlapped.Load() {
+		t.Error("同一 key 的任务发生了重叠执行")
+	}
 	for i := 0; i < len(executionOrder); i++ {
 		if executionOrder[i] != i {
 			t.Errorf("expected order %d at position %d, got %d", i, i, executionOrder[i])
@@ -151,54 +227,66 @@ func TestKeyJob_SerialExecution(t *testing.T) {
 	}
 }
 
-// TestKeyJob_DifferentKeysParallel 测试不同 key 可以并发执行
-func TestKeyJob_DifferentKeysParallel(t *testing.T) {
-	p := New[int](WithMaxWorkers(4), WithQueueSize(100))
+// TestKeyJob_MaxWorkers 验证不同 key 能并发，且并发数不超过 MaxWorkers
+func TestKeyJob_MaxWorkers(t *testing.T) {
+	const maxWorkers = 4
+	const keys = 16
 
-	// 4 个不同的 key，每个 key 一个任务
-	var running int32
-	var maxRunning int32
+	p := New[int](WithMaxWorkers(maxWorkers), WithQueueSize(100))
+
+	var running atomic.Int32
+	var peak atomic.Int32
+	var exceeded atomic.Bool
+
+	release := make(chan struct{})
 	var wg sync.WaitGroup
 
-	for i := 0; i < 4; i++ {
+	for i := 0; i < keys; i++ {
 		wg.Add(1)
-		key := i
-		_ = p.Dispatch(key, func() {
-			cur := atomic.AddInt32(&running, 1)
-			// 更新最大并发数
+		_ = p.Dispatch(i, func() {
+			cur := running.Add(1)
+			if cur > maxWorkers {
+				exceeded.Store(true)
+			}
 			for {
-				old := atomic.LoadInt32(&maxRunning)
-				if cur <= old || atomic.CompareAndSwapInt32(&maxRunning, old, cur) {
+				old := peak.Load()
+				if cur <= old || peak.CompareAndSwap(old, cur) {
 					break
 				}
 			}
-			time.Sleep(100 * time.Millisecond) // 确保有足够时间并发
-			atomic.AddInt32(&running, -1)
+			<-release
+			running.Add(-1)
 			wg.Done()
 		})
 	}
 
+	// 等到 worker 额度被占满，再一次性放行
+	deadline := time.Now().Add(5 * time.Second)
+	for running.Load() < maxWorkers && time.Now().Before(deadline) {
+		runtime.Gosched()
+	}
+	if got := running.Load(); got != maxWorkers {
+		t.Errorf("并发未达到 MaxWorkers，running=%d want=%d", got, maxWorkers)
+	}
+	close(release)
 	wg.Wait()
 
-	if maxRunning < 2 {
-		t.Errorf("expected parallel execution (maxRunning >= 2), got %d", maxRunning)
+	if exceeded.Load() {
+		t.Errorf("并发超过 MaxWorkers，peak=%d", peak.Load())
 	}
-	t.Logf("max concurrent workers: %d", maxRunning)
 
-	if err := p.WaitClose(time.Second); err != nil {
+	if err := p.WaitClose(5 * time.Second); err != nil {
 		t.Errorf("WaitClose failed: %v", err)
 	}
 }
 
-// TestKeyJob_MixedKeys 测试混合 key 的任务
+// TestKeyJob_MixedKeys 多 key 交错派发时，各 key 内部仍分别保持 FIFO
 func TestKeyJob_MixedKeys(t *testing.T) {
 	p := New[int](WithMaxWorkers(4), WithQueueSize(1000))
 
-	// 多个 key，每个 key 多个任务
-	keyCount := 5
-	taskPerKey := 20
+	const keyCount = 5
+	const taskPerKey = 20
 
-	// 记录每个 key 的执行顺序，使用独立的 slice 避免 map 并发访问
 	type keyOrder struct {
 		mu    sync.Mutex
 		order []int
@@ -213,20 +301,20 @@ func TestKeyJob_MixedKeys(t *testing.T) {
 		for i := 0; i < taskPerKey; i++ {
 			wg.Add(1)
 			k, idx := key, i
-			_ = p.Dispatch(k, func() {
-				time.Sleep(time.Microsecond * 10)
+			if err := p.Dispatch(k, func() {
 				ko := orders[k]
 				ko.mu.Lock()
 				ko.order = append(ko.order, idx)
 				ko.mu.Unlock()
 				wg.Done()
-			})
+			}); err != nil {
+				t.Fatalf("Dispatch failed: %v", err)
+			}
 		}
 	}
 
 	wg.Wait()
 
-	// 验证每个 key 的执行顺序严格递增
 	for key := 0; key < keyCount; key++ {
 		order := orders[key].order
 		if len(order) != taskPerKey {
@@ -246,106 +334,138 @@ func TestKeyJob_MixedKeys(t *testing.T) {
 	}
 }
 
+// TestKeyJob_PanicHandler 验证 panic 被交给 handler，且同 key 的后续任务照常执行
 func TestKeyJob_PanicHandler(t *testing.T) {
-	var panicKey any
-	var panicValue any
-	var panicMu sync.Mutex
+	type panicRecord struct {
+		key   any
+		value any
+	}
+	panics := make(chan panicRecord, 1)
 
 	p := New[string](
 		WithMaxWorkers(1),
 		WithQueueSize(10),
 		WithPanicHandler(func(key any, v any) {
-			panicMu.Lock()
-			panicKey = key
-			panicValue = v
-			panicMu.Unlock()
+			panics <- panicRecord{key: key, value: v}
 		}),
 	)
 
-	done := make(chan struct{})
-	_ = p.Dispatch("panic-key", func() {
-		defer close(done)
-		panic("test panic")
-	})
+	next := make(chan struct{})
+	_ = p.Dispatch("panic-key", func() { panic("test panic") })
+	_ = p.Dispatch("panic-key", func() { close(next) })
 
-	<-done
-	time.Sleep(10 * time.Millisecond) // 等待 panic handler 执行
+	select {
+	case rec := <-panics:
+		if rec.key != "panic-key" {
+			t.Errorf("expected panic key 'panic-key', got %v", rec.key)
+		}
+		if rec.value != "test panic" {
+			t.Errorf("expected panic value 'test panic', got %v", rec.value)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("panic handler 未被调用")
+	}
 
-	panicMu.Lock()
-	if panicKey != "panic-key" {
-		t.Errorf("expected panic key 'panic-key', got %v", panicKey)
+	select {
+	case <-next:
+	case <-time.After(time.Second):
+		t.Fatal("panic 之后同 key 的任务未继续执行")
 	}
-	if panicValue != "test panic" {
-		t.Errorf("expected panic value 'test panic', got %v", panicValue)
-	}
-	panicMu.Unlock()
 
 	if err := p.WaitClose(time.Second); err != nil {
 		t.Errorf("WaitClose failed: %v", err)
 	}
 }
 
-func TestKeyJob_StringKey(t *testing.T) {
-	p := New[string](WithMaxWorkers(4), WithQueueSize(100))
+// TestKeyJob_PanicSilentRecovery 未设置 handler 时 panic 被静默恢复，不拖垮进程和后续任务
+func TestKeyJob_PanicSilentRecovery(t *testing.T) {
+	p := New[string](WithMaxWorkers(1), WithQueueSize(10))
 
-	var counter int32
-	var wg sync.WaitGroup
+	next := make(chan struct{})
+	_ = p.Dispatch("k", func() { panic("silent") })
+	_ = p.Dispatch("k", func() { close(next) })
 
-	keys := []string{"user:1", "user:2", "order:1", "order:2"}
-	for i := 0; i < 100; i++ {
-		wg.Add(1)
-		key := keys[i%len(keys)]
-		err := p.Dispatch(key, func() {
-			atomic.AddInt32(&counter, 1)
-			wg.Done()
-		})
-		if err != nil {
-			t.Fatalf("Dispatch failed: %v", err)
-		}
-	}
-
-	wg.Wait()
-
-	if counter != 100 {
-		t.Errorf("expected counter=100, got %d", counter)
+	select {
+	case <-next:
+	case <-time.After(time.Second):
+		t.Fatal("静默恢复后任务未继续执行")
 	}
 
 	if err := p.WaitClose(time.Second); err != nil {
 		t.Errorf("WaitClose failed: %v", err)
 	}
+}
+
+// TestKeyJob_OptionNormalization 非法配置必须被修正而不是 panic
+func TestKeyJob_OptionNormalization(t *testing.T) {
+	p := New[int](WithMaxWorkers(0), WithQueueSize(-1))
+	defer func() { _ = p.WaitClose(time.Second) }()
+
+	if p.config.maxWorkers != 1 {
+		t.Errorf("maxWorkers = %d, want 1", p.config.maxWorkers)
+	}
+	if p.config.queueSize != 0 {
+		t.Errorf("queueSize = %d, want 0", p.config.queueSize)
+	}
+	if got := cap(p.doneCh); got != 1 {
+		t.Errorf("cap(doneCh) = %d, want 1", got)
+	}
+}
+
+// TestKeyJob_NoGoroutineLeak 关闭后不残留调度器 / 等待者 goroutine
+func TestKeyJob_NoGoroutineLeak(t *testing.T) {
+	before := runtime.NumGoroutine()
+
+	for i := 0; i < 20; i++ {
+		p := New[int](WithMaxWorkers(2), WithQueueSize(16))
+		var wg sync.WaitGroup
+		for j := 0; j < 8; j++ {
+			wg.Add(1)
+			if err := p.Dispatch(j%3, wg.Done); err != nil {
+				t.Fatalf("Dispatch failed: %v", err)
+			}
+		}
+		wg.Wait()
+		if err := p.WaitClose(5 * time.Second); err != nil {
+			t.Fatalf("WaitClose failed: %v", err)
+		}
+	}
+
+	// settled 的等待 goroutine 在 close(allDone) 之后才退出，给它一点收尾时间
+	deadline := time.Now().Add(2 * time.Second)
+	var after int
+	for time.Now().Before(deadline) {
+		runtime.Gosched()
+		after = runtime.NumGoroutine()
+		if after <= before+2 {
+			return
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Errorf("goroutine 泄漏：before=%d after=%d", before, after)
 }
 
 // Benchmark 测试调度开销
 func BenchmarkKeyJob_Dispatch(b *testing.B) {
-	p := New[int](WithMaxWorkers(8), WithQueueSize(int32(b.N)))
-
-	var wg sync.WaitGroup
-	wg.Add(b.N)
-
-	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		key := i % 100 // 100 个不同的 key
-		_ = p.Dispatch(key, func() {
-			wg.Done()
-		})
-	}
-	wg.Wait()
-	b.StopTimer()
-
-	_ = p.WaitClose(time.Minute)
+	benchmarkDispatch(b, 100)
 }
 
 func BenchmarkKeyJob_DispatchSingleKey(b *testing.B) {
-	p := New[int](WithMaxWorkers(8), WithQueueSize(int32(b.N)))
+	benchmarkDispatch(b, 1)
+}
 
+func benchmarkDispatch(b *testing.B, keys int) {
+	p := New[int](WithMaxWorkers(8), WithQueueSize(1<<16))
 	var wg sync.WaitGroup
-	wg.Add(b.N)
 
+	b.ReportAllocs()
 	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		_ = p.Dispatch(0, func() { // 单一 key，完全串行
-			wg.Done()
-		})
+	for i := 0; b.Loop(); i++ {
+		wg.Add(1)
+		// 队列满时让出 CPU 重试：稳态吞吐受调度器消费速度限制，这是真实形状
+		for p.Dispatch(i%keys, wg.Done) == ErrQueueFull {
+			runtime.Gosched()
+		}
 	}
 	wg.Wait()
 	b.StopTimer()
@@ -354,20 +474,19 @@ func BenchmarkKeyJob_DispatchSingleKey(b *testing.B) {
 }
 
 func BenchmarkKeyJob_DispatchParallel(b *testing.B) {
-	p := New[int](WithMaxWorkers(8), WithQueueSize(int32(b.N*10)))
-
+	p := New[int](WithMaxWorkers(8), WithQueueSize(1<<16))
 	var wg sync.WaitGroup
-	wg.Add(b.N)
+	var keyCounter atomic.Int32
 
-	var keyCounter int32
-
+	b.ReportAllocs()
 	b.ResetTimer()
 	b.RunParallel(func(pb *testing.PB) {
 		for pb.Next() {
-			key := int(atomic.AddInt32(&keyCounter, 1) % 100)
-			_ = p.Dispatch(key, func() {
-				wg.Done()
-			})
+			key := int(keyCounter.Add(1) % 100)
+			wg.Add(1)
+			for p.Dispatch(key, wg.Done) == ErrQueueFull {
+				runtime.Gosched()
+			}
 		}
 	})
 	wg.Wait()

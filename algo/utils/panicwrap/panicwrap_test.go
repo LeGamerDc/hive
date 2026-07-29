@@ -399,7 +399,6 @@ func TestRetry_ZeroDelay(t *testing.T) {
 	if attempts != 3 {
 		t.Errorf("attempts = %d, want 3", attempts)
 	}
-	// 零延迟应该很快完成
 	if elapsed > 100*time.Millisecond {
 		t.Errorf("elapsed = %v, expected < 100ms", elapsed)
 	}

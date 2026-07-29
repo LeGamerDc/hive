@@ -1,11 +1,24 @@
 package last
 
 import (
+	"runtime"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
 )
+
+const waitTimeout = 5 * time.Second
+
+// waitClosed 等待 ch 关闭，超时即失败
+func waitClosed(t *testing.T, ch <-chan struct{}, what string) {
+	t.Helper()
+	select {
+	case <-ch:
+	case <-time.After(waitTimeout):
+		t.Fatalf("%s：超时未发生", what)
+	}
+}
 
 // =============================================================================
 // Last 测试
@@ -15,194 +28,212 @@ func TestLast_BasicExecution(t *testing.T) {
 	l := New()
 
 	executed := make(chan struct{})
-	l.Do(func() {
-		close(executed)
-	})
+	l.Do(func() { close(executed) })
 
-	select {
-	case <-executed:
-		// 成功
-	case <-time.After(time.Second):
-		t.Fatal("任务未执行")
-	}
+	waitClosed(t, executed, "任务未执行")
 }
 
-func TestLast_Deduplication(t *testing.T) {
+// TestLast_ZeroValueUsable 文档承诺零值可用（等价于不带 Option 的 New）
+func TestLast_ZeroValueUsable(t *testing.T) {
+	var l Last
+
+	executed := make(chan struct{})
+	l.Do(func() { close(executed) })
+
+	waitClosed(t, executed, "零值 Last 未执行任务")
+}
+
+// TestLast_LastSubmissionAlwaysRuns 确定性验证核心契约：
+// 中间提交可以被丢弃，但最后一次提交必被执行，且总执行次数远小于提交次数。
+//
+// 用一个卡住的首任务把 worker 占死，期间提交的 N-1 个任务全部落在同一个槽位上互相覆盖；
+// 放行后只可能再跑最后一个。因此执行次数恒为 2，无需依赖 sleep 猜时序。
+func TestLast_LastSubmissionAlwaysRuns(t *testing.T) {
 	l := New()
 
+	firstStarted := make(chan struct{})
+	release := make(chan struct{})
+	var executed atomic.Int32
 	var lastValue atomic.Int32
-	var executionCount atomic.Int32
-	done := make(chan struct{})
 
-	// 快速提交多个任务
-	for i := 0; i < 100; i++ {
+	l.Do(func() {
+		executed.Add(1)
+		close(firstStarted)
+		<-release
+	})
+	waitClosed(t, firstStarted, "首个任务未开始执行")
+
+	const submissions = 100
+	done := make(chan struct{})
+	for i := 1; i <= submissions; i++ {
 		idx := int32(i)
 		l.Do(func() {
-			executionCount.Add(1)
+			executed.Add(1)
 			lastValue.Store(idx)
-			time.Sleep(10 * time.Millisecond)
-			if idx == 99 {
+			if idx == submissions {
 				close(done)
 			}
 		})
 	}
 
-	select {
-	case <-done:
-		// 成功
-	case <-time.After(5 * time.Second):
-		t.Fatal("任务执行超时")
-	}
+	close(release)
+	waitClosed(t, done, "最后一次提交未被执行")
 
-	// 等待所有任务完成
-	time.Sleep(50 * time.Millisecond)
-
-	count := executionCount.Load()
-	if count >= 100 {
-		t.Errorf("期望任务被去重，但执行了 %d 次", count)
+	if got := executed.Load(); got != 2 {
+		t.Errorf("期望恰好执行 2 次（首个 + 最后一个），实际 %d 次", got)
 	}
-	t.Logf("100 个任务去重后执行了 %d 次", count)
+	if got := lastValue.Load(); got != submissions {
+		t.Errorf("最后执行的任务应为 #%d，实际为 #%d", submissions, got)
+	}
 }
 
-func TestLast_SerialExecution(t *testing.T) {
+// TestLast_NoOverlap 无论并发提交多密集，任务都不能重叠执行（worker 恒为 1 个）
+func TestLast_NoOverlap(t *testing.T) {
 	l := New()
 
-	var running atomic.Int32
-	var maxConcurrent atomic.Int32
-	var wg sync.WaitGroup
+	var inFlight atomic.Int32
+	var overlapped atomic.Bool
+	var executed atomic.Int32
 
-	for i := 0; i < 10; i++ {
-		wg.Add(1)
-		l.Do(func() {
-			defer wg.Done()
-			current := running.Add(1)
-			// 记录最大并发数
-			for {
-				old := maxConcurrent.Load()
-				if current <= old || maxConcurrent.CompareAndSwap(old, current) {
-					break
-				}
-			}
-			time.Sleep(5 * time.Millisecond)
-			running.Add(-1)
-		})
-	}
+	const goroutines = 10
+	const perGoroutine = 100
 
-	// 等待足够的时间让任务执行
-	time.Sleep(200 * time.Millisecond)
-
-	if max := maxConcurrent.Load(); max > 1 {
-		t.Errorf("期望串行执行，但最大并发数为 %d", max)
-	}
-}
-
-func TestLast_NilFunction(t *testing.T) {
-	l := New()
-
-	// 不应该 panic
-	l.Do(nil)
-
-	executed := make(chan struct{})
-	l.Do(func() {
-		close(executed)
-	})
-
-	select {
-	case <-executed:
-		// 成功
-	case <-time.After(time.Second):
-		t.Fatal("任务未执行")
-	}
-}
-
-func TestLast_PanicRecovery(t *testing.T) {
-	var panicValue atomic.Value
-	l := New(WithPanicHandler(func(r any) {
-		panicValue.Store(r)
-	}))
-
-	done := make(chan struct{})
-
-	// 第一个任务 panic
-	l.Do(func() {
-		panic("test panic")
-	})
-
-	// 等待 panic 处理
-	time.Sleep(50 * time.Millisecond)
-
-	// 第二个任务应该正常执行
-	l.Do(func() {
-		close(done)
-	})
-
-	select {
-	case <-done:
-		// 成功
-	case <-time.After(time.Second):
-		t.Fatal("panic 后任务未继续执行")
-	}
-
-	if v := panicValue.Load(); v != "test panic" {
-		t.Errorf("期望 panic 值为 'test panic'，实际为 %v", v)
-	}
-}
-
-func TestLast_PanicSilentRecovery(t *testing.T) {
-	l := New() // 无 panic handler
-
-	done := make(chan struct{})
-
-	// 第一个任务 panic
-	l.Do(func() {
-		panic("silent panic")
-	})
-
-	// 等待 panic 处理
-	time.Sleep(50 * time.Millisecond)
-
-	// 第二个任务应该正常执行
-	l.Do(func() {
-		close(done)
-	})
-
-	select {
-	case <-done:
-		// 成功
-	case <-time.After(time.Second):
-		t.Fatal("静默恢复后任务未继续执行")
-	}
-}
-
-func TestLast_ConcurrentDo(t *testing.T) {
-	l := New()
-
-	var executionCount atomic.Int32
-	var wg sync.WaitGroup
-
-	// 多个 goroutine 并发调用 Do
-	for i := 0; i < 10; i++ {
-		wg.Add(1)
+	var submitters sync.WaitGroup
+	for range goroutines {
+		submitters.Add(1)
 		go func() {
-			defer wg.Done()
-			for j := 0; j < 100; j++ {
+			defer submitters.Done()
+			for range perGoroutine {
 				l.Do(func() {
-					executionCount.Add(1)
-					time.Sleep(time.Millisecond)
+					if inFlight.Add(1) > 1 {
+						overlapped.Store(true)
+					}
+					executed.Add(1)
+					inFlight.Add(-1)
 				})
 			}
 		}()
 	}
+	submitters.Wait()
 
-	wg.Wait()
-	// 等待任务执行完成
-	time.Sleep(200 * time.Millisecond)
+	// 最后一次提交必被执行，用一个哨兵任务确认队列已排空
+	drained := make(chan struct{})
+	l.Do(func() { close(drained) })
+	waitClosed(t, drained, "哨兵任务未执行")
 
-	count := executionCount.Load()
-	if count >= 1000 {
-		t.Errorf("期望任务被去重，但执行了 %d 次（共提交 1000 次）", count)
+	if overlapped.Load() {
+		t.Error("任务发生了重叠执行，Last 的并发度必须恒为 1")
 	}
-	t.Logf("1000 个并发任务去重后执行了 %d 次", count)
+	total := int32(goroutines * perGoroutine)
+	if got := executed.Load(); got >= total {
+		t.Errorf("期望任务被去重，但执行了 %d 次（共提交 %d 次）", got, total)
+	} else {
+		t.Logf("%d 个并发提交去重后执行了 %d 次", total, got)
+	}
+}
+
+// TestLast_WorkerExitsWhenIdle 文档承诺「空闲的 Last 不占 goroutine」，
+// 且 worker 退出后下一次 Do 能重新把它拉起来。
+func TestLast_WorkerExitsWhenIdle(t *testing.T) {
+	l := New()
+
+	before := runtime.NumGoroutine()
+
+	for range 5 {
+		executed := make(chan struct{})
+		l.Do(func() { close(executed) })
+		waitClosed(t, executed, "任务未执行")
+	}
+
+	// 任务返回与 worker 退出之间有一小段窗口，轮询等它落地
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		l.mu.Lock()
+		running := l.worker
+		l.mu.Unlock()
+		if !running && runtime.NumGoroutine() <= before {
+			return
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+
+	l.mu.Lock()
+	running := l.worker
+	l.mu.Unlock()
+	t.Errorf("空闲后 worker 未退出：worker=%v goroutines before=%d after=%d",
+		running, before, runtime.NumGoroutine())
+}
+
+// TestLast_NilFunction nil 任务被忽略，且不会清空已有的待执行任务
+func TestLast_NilFunction(t *testing.T) {
+	l := New()
+
+	l.Do(nil) // 不应 panic
+
+	firstStarted := make(chan struct{})
+	release := make(chan struct{})
+	l.Do(func() {
+		close(firstStarted)
+		<-release
+	})
+	waitClosed(t, firstStarted, "首个任务未开始执行")
+
+	pending := make(chan struct{})
+	l.Do(func() { close(pending) })
+	l.Do(nil) // 不得把上面这个待执行任务顶掉
+
+	close(release)
+	waitClosed(t, pending, "Do(nil) 清空了待执行任务")
+}
+
+// TestLast_PanicRecovery panic 交给 handler，且同一个 worker 继续处理已排队的下一个任务
+func TestLast_PanicRecovery(t *testing.T) {
+	panics := make(chan any, 1)
+	l := New(WithPanicHandler(func(r any) { panics <- r }))
+
+	firstStarted := make(chan struct{})
+	release := make(chan struct{})
+	l.Do(func() {
+		close(firstStarted)
+		<-release
+		panic("test panic")
+	})
+	waitClosed(t, firstStarted, "首个任务未开始执行")
+
+	// 在 panic 发生前就排好队，确保验证的是「同一个 worker 继续跑」而非「重新拉起」
+	next := make(chan struct{})
+	l.Do(func() { close(next) })
+	close(release)
+
+	select {
+	case r := <-panics:
+		if r != "test panic" {
+			t.Errorf("期望 panic 值为 'test panic'，实际为 %v", r)
+		}
+	case <-time.After(waitTimeout):
+		t.Fatal("panic handler 未被调用")
+	}
+	waitClosed(t, next, "panic 后已排队的任务未继续执行")
+}
+
+// TestLast_PanicSilentRecovery 未设置 handler 时 panic 被静默恢复，worker 不死
+func TestLast_PanicSilentRecovery(t *testing.T) {
+	l := New()
+
+	firstStarted := make(chan struct{})
+	release := make(chan struct{})
+	l.Do(func() {
+		close(firstStarted)
+		<-release
+		panic("silent panic")
+	})
+	waitClosed(t, firstStarted, "首个任务未开始执行")
+
+	next := make(chan struct{})
+	l.Do(func() { close(next) })
+	close(release)
+
+	waitClosed(t, next, "静默恢复后任务未继续执行")
 }
 
 // =============================================================================
@@ -212,275 +243,231 @@ func TestLast_ConcurrentDo(t *testing.T) {
 func TestVipLast_BasicExecution(t *testing.T) {
 	l := NewVip()
 
+	normalDone := make(chan struct{})
+	l.Do(func() { close(normalDone) })
+	waitClosed(t, normalDone, "normal 任务未执行")
+
+	vipDone := make(chan struct{})
+	l.DoVip(func() { close(vipDone) })
+	waitClosed(t, vipDone, "vip 任务未执行")
+}
+
+// TestVipLast_ZeroValueUsable 文档承诺零值可用
+func TestVipLast_ZeroValueUsable(t *testing.T) {
+	var l VipLast
+
 	executed := make(chan struct{})
+	l.DoVip(func() { close(executed) })
+
+	waitClosed(t, executed, "零值 VipLast 未执行任务")
+}
+
+// TestVipLast_VipDropsPendingNormal DoVip 顶掉待执行的 normal 任务
+func TestVipLast_VipDropsPendingNormal(t *testing.T) {
+	l := NewVip()
+
+	firstStarted := make(chan struct{})
+	release := make(chan struct{})
 	l.Do(func() {
-		close(executed)
+		close(firstStarted)
+		<-release
 	})
-
-	select {
-	case <-executed:
-		// 成功
-	case <-time.After(time.Second):
-		t.Fatal("任务未执行")
-	}
-}
-
-func TestVipLast_VipBasicExecution(t *testing.T) {
-	l := NewVip()
-
-	executed := make(chan struct{})
-	l.DoVip(func() {
-		close(executed)
-	})
-
-	select {
-	case <-executed:
-		// 成功
-	case <-time.After(time.Second):
-		t.Fatal("VIP 任务未执行")
-	}
-}
-
-func TestVipLast_VipOverridesAll(t *testing.T) {
-	l := NewVip()
+	waitClosed(t, firstStarted, "首个任务未开始执行")
 
 	var normalExecuted atomic.Bool
-	var vipExecuted atomic.Bool
-	done := make(chan struct{})
+	l.Do(func() { normalExecuted.Store(true) })
 
-	// 提交一个阻塞任务
-	l.Do(func() {
-		time.Sleep(50 * time.Millisecond)
-	})
+	vipDone := make(chan struct{})
+	l.DoVip(func() { close(vipDone) })
 
-	// 提交普通任务
-	l.Do(func() {
-		normalExecuted.Store(true)
-	})
+	close(release)
+	waitClosed(t, vipDone, "VIP 任务未执行")
 
-	// 提交 VIP 任务，应该覆盖普通任务
-	l.DoVip(func() {
-		vipExecuted.Store(true)
-		close(done)
-	})
-
-	select {
-	case <-done:
-		// 成功
-	case <-time.After(time.Second):
-		t.Fatal("任务执行超时")
-	}
-
-	// 等待所有任务完成
-	time.Sleep(100 * time.Millisecond)
+	// vip 之后队列已空，此时补一个哨兵确认没有残留的 normal 任务
+	drained := make(chan struct{})
+	l.Do(func() { close(drained) })
+	waitClosed(t, drained, "哨兵任务未执行")
 
 	if normalExecuted.Load() {
-		t.Error("普通任务不应该被执行（应被 VIP 覆盖）")
-	}
-	if !vipExecuted.Load() {
-		t.Error("VIP 任务应该被执行")
+		t.Error("待执行的 normal 任务应被 DoVip 顶掉")
 	}
 }
 
-func TestVipLast_NormalOnlyOverridesNormal(t *testing.T) {
+// TestVipLast_NormalDoesNotTouchVip Do 只覆盖 normal 槽，不影响 vip 槽
+func TestVipLast_NormalDoesNotTouchVip(t *testing.T) {
 	l := NewVip()
 
+	firstStarted := make(chan struct{})
+	release := make(chan struct{})
+	l.Do(func() {
+		close(firstStarted)
+		<-release
+	})
+	waitClosed(t, firstStarted, "首个任务未开始执行")
+
 	var vipExecuted atomic.Bool
-	var normalExecuted atomic.Bool
-	done := make(chan struct{})
+	l.DoVip(func() { vipExecuted.Store(true) })
 
-	// 提交一个阻塞任务
-	l.Do(func() {
-		time.Sleep(50 * time.Millisecond)
-	})
+	normalDone := make(chan struct{})
+	l.Do(func() { close(normalDone) })
 
-	// 提交 VIP 任务
-	l.DoVip(func() {
-		vipExecuted.Store(true)
-	})
-
-	// 提交普通任务，不应该覆盖 VIP
-	l.Do(func() {
-		normalExecuted.Store(true)
-		close(done)
-	})
-
-	select {
-	case <-done:
-		// 成功
-	case <-time.After(time.Second):
-		t.Fatal("任务执行超时")
-	}
-
-	// 等待所有任务完成
-	time.Sleep(100 * time.Millisecond)
+	close(release)
+	waitClosed(t, normalDone, "normal 任务未执行")
 
 	if !vipExecuted.Load() {
-		t.Error("VIP 任务应该被执行")
-	}
-	if !normalExecuted.Load() {
-		t.Error("普通任务应该被执行（在 VIP 之后）")
+		t.Error("vip 任务不应被后续的 Do 影响")
 	}
 }
 
+// TestVipLast_VipPriority vip 槽优先于 normal 槽出队
 func TestVipLast_VipPriority(t *testing.T) {
 	l := NewVip()
 
-	var order []string
 	var mu sync.Mutex
-	done := make(chan struct{})
+	var order []string
+	record := func(s string) {
+		mu.Lock()
+		order = append(order, s)
+		mu.Unlock()
+	}
+
 	firstStarted := make(chan struct{})
-
-	// 提交一个阻塞任务，确保它开始执行
+	release := make(chan struct{})
 	l.Do(func() {
-		close(firstStarted) // 通知已开始执行
-		time.Sleep(50 * time.Millisecond)
-		mu.Lock()
-		order = append(order, "first")
-		mu.Unlock()
+		close(firstStarted)
+		<-release
+		record("first")
 	})
+	waitClosed(t, firstStarted, "首个任务未开始执行")
 
-	// 等待第一个任务开始执行
-	<-firstStarted
+	// 三次提交都发生在 worker 被卡住期间，顺序完全确定：
+	// normal 被 vip 顶掉，vip 先跑，随后的 normal2 排在其后
+	l.Do(func() { record("normal") })
+	l.DoVip(func() { record("vip") })
 
-	// 提交普通任务
+	done := make(chan struct{})
 	l.Do(func() {
-		mu.Lock()
-		order = append(order, "normal")
-		mu.Unlock()
-	})
-
-	// 提交 VIP 任务
-	l.DoVip(func() {
-		mu.Lock()
-		order = append(order, "vip")
-		mu.Unlock()
-	})
-
-	// 再提交普通任务
-	l.Do(func() {
-		mu.Lock()
-		order = append(order, "normal2")
-		mu.Unlock()
+		record("normal2")
 		close(done)
 	})
 
-	select {
-	case <-done:
-		// 成功
-	case <-time.After(time.Second):
-		t.Fatal("任务执行超时")
-	}
-
-	// 等待所有任务完成
-	time.Sleep(100 * time.Millisecond)
+	close(release)
+	waitClosed(t, done, "任务执行超时")
 
 	mu.Lock()
 	defer mu.Unlock()
-
-	// 预期顺序：first, vip, normal2（中间的 normal 被 vip 覆盖）
 	expected := []string{"first", "vip", "normal2"}
 	if len(order) != len(expected) {
-		t.Errorf("执行顺序不正确，期望 %v，实际 %v", expected, order)
-		return
+		t.Fatalf("执行顺序不正确，期望 %v，实际 %v", expected, order)
 	}
 	for i, v := range expected {
 		if order[i] != v {
-			t.Errorf("执行顺序不正确，期望 %v，实际 %v", expected, order)
-			break
+			t.Fatalf("执行顺序不正确，期望 %v，实际 %v", expected, order)
 		}
 	}
 }
 
+// TestVipLast_NilFunction nil 任务被忽略：Do(nil) 不清 normal，DoVip(nil) 既不清 vip 也不清 normal
 func TestVipLast_NilFunction(t *testing.T) {
 	l := NewVip()
 
-	// 不应该 panic
 	l.Do(nil)
-	l.DoVip(nil)
+	l.DoVip(nil) // 不应 panic
 
-	executed := make(chan struct{})
+	firstStarted := make(chan struct{})
+	release := make(chan struct{})
 	l.Do(func() {
-		close(executed)
+		close(firstStarted)
+		<-release
 	})
+	waitClosed(t, firstStarted, "首个任务未开始执行")
 
-	select {
-	case <-executed:
-		// 成功
-	case <-time.After(time.Second):
-		t.Fatal("任务未执行")
-	}
+	pending := make(chan struct{})
+	l.Do(func() { close(pending) })
+	l.DoVip(nil) // 不得顶掉 normal 槽
+	l.Do(nil)
+
+	close(release)
+	waitClosed(t, pending, "nil 提交清空了待执行的 normal 任务")
 }
 
+// TestVipLast_PanicRecovery vip 任务 panic 后 worker 继续处理已排队的 normal 任务
 func TestVipLast_PanicRecovery(t *testing.T) {
-	var panicValue atomic.Value
-	l := NewVip(WithPanicHandler(func(r any) {
-		panicValue.Store(r)
-	}))
+	panics := make(chan any, 1)
+	l := NewVip(WithPanicHandler(func(r any) { panics <- r }))
 
-	done := make(chan struct{})
-
-	// VIP 任务 panic
+	firstStarted := make(chan struct{})
+	release := make(chan struct{})
 	l.DoVip(func() {
+		close(firstStarted)
+		<-release
 		panic("vip panic")
 	})
+	waitClosed(t, firstStarted, "vip 任务未开始执行")
 
-	// 等待 panic 处理
-	time.Sleep(50 * time.Millisecond)
-
-	// 普通任务应该正常执行
-	l.Do(func() {
-		close(done)
-	})
+	next := make(chan struct{})
+	l.Do(func() { close(next) })
+	close(release)
 
 	select {
-	case <-done:
-		// 成功
-	case <-time.After(time.Second):
-		t.Fatal("panic 后任务未继续执行")
+	case r := <-panics:
+		if r != "vip panic" {
+			t.Errorf("期望 panic 值为 'vip panic'，实际为 %v", r)
+		}
+	case <-time.After(waitTimeout):
+		t.Fatal("panic handler 未被调用")
 	}
-
-	if v := panicValue.Load(); v != "vip panic" {
-		t.Errorf("期望 panic 值为 'vip panic'，实际为 %v", v)
-	}
+	waitClosed(t, next, "panic 后已排队的任务未继续执行")
 }
 
-func TestVipLast_ConcurrentDo(t *testing.T) {
+// TestVipLast_NoOverlap 并发混合提交下任务不重叠，且最后仍能排空
+func TestVipLast_NoOverlap(t *testing.T) {
 	l := NewVip()
 
-	var executionCount atomic.Int32
-	var wg sync.WaitGroup
+	var inFlight atomic.Int32
+	var overlapped atomic.Bool
+	var executed atomic.Int32
 
-	// 多个 goroutine 并发调用 Do 和 DoVip
-	for i := 0; i < 10; i++ {
-		wg.Add(1)
+	const goroutines = 10
+	const perGoroutine = 100
+
+	run := func() {
+		if inFlight.Add(1) > 1 {
+			overlapped.Store(true)
+		}
+		executed.Add(1)
+		inFlight.Add(-1)
+	}
+
+	var submitters sync.WaitGroup
+	for i := range goroutines {
+		submitters.Add(1)
 		go func(idx int) {
-			defer wg.Done()
-			for j := 0; j < 100; j++ {
+			defer submitters.Done()
+			for range perGoroutine {
 				if idx%2 == 0 {
-					l.Do(func() {
-						executionCount.Add(1)
-						time.Sleep(time.Millisecond)
-					})
+					l.Do(run)
 				} else {
-					l.DoVip(func() {
-						executionCount.Add(1)
-						time.Sleep(time.Millisecond)
-					})
+					l.DoVip(run)
 				}
 			}
 		}(i)
 	}
+	submitters.Wait()
 
-	wg.Wait()
-	// 等待任务执行完成
-	time.Sleep(500 * time.Millisecond)
+	drained := make(chan struct{})
+	l.DoVip(func() { close(drained) })
+	waitClosed(t, drained, "哨兵任务未执行")
 
-	count := executionCount.Load()
-	if count >= 1000 {
-		t.Errorf("期望任务被去重，但执行了 %d 次（共提交 1000 次）", count)
+	if overlapped.Load() {
+		t.Error("任务发生了重叠执行，VipLast 的并发度必须恒为 1")
 	}
-	t.Logf("1000 个并发任务去重后执行了 %d 次", count)
+	total := int32(goroutines * perGoroutine)
+	if got := executed.Load(); got >= total {
+		t.Errorf("期望任务被去重，但执行了 %d 次（共提交 %d 次）", got, total)
+	} else {
+		t.Logf("%d 个并发提交去重后执行了 %d 次", total, got)
+	}
 }
 
 // =============================================================================
@@ -489,24 +476,27 @@ func TestVipLast_ConcurrentDo(t *testing.T) {
 
 func BenchmarkLast_Do(b *testing.B) {
 	l := New()
+	b.ReportAllocs()
 	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		l.Do(func() {})
 	}
 }
 
 func BenchmarkVipLast_Do(b *testing.B) {
 	l := NewVip()
+	b.ReportAllocs()
 	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		l.Do(func() {})
 	}
 }
 
 func BenchmarkVipLast_DoVip(b *testing.B) {
 	l := NewVip()
+	b.ReportAllocs()
 	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		l.DoVip(func() {})
 	}
 }

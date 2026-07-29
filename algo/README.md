@@ -42,7 +42,6 @@ README 里；新增子包时不要跟随这个先例。
 | 子包 | 解决的问题 |
 |------|-----------|
 | [cache/lru](cache/lru/README.md) | 经典 LRU 缓存，容量满时淘汰最久未访问项 |
-| [cache/sieve](cache/sieve/README.md) | SIEVE 淘汰算法，命中路径无需移动节点，并发友好 |
 | [container/concurrenthashmap](container/concurrenthashmap/README.md) | 分片并发哈希表，用分片把锁竞争摊开 |
 | [container/hashring](container/hashring/README.md) | 一致性哈希环，节点增减时只搬动少量 key |
 | [container/ringbuffer](container/ringbuffer/README.md) | 定容环形队列，支持溢出淘汰与确认机制 |
@@ -51,8 +50,6 @@ README 里；新增子包时不要跟随这个先例。
 | [utils/ch](utils/ch/README.md) | 停机路径上的 channel 工具：信号汇总与队列排空 |
 | [utils/panicwrap](utils/panicwrap/README.md) | 信任边界上的 panic 安全网，panic 转 error |
 | `utils/syncx` | `ScopedWaitGroup`：带提交窗口的一次性 WaitGroup（见 `go doc`） |
-
-`crypto/`、`distributed_system/` 目前是空目录，占位待填。
 
 ## 3. 选型指引
 
@@ -75,8 +72,9 @@ key 串行时用；`job/last` 只适合幂等的全量重算。
 **要一张并发 map**：写多、key 分布均匀选 `container/concurrenthashmap`；
 读远多于写且 key 稳定，标准库 `sync.Map` 更简单。
 
-**要一份缓存**：命中路径竞争激烈选 `cache/sieve`，需要严格 LRU 语义选 `cache/lru`；
-只想知道"该淘汰谁"而不想让容器代管数据，那是 `internal/evictor` 的形状。
+**要一份缓存**：需要严格 LRU 语义选 `cache/lru`；它所有操作共用一把 Mutex，
+读并发高的场景不适合，本仓库暂无替代实现。只想知道"该淘汰谁"而不想让容器代管数据，
+那是 `internal/evictor` 的形状。
 
 ## 4. 入库标准
 

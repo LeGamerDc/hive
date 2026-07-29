@@ -87,16 +87,18 @@ func (l *Last) work() {
 		l.job = nil
 		l.mu.Unlock()
 
-		l.executeTask(job)
+		runTask(job, l.opts.panicHandler)
 	}
 }
 
-func (l *Last) executeTask(f func()) {
+// runTask 在锁外执行 f，并把 panic 交给 h（h 为 nil 时静默恢复）。
+//
+// 兜住 panic 是必需的：panic 逃逸会带走 worker goroutine，而 worker 标志仍是 true，
+// 这个去重器从此再也不会执行任何任务。
+func runTask(f func(), h func(any)) {
 	defer func() {
-		if r := recover(); r != nil {
-			if l.opts.panicHandler != nil {
-				l.opts.panicHandler(r)
-			}
+		if r := recover(); r != nil && h != nil {
+			h(r)
 		}
 	}()
 

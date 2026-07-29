@@ -18,14 +18,13 @@
 // 调用约束：
 //
 //   - Dispatch 永不阻塞。主队列满立刻返回 [ErrQueueFull]，调用方必须处理。
-//     ⚠️ WithQueueSize(0) 会得到无缓冲主队列，Dispatch 几乎必然失败，不要这么配。
 //   - 串行性只在同一个 key 内成立，且以 Dispatch 的返回顺序为准：并发 Dispatch 同一个
 //     key 时，谁先入队由调度决定，需要确定顺序就在同一个 goroutine 里依次提交。
-//   - key 的取值空间不必预先声明，但 key 应当收敛：每个活跃 key 会占一份 map 条目和一条
-//     链表，key 用完即弃时条目会自动回收，key 无界增长则会持续占用调度器内存。
+//   - key 应当收敛：每个活跃 key 占一份 map 条目和一条链表。条目在该 key 跑空时删除，
+//     但底层 map 不收缩，调度器内存看齐历史峰值活跃 key 数。
 //   - 任务里的 panic 由 KeyJob 捕获后交给 WithPanicHandler，该 key 的后续任务照常执行。
-//   - Close 后 Dispatch 返回 [ErrPoolClosed]；已入队的任务仍会跑完（drain），
-//     但与 Close 并发的那次 Dispatch 可能既不报错、任务也不被执行，见 README 的「已知限制」。
+//   - Close 后 Dispatch 返回 [ErrPoolClosed]，此前已入队的任务仍会跑完（drain）；
+//     只有与 Close 真正交错的那次 Dispatch 可能既不报错、任务也不被执行，见 README 的「已知限制」。
 //   - WorkerCount/TaskCount 是采样值，只适合做监控。
 package keyjob
 
@@ -62,10 +61,10 @@ type KeyJob[K comparable] struct {
 	// worker 完成通知通道
 	doneCh chan K
 
-	// 调度器状态（仅在 run goroutine 中访问，无需锁）
+	// 调度器状态：只被 run goroutine 读写，因此无锁
 	activeKeys   map[K]*list.List // key -> 任务列表
-	readyKeys    *list.List       // 就绪的 key 列表
-	workerRemain int32            // 剩余可用 worker 数
+	readyKeys    *list.List       // 持有令牌、可立即调度的 key，FIFO
+	workerRemain int32            // 剩余并发额度
 
 	// 统计
 	workerCount int32
@@ -81,12 +80,16 @@ type KeyJob[K comparable] struct {
 
 	// 调度器退出信号
 	runDone chan struct{}
+
+	// allDone 在调度器退出且所有执行 goroutine 落地后关闭，由 waitOnce 惰性拉起唯一的等待者
+	allDone  chan struct{}
+	waitOnce sync.Once
 }
 
 // New 创建一个新的 KeyJob，并立即启动其调度器 goroutine。
 //
 // 因此 KeyJob 必须显式 Close 或 WaitClose，否则调度器 goroutine 会一直存在。
-// maxWorkers <= 0 会被修正为 1。
+// maxWorkers <= 0 会被修正为 1，queueSize < 0 会被修正为 0。
 func New[K comparable](opts ...Option) *KeyJob[K] {
 	cfg := defaultConfig()
 	for _, opt := range opts {
@@ -94,6 +97,9 @@ func New[K comparable](opts ...Option) *KeyJob[K] {
 	}
 	if cfg.maxWorkers <= 0 {
 		cfg.maxWorkers = 1
+	}
+	if cfg.queueSize < 0 {
+		cfg.queueSize = 0
 	}
 
 	ctx, cancel := context.WithCancel(context.Background())
@@ -107,6 +113,7 @@ func New[K comparable](opts ...Option) *KeyJob[K] {
 		ctx:          ctx,
 		cancel:       cancel,
 		runDone:      make(chan struct{}),
+		allDone:      make(chan struct{}),
 	}
 
 	go p.run()
@@ -120,7 +127,6 @@ func (p *KeyJob[K]) run() {
 	for {
 		select {
 		case <-p.ctx.Done():
-			// 进入 drain 模式
 			p.drain()
 			return
 
@@ -131,7 +137,6 @@ func (p *KeyJob[K]) run() {
 			p.handleWorkerDone(key)
 		}
 
-		// 调度就绪任务
 		p.schedule()
 	}
 }
@@ -139,7 +144,12 @@ func (p *KeyJob[K]) run() {
 // drain 处理剩余任务
 func (p *KeyJob[K]) drain() {
 	for {
-		// 检查退出条件：所有 worker 都已返回且没有待处理任务
+		// 先收干 taskCh 再判定退出：缓冲区里的任务调度器还没见过，少了这一步，
+		// 「所有 Dispatch 都先于 Close 返回」也会丢任务。理由见 README §4。
+		p.absorbPending()
+		p.schedule()
+
+		// 退出条件：所有 worker 都已返回且没有待处理任务
 		if p.workerRemain == p.config.maxWorkers && len(p.activeKeys) == 0 {
 			return
 		}
@@ -150,8 +160,18 @@ func (p *KeyJob[K]) drain() {
 		case key := <-p.doneCh:
 			p.handleWorkerDone(key)
 		}
+	}
+}
 
-		p.schedule()
+// absorbPending 非阻塞地把 taskCh 缓冲区中已排队的任务全部转入 per-key 队列
+func (p *KeyJob[K]) absorbPending() {
+	for {
+		select {
+		case t := <-p.taskCh:
+			p.handleTask(t)
+		default:
+			return
+		}
 	}
 }
 
@@ -173,12 +193,11 @@ func (p *KeyJob[K]) handleWorkerDone(key K) {
 	atomic.AddInt32(&p.taskCount, -1)
 	p.workerRemain++
 
+	// 归还令牌：还有任务就重回就绪队尾，否则抹掉该 key 的痕迹
 	if keyQueue, ok := p.activeKeys[key]; ok {
 		if keyQueue.Len() > 0 {
-			// 该 key 还有待处理任务，重新加入就绪队列
 			p.readyKeys.PushBack(key)
 		} else {
-			// 该 key 没有任务了，移除
 			delete(p.activeKeys, key)
 		}
 	}
@@ -195,7 +214,7 @@ func (p *KeyJob[K]) schedule() {
 			continue
 		}
 
-		// 取出一个任务
+		// 每次只取一个任务，令牌随之交给这个执行 goroutine
 		t := keyQueue.Remove(keyQueue.Front()).(*task[K])
 		p.workerRemain--
 		atomic.AddInt32(&p.workerCount, 1)
@@ -224,10 +243,9 @@ func (p *KeyJob[K]) executeTask(key K, t *task[K]) {
 //
 // 返回 nil 表示已进入主队列；同一 key 的任务按进入主队列的先后串行执行，
 // 不同 key 可并发。返回 ErrPoolClosed 表示已 Close，返回 ErrQueueFull 表示
-// 主队列（长度由 WithQueueSize 决定，所有 key 共用）已满。
+// 主队列（所有 key 共用，长度由 WithQueueSize 决定）已满。
 //
-// 注意 ErrQueueFull 反映的是全局主队列压力，与该 key 自身的积压无关：
-// 单个 key 的积压长度没有上限，热点 key 会在调度器内无限堆积。
+// ErrQueueFull 反映的是全局入口压力，与该 key 自身的积压无关——单个 key 的积压无上限。
 func (p *KeyJob[K]) Dispatch(key K, fn func()) error {
 	if p.closed.Load() {
 		return ErrPoolClosed
@@ -257,28 +275,37 @@ func (p *KeyJob[K]) Close() {
 // WaitClose 先 Close，再等待调度器 drain 完成且所有 worker 退出，最多等 timeout。
 //
 // 返回 nil 表示已入队的任务都执行完了；返回 ErrTimeout 表示超时，调度器和任务仍在跑，
-// WaitClose 不会中断它们。
+// WaitClose 不会中断它们。可重复调用，超时后再次调用会接着等同一次关闭。
 //
 // ⚠️ 与 Dispatch 并发时，正好处于中途的那次 Dispatch 可能不被 drain 覆盖，
 // 见 README 的「已知限制」。
 func (p *KeyJob[K]) WaitClose(timeout time.Duration) error {
 	p.Close()
 
-	done := make(chan struct{})
-	go func() {
-		// 等待调度器退出
-		<-p.runDone
-		// 等待所有 worker 完成
-		p.wg.Wait()
-		close(done)
-	}()
+	timer := time.NewTimer(timeout)
+	defer timer.Stop()
 
 	select {
-	case <-done:
+	case <-p.settled():
 		return nil
-	case <-time.After(timeout):
+	case <-timer.C:
 		return ErrTimeout
 	}
+}
+
+// settled 返回一个在调度器退出且所有执行 goroutine 落地后关闭的 channel。
+//
+// 等待 goroutine 由 waitOnce 惰性拉起且全局只有一个，因此 WaitClose 超时返回
+// 不会留下仍挂在 wg.Wait() 上的残余。
+func (p *KeyJob[K]) settled() <-chan struct{} {
+	p.waitOnce.Do(func() {
+		go func() {
+			<-p.runDone
+			p.wg.Wait()
+			close(p.allDone)
+		}()
+	})
+	return p.allDone
 }
 
 // WorkerCount 返回当前正在执行任务的 worker 数量，仅用于观测。

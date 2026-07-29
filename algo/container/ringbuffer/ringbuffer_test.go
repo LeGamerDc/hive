@@ -67,7 +67,6 @@ func TestPush_WithOverflow(t *testing.T) {
 	rb.Push(20)
 	rb.Push(30)
 
-	// 溢出 Push
 	seq, evicted, ok := rb.Push(40)
 	if !ok {
 		t.Error("Push(40): expected eviction")
@@ -79,7 +78,6 @@ func TestPush_WithOverflow(t *testing.T) {
 		t.Errorf("Push(40): seq = %d, want 4", seq)
 	}
 
-	// 验证队列内容
 	items := rb.Take()
 	expected := []int{20, 30, 40}
 	if !sliceEqual(items, expected) {
@@ -121,7 +119,6 @@ func TestTryPush_Full(t *testing.T) {
 		t.Errorf("TryPush(30): seq = %d, want 0", seq)
 	}
 
-	// 验证队列未被修改
 	items := rb.Take()
 	expected := []int{10, 20}
 	if !sliceEqual(items, expected) {
@@ -149,12 +146,10 @@ func TestTake_Normal(t *testing.T) {
 		t.Errorf("Take() = %v, want %v", items, expected)
 	}
 
-	// Take 后队列应为空
 	if rb.Len() != 0 {
 		t.Errorf("Len() after Take = %d, want 0", rb.Len())
 	}
 
-	// 再次 Take 应返回 nil
 	items = rb.Take()
 	if items != nil {
 		t.Errorf("Take() after Take = %v, want nil", items)
@@ -279,7 +274,6 @@ func TestCommit_PastSeq(t *testing.T) {
 	rb.Commit(2) // 提交到 2
 	rb.Commit(1) // 再次提交到 1（已经过期）
 
-	// 应该没有影响
 	if rb.Len() != 1 {
 		t.Errorf("Len() after Commit(1) = %d, want 1", rb.Len())
 	}
@@ -292,7 +286,6 @@ func TestCommit_FutureSeq(t *testing.T) {
 
 	rb.Commit(100) // 提交到未来的 seq
 
-	// 应该提交所有
 	if rb.Len() != 0 {
 		t.Errorf("Len() after Commit(100) = %d, want 0", rb.Len())
 	}
@@ -328,10 +321,10 @@ func TestIterAndCommit_Pattern(t *testing.T) {
 	rb.Push(40) // seq=4
 	rb.Push(50) // seq=5
 
-	// 模拟：遍历处理，处理成功的提交
+	// 遍历处理，只提交处理成功的部分
 	var lastSeq uint64
 	rb.Iter(func(seq uint64, item int) bool {
-		// 模拟处理，假设处理到 30 时失败
+		// 假设处理到 30 时失败
 		if item >= 30 {
 			return false
 		}
@@ -339,12 +332,10 @@ func TestIterAndCommit_Pattern(t *testing.T) {
 		return true
 	})
 
-	// 提交成功处理的
 	if lastSeq > 0 {
 		rb.Commit(lastSeq)
 	}
 
-	// 验证剩余元素
 	items := rb.Take()
 	expected := []int{30, 40, 50}
 	if !sliceEqual(items, expected) {
@@ -441,7 +432,6 @@ func TestConcurrent_PushAndTake(t *testing.T) {
 
 	wg.Wait()
 
-	// 取出剩余
 	items := rb.Take()
 	totalTaken.Add(int64(len(items)))
 
@@ -480,7 +470,6 @@ func TestConcurrent_IterAndCommit(t *testing.T) {
 
 	wg.Wait()
 
-	// 确保没有 panic 或死锁
 	t.Logf("final len: %d", rb.Len())
 }
 

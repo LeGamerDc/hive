@@ -263,7 +263,6 @@ func TestDrainChan_NonBlocking(t *testing.T) {
 	ch <- 1
 	ch <- 2
 
-	// DrainChan 应该是非阻塞的，不会等待新数据
 	done := make(chan struct{})
 	go func() {
 		var count int
@@ -285,7 +284,6 @@ func TestDrainChan_PartialDrain(t *testing.T) {
 	ch <- 2
 	ch <- 3
 
-	// 先 drain 一部分
 	var first int
 	DrainChan(ch, func(v int) {
 		if first == 0 {

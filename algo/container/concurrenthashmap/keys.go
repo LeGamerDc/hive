@@ -8,8 +8,7 @@ import (
 // StrKey 是字符串类型的 Key 实现，可以直接用字符串字面量赋值。
 type StrKey string
 
-// Hash 返回字符串的 FNV-1a 哈希值。
-// 整个实现会被编译器内联展开，字符串到 []byte 的转换是零拷贝的，因此不产生堆分配。
+// Hash 返回字符串的 FNV-1a 哈希值，不产生堆分配。
 func (s StrKey) Hash() uint32 {
 	h := fnv.New32a()
 	_, _ = h.Write([]byte(s))
@@ -18,7 +17,7 @@ func (s StrKey) Hash() uint32 {
 
 // ConvertStrKeys 把 []string 就地重解释成 []StrKey，零拷贝、零分配。
 //
-// 返回的 slice 与入参**共享同一段底层数组**：改动任意一方另一方都会看到，
+// ⚠️ 返回的 slice 与入参共享同一段底层数组：改动任意一方另一方都会看到，
 // 也不能假设入参之后可以被回收。只适合"马上拿去查表"这类短期用途。
 func ConvertStrKeys(ids []string) []StrKey {
 	return *(*[]StrKey)(unsafe.Pointer(&ids))
@@ -28,8 +27,7 @@ func ConvertStrKeys(ids []string) []StrKey {
 type Int64Key int64
 
 // Hash 返回 int64 的哈希值，使用 Thomas Wang 的整数混合函数。
-// 之所以不直接返回原值：分片路由是 Hash() % bucketCount，
-// 连续或有固定步长的 ID 直接取模会成片落在少数分片上，必须先做一次雪崩混合。
+// 不直接返回原值：路由是 Hash() % bucketCount，连续或定步长的 ID 会成片压在少数分片上。
 func (i Int64Key) Hash() uint32 {
 	return uint32(hash64(int64(i)))
 }

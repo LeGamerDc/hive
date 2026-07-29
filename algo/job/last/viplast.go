@@ -50,8 +50,7 @@ func (l *VipLast) Do(f func()) {
 
 // DoVip 提交一个 vip 任务，覆盖 vip 槽并**清空 normal 槽**，立即返回。
 //
-// 被清掉的 normal 任务不会执行，也没有任何通知——只有当 f 的效果确实覆盖了
-// normal 任务想做的事时才该用它。f 为 nil 时直接忽略（不会清空 normal 槽）。
+// 被清掉的 normal 任务不会执行，也没有任何通知。f 为 nil 时直接忽略（不会清空 normal 槽）。
 //
 // 本次 DoVip 返回后，f 一定会被执行，除非在它开始执行之前又有新的 DoVip 覆盖了它。
 func (l *VipLast) DoVip(f func()) {
@@ -88,18 +87,6 @@ func (l *VipLast) work() {
 		}
 		l.mu.Unlock()
 
-		l.executeTask(job)
+		runTask(job, l.opts.panicHandler)
 	}
-}
-
-func (l *VipLast) executeTask(f func()) {
-	defer func() {
-		if r := recover(); r != nil {
-			if l.opts.panicHandler != nil {
-				l.opts.panicHandler(r)
-			}
-		}
-	}()
-
-	f()
 }

@@ -25,7 +25,7 @@
 
 | 归属 | 内容 | 特征 |
 |------|------|------|
-| `algo/` | `container/concurrenthashmap`、`container/ringbuffer`、`cache/lru`、`cache/sieve`、`utils/panicwrap`、`utils/ch`、`utils/syncx`、`job/*` | 通用数据结构与算法，接口按通用场景设计，各有独立 README 与基准测试 |
+| `algo/` | `container/concurrenthashmap`、`container/hashring`、`container/ringbuffer`、`cache/lru`、`utils/panicwrap`、`utils/ch`、`utils/syncx`、`job/*` | 通用数据结构与算法，接口按通用场景设计，各有独立 README 与基准测试 |
 | `internal/` | `evictor`、`ticker`、`keylock`、`metrics` | 只服务框架自身语义，接口按唯一调用方裁剪，改动无需考虑外部兼容 |
 
 容易混淆的例子：`internal/evictor` 和 `algo/cache/lru` 都是 LRU，但前者不存 value、也不执行

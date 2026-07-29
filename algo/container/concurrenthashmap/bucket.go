@@ -5,8 +5,7 @@ import (
 	"sync"
 )
 
-// bucket 是 ConcurrentHashMap 的内部分片结构。
-// 每个 bucket 独立持有一把读写锁，通过分片减少锁竞争。
+// bucket 是 ConcurrentHashMap 的内部分片，各自独立持有一把读写锁。
 type bucket[K Key, V any] struct {
 	rw sync.RWMutex
 	m  map[K]V
@@ -16,7 +15,6 @@ func newBucket[K Key, V any]() *bucket[K, V] {
 	return &bucket[K, V]{m: make(map[K]V)}
 }
 
-// get 读取 key 对应的 value。
 func (b *bucket[K, V]) get(k K) (v V, ok bool) {
 	b.rw.RLock()
 	defer b.rw.RUnlock()
@@ -24,21 +22,18 @@ func (b *bucket[K, V]) get(k K) (v V, ok bool) {
 	return
 }
 
-// set 设置 key-value。
 func (b *bucket[K, V]) set(k K, v V) {
 	b.rw.Lock()
 	defer b.rw.Unlock()
 	b.m[k] = v
 }
 
-// del 删除 key。
 func (b *bucket[K, V]) del(k K) {
 	b.rw.Lock()
 	defer b.rw.Unlock()
 	delete(b.m, k)
 }
 
-// loadAndDelete 读取并删除 key，返回读取到的值和是否存在。
 func (b *bucket[K, V]) loadAndDelete(k K) (V, bool) {
 	b.rw.Lock()
 	defer b.rw.Unlock()
@@ -47,7 +42,6 @@ func (b *bucket[K, V]) loadAndDelete(k K) (V, bool) {
 	return v, ok
 }
 
-// loadAndDeleteIf 当 key 对应的值满足条件 f 时，读取并删除。
 func (b *bucket[K, V]) loadAndDeleteIf(k K, f func(V) bool) (V, bool) {
 	b.rw.Lock()
 	defer b.rw.Unlock()
@@ -67,8 +61,7 @@ func (b *bucket[K, V]) loadAndDeleteAll(m map[K]V) {
 	clear(b.m)
 }
 
-// getOrSet 读取 key，如果不存在则通过 f 创建并设置。
-// 使用双重检查锁保证并发安全。
+// getOrSet 先用读锁探测，未命中才升级为写锁并 double check，保证 f 只执行一次。
 func (b *bucket[K, V]) getOrSet(k K, f func() V) (v V, found bool) {
 	b.rw.RLock()
 	v, found = b.m[k]
@@ -88,10 +81,7 @@ func (b *bucket[K, V]) getOrSet(k K, f func() V) (v V, found bool) {
 	return v, false
 }
 
-// getAndDo 查询 key 是否存在，如果存在则执行 do 函数。
-// 返回 key 是否存在。
-//
-// 注意：do 函数在持有锁期间执行，必须快速完成且不能阻塞。
+// getAndDo 取写锁而非读锁，使同一 key 上的多次 do 之间也互斥。
 func (b *bucket[K, V]) getAndDo(k K, do func(V)) bool {
 	b.rw.Lock()
 	defer b.rw.Unlock()
@@ -103,10 +93,7 @@ func (b *bucket[K, V]) getAndDo(k K, do func(V)) bool {
 	return false
 }
 
-// getOrSetAndDo 查询 key 是否存在，如果不存在则通过 set 创建，
-// 如果存在或创建成功，则执行 do 函数。
-//
-// 注意：set 和 do 函数在持有锁期间执行，必须快速完成且不能阻塞。
+// getOrSetAndDo 把查询、创建、使用三步放在同一次加锁内，中间没有窗口期。
 func (b *bucket[K, V]) getOrSetAndDo(k K, set func() (V, bool), do func(V)) bool {
 	b.rw.Lock()
 	defer b.rw.Unlock()
@@ -123,7 +110,6 @@ func (b *bucket[K, V]) getOrSetAndDo(k K, set func() (V, bool), do func(V)) bool
 	return false
 }
 
-// swap 设置新值并返回旧值。
 func (b *bucket[K, V]) swap(k K, v V) (old V, loaded bool) {
 	b.rw.Lock()
 	defer b.rw.Unlock()
@@ -132,7 +118,6 @@ func (b *bucket[K, V]) swap(k K, v V) (old V, loaded bool) {
 	return
 }
 
-// compareAndSwap 当 key 存在且值等于 old 时，设置为 new。
 func (b *bucket[K, V]) compareAndSwap(k K, old, new V, eq func(V, V) bool) bool {
 	b.rw.Lock()
 	defer b.rw.Unlock()
@@ -143,7 +128,6 @@ func (b *bucket[K, V]) compareAndSwap(k K, old, new V, eq func(V, V) bool) bool 
 	return false
 }
 
-// compareAndDelete 当 key 存在且值等于 old 时，删除 key。
 func (b *bucket[K, V]) compareAndDelete(k K, old V, eq func(V, V) bool) bool {
 	b.rw.Lock()
 	defer b.rw.Unlock()
@@ -154,7 +138,7 @@ func (b *bucket[K, V]) compareAndDelete(k K, old V, eq func(V, V) bool) bool {
 	return false
 }
 
-// filter 遍历 bucket，对每个 kv 执行 f，根据返回值决定是否删除和停止。
+// filter 返回 true 表示 f 要求停止整轮遍历，调用方不应再处理后续 bucket。
 func (b *bucket[K, V]) filter(f func(K, V) (remove, stop bool)) bool {
 	b.rw.Lock()
 	defer b.rw.Unlock()
@@ -170,7 +154,7 @@ func (b *bucket[K, V]) filter(f func(K, V) (remove, stop bool)) bool {
 	return false
 }
 
-// iterate 遍历 bucket，对每个 kv 执行 f，当 f 返回 true 时停止。
+// iterate 返回 true 表示 f 要求停止整轮遍历，调用方不应再处理后续 bucket。
 func (b *bucket[K, V]) iterate(f func(K, V) bool) bool {
 	b.rw.RLock()
 	defer b.rw.RUnlock()
@@ -182,14 +166,12 @@ func (b *bucket[K, V]) iterate(f func(K, V) bool) bool {
 	return false
 }
 
-// len 返回 bucket 中的元素数量。
 func (b *bucket[K, V]) len() int {
 	b.rw.RLock()
 	defer b.rw.RUnlock()
 	return len(b.m)
 }
 
-// zero 返回类型 T 的零值。
 func zero[T any]() (t T) {
 	return
 }

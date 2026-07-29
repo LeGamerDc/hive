@@ -73,12 +73,18 @@
 直到 `workerRemain` 回满且 `activeKeys` 为空才退出。已经进入调度器的任务都会跑完，
 不会因为关闭而被丢掉。`WaitClose` 在此基础上再等所有执行 goroutine 落地。
 
+`drain` 的每一轮都**先非阻塞地把 `taskCh` 缓冲区收干净，再判定退出**。这一步不是优化，
+而是正确性所必需：`run` 的 select 在 `ctx.Done()` 与 `taskCh` 同时就绪时是随机选的，
+若先命中 `ctx.Done()` 就会带着满缓冲进入 `drain`；少了这一步，drain 会立刻认定"无事可做"
+而退出，把那些**在 `Close` 之前就已经成功入队**的任务丢掉——调用方拿到的却是 `nil`。
+
 ## 5. 已知限制
 
 **与 `Close` 并发的 `Dispatch` 可能静默丢任务。** `Dispatch` 先读 `closed` 标志（此时为 false），
-随后 `Close` 执行、drain 判定"已无事可做"并退出；这时 `Dispatch` 才把任务塞进 `taskCh` 的缓冲区，
-再无人接收。调用方拿到的是 `nil`，`WaitClose` 也返回 `nil`，任务却从未执行。
-要求零丢失时，必须由调用方保证所有 `Dispatch` 都在 `Close` 之前返回。
+随后 `Close` 执行、drain 收干缓冲区并判定"已无事可做"而退出；这时 `Dispatch` 才把任务塞进
+`taskCh` 的缓冲区，再无人接收。调用方拿到的是 `nil`，`WaitClose` 也返回 `nil`，任务却从未执行。
+要求零丢失时，必须由调用方保证所有 `Dispatch` 都在 `Close` 之前**返回**——只有真正与 `Close`
+交错的那一次会中招，先于 `Close` 返回的 `Dispatch` 由 §4 的缓冲区收尾保证不丢。
 
 **单个 key 的积压没有上限。** `WithQueueSize` 限制的是入口 channel，任务被调度器收下后
 就转入 per-key 链表，链表不设上限。写入速度长期超过执行速度的热点 key 会持续吃内存，
@@ -86,6 +92,10 @@
 
 **`WithQueueSize(0)` 是陷阱。** 入口是非阻塞发送，无缓冲 channel 意味着只有调度器恰好
 停在接收点时才能成功，`Dispatch` 几乎必然返回 `ErrQueueFull`。
+
+**`activeKeys` 的内存按峰值驻留。** key 用完即弃时它的条目会被 `delete` 掉，但 Go 的 map
+不会归还底层桶数组：调度器的常驻内存看齐的是**历史峰值活跃 key 数**，而不是当前值。
+key 空间大且潮汐明显时（例如每天一批全新 uid），这块内存不会自己降下来。
 
 **调度器是单点。** 所有派发都要经过一个 channel 和一个 goroutine，整体派发吞吐的上限
 就是这个 goroutine 的处理能力，与 `MaxWorkers` 无关。
