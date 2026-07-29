@@ -1,0 +1,149 @@
+syntax = "proto3";
+
+package testpb;
+
+option go_package = "clientgit.legoutech.cn/lglibs/statefuls/tests/testpb";
+
+// TestService 测试用 gRPC 服务
+service TestService {
+  // Echo 回显请求，用于测试基本 RPC 功能
+  rpc Echo(EchoRequest) returns (EchoResponse);
+  
+  // GetCounter 获取对象计数器值
+  rpc GetCounter(GetCounterRequest) returns (GetCounterResponse);
+  
+  // IncrCounter 增加对象计数器
+  rpc IncrCounter(IncrCounterRequest) returns (IncrCounterResponse);
+  
+  // Sleep 延迟响应，用于测试超时
+  rpc Sleep(SleepRequest) returns (SleepResponse);
+  
+  // RecordExecution 记录执行，用于验证串行执行
+  rpc RecordExecution(RecordExecutionRequest) returns (RecordExecutionResponse);
+  
+  // GetExecutionOrder 获取执行顺序
+  rpc GetExecutionOrder(GetExecutionOrderRequest) returns (GetExecutionOrderResponse);
+  
+  // TriggerPanic 触发 panic，用于测试 panic 恢复
+  rpc TriggerPanic(TriggerPanicRequest) returns (TriggerPanicResponse);
+  
+  // GetTickInfo 获取 Tick 信息
+  rpc GetTickInfo(GetTickInfoRequest) returns (GetTickInfoResponse);
+
+  // GetObjectInfo 获取对象信息
+  rpc GetObjectInfo(GetObjectInfoRequest) returns (GetObjectInfoResponse);
+
+  // Cast 消息，fire-and-forget
+  rpc EchoGrpcCastMsg(EchoRequest) returns (EchoResponse);
+
+  // IncIf 条件递增：当 counter == expected 时加一
+  rpc IncIf(IncIfRequest) returns (IncIfResponse);
+}
+
+// EchoRequest echo 请求
+message EchoRequest {
+  string message = 1;
+}
+
+// EchoResponse echo 响应
+message EchoResponse {
+  string message = 1;
+  string object_key = 2;
+  string namespace = 3;
+  string node_id = 4;
+}
+
+// GetCounterRequest 获取计数器请求
+message GetCounterRequest {}
+
+// GetCounterResponse 获取计数器响应
+message GetCounterResponse {
+  int64 value = 1;
+  string object_key = 2;
+}
+
+// IncrCounterRequest 增加计数器请求
+message IncrCounterRequest {
+  int64 delta = 1;
+}
+
+// IncrCounterResponse 增加计数器响应
+message IncrCounterResponse {
+  int64 value = 1;
+  string object_key = 2;
+}
+
+// SleepRequest 延迟请求
+message SleepRequest {
+  int64 duration_ms = 1;
+}
+
+// SleepResponse 延迟响应
+message SleepResponse {
+  string object_key = 1;
+}
+
+// RecordExecutionRequest 记录执行请求
+message RecordExecutionRequest {
+  string execution_id = 1;
+  int64 delay_ms = 2;  // 执行时延迟，用于测试并发串行
+}
+
+// RecordExecutionResponse 记录执行响应
+message RecordExecutionResponse {
+  string object_key = 1;
+}
+
+// GetExecutionOrderRequest 获取执行顺序请求
+message GetExecutionOrderRequest {}
+
+// GetExecutionOrderResponse 获取执行顺序响应
+message GetExecutionOrderResponse {
+  repeated string executions = 1;
+  string object_key = 2;
+}
+
+// TriggerPanicRequest 触发 panic 请求
+message TriggerPanicRequest {
+  string message = 1;
+}
+
+// TriggerPanicResponse 触发 panic 响应
+message TriggerPanicResponse {}
+
+// GetTickInfoRequest 获取 Tick 信息请求
+message GetTickInfoRequest {}
+
+// GetTickInfoResponse 获取 Tick 信息响应
+message GetTickInfoResponse {
+  int64 tick_count = 1;
+  int64 last_tick_ms = 2;
+  string object_key = 3;
+}
+
+// GetObjectInfoRequest 获取对象信息请求
+message GetObjectInfoRequest {}
+
+// GetObjectInfoResponse 获取对象信息响应
+message GetObjectInfoResponse {
+  string object_key = 1;
+  string namespace = 2;
+  int64 create_time_ms = 3;
+  int64 counter = 4;
+  bool destroyed = 5;
+  int64 stream_handler_count = 6;
+  int64 msg_received = 7;
+  int64 msg_sent = 8;
+}
+
+// IncIfRequest 条件递增请求
+message IncIfRequest {
+  int64 expected = 1;
+}
+
+// IncIfResponse 条件递增响应
+message IncIfResponse {
+  bool success = 1;     // counter == expected 时为 true，已 +1
+  int64 value = 2;      // 当前 counter 值
+  string object_key = 3;
+}

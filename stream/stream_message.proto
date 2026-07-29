@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package streampb;
+
+option go_package = "./proto";
+
+// StreamLib defines the stream service
+service StreamLib {
+  // Stream is a bidirectional stream for message passing
+  rpc Stream(stream Message) returns (stream Message);
+}
+
+enum MessageKind {
+  NORMAL = 0;
+  CONNECTED = 1;  // 服务端连接确认消息
+  HALTING = 2;
+}
+
+// Message is the message format for stream communication
+message Message {
+  // api is the message type identifier
+  int32 api = 1;
+
+  // kind tells how to handle this message
+  MessageKind kind = 2;
+
+  // deadline_unix is the message deadline as a unix timestamp (seconds).
+  // 0 means no deadline. Only used for client-to-server messages.
+  int64 deadline_unix = 7;
+
+  // data is the message payload
+  bytes data = 4;
+
+  // trace_id for distributed tracing
+  string trace_id = 5;
+
+  // meta contains additional metadata key-value pairs
+  MessageMeta meta = 6;
+}
+
+// MessageMetaKv is a key-value pair for metadata
+message MessageMetaKv {
+  string key = 1;
+  repeated string values = 2;
+}
+
+// MessageMeta contains metadata key-value pairs
+message MessageMeta {
+  repeated MessageMetaKv kvs = 1;
+}
