@@ -141,7 +141,7 @@ func captureStdio(t *testing.T, fn func()) (stdout, stderr string) {
 // countLines 统计非空行数量，即日志条目数。
 func countLines(s string) int {
 	n := 0
-	for _, line := range strings.Split(s, "\n") {
+	for line := range strings.SplitSeq(s, "\n") {
 		if strings.TrimSpace(line) != "" {
 			n++
 		}

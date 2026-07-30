@@ -382,11 +382,11 @@ func TestConcurrent_Push(t *testing.T) {
 	n := 10
 	perGoroutine := 100
 
-	for i := 0; i < n; i++ {
+	for i := range n {
 		wg.Add(1)
 		go func(base int) {
 			defer wg.Done()
-			for j := 0; j < perGoroutine; j++ {
+			for j := range perGoroutine {
 				rb.Push(base*1000 + j)
 			}
 		}(i)
@@ -407,27 +407,23 @@ func TestConcurrent_PushAndTake(t *testing.T) {
 	var totalTaken atomic.Int64
 
 	// 多个生产者
-	for i := 0; i < 5; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for j := 0; j < 100; j++ {
+	for range 5 {
+		wg.Go(func() {
+			for j := range 100 {
 				rb.Push(j)
 				totalPushed.Add(1)
 			}
-		}()
+		})
 	}
 
 	// 多个消费者
-	for i := 0; i < 3; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for j := 0; j < 50; j++ {
+	for range 3 {
+		wg.Go(func() {
+			for range 50 {
 				items := rb.Take()
 				totalTaken.Add(int64(len(items)))
 			}
-		}()
+		})
 	}
 
 	wg.Wait()
@@ -444,19 +440,15 @@ func TestConcurrent_IterAndCommit(t *testing.T) {
 	var wg sync.WaitGroup
 
 	// 生产者
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
-		for i := 0; i < 500; i++ {
+	wg.Go(func() {
+		for i := range 500 {
 			rb.Push(i)
 		}
-	}()
+	})
 
 	// 消费者（Iter + Commit 模式）
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
-		for i := 0; i < 100; i++ {
+	wg.Go(func() {
+		for range 100 {
 			var lastSeq uint64
 			rb.Iter(func(seq uint64, item int) bool {
 				lastSeq = seq
@@ -466,7 +458,7 @@ func TestConcurrent_IterAndCommit(t *testing.T) {
 				rb.Commit(lastSeq)
 			}
 		}
-	}()
+	})
 
 	wg.Wait()
 

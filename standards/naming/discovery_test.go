@@ -344,7 +344,7 @@ func TestDiscovery_MultipleUpdates(t *testing.T) {
 	}
 
 	// 写入多个数据
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		key := fmt.Sprintf("%sservice%d", prefix, i)
 		_, err := cli.Put(ctx, key, fmt.Sprintf("value%d", i))
 		if err != nil {

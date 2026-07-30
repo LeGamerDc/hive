@@ -100,9 +100,7 @@ func TestLast_NoOverlap(t *testing.T) {
 
 	var submitters sync.WaitGroup
 	for range goroutines {
-		submitters.Add(1)
-		go func() {
-			defer submitters.Done()
+		submitters.Go(func() {
 			for range perGoroutine {
 				l.Do(func() {
 					if inFlight.Add(1) > 1 {
@@ -112,7 +110,7 @@ func TestLast_NoOverlap(t *testing.T) {
 					inFlight.Add(-1)
 				})
 			}
-		}()
+		})
 	}
 	submitters.Wait()
 

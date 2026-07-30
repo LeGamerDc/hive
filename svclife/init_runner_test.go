@@ -108,12 +108,10 @@ func TestInitNilFuncValueRejected(t *testing.T) {
 		t.Fatalf("New error=%T %v want ErrUnsupportedInitSignature", err, err)
 	}
 	// 必须是签名错误，而非 init 执行期 panic（不应被归类为 InitError/PanicError）。
-	var ie *svclife.InitError
-	if errors.As(err, &ie) {
+	if _, ok := errors.AsType[*svclife.InitError](err); ok {
 		t.Fatalf("New error=%v should not be *InitError (nil func is a signature error, not an init panic)", err)
 	}
-	var pe *svclife.PanicError
-	if errors.As(err, &pe) {
+	if _, ok := errors.AsType[*svclife.PanicError](err); ok {
 		t.Fatalf("New error=%v should not be *PanicError (nil func must be rejected before reflect call)", err)
 	}
 }

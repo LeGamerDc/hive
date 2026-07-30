@@ -481,7 +481,7 @@ func TestRegistry_Update_Retrying(t *testing.T) {
 
 	// 尝试多次 Update，直到捕获到 ErrRetrying
 	var gotRetrying bool
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		newEntry := NewSimpleEntry(prefix+"service1", "updated-during-retry")
 		err = reg.Update(newEntry)
 
@@ -639,7 +639,7 @@ func TestRegistry_Update_Concurrent(t *testing.T) {
 	const numUpdates = 100
 	errCh := make(chan error, numUpdates)
 
-	for i := 0; i < numUpdates; i++ {
+	for i := range numUpdates {
 		go func(idx int) {
 			newEntry := NewSimpleEntry(prefix+"service1", fmt.Sprintf("value%d", idx))
 			errCh <- reg.Update(newEntry)
@@ -647,7 +647,7 @@ func TestRegistry_Update_Concurrent(t *testing.T) {
 	}
 
 	// 收集错误
-	for i := 0; i < numUpdates; i++ {
+	for i := range numUpdates {
 		if err := <-errCh; err != nil {
 			t.Errorf("Update %d failed: %v", i, err)
 		}
@@ -700,7 +700,7 @@ func TestRegistry_Update_Concurrent_WithRetry(t *testing.T) {
 
 	// 启动多个 goroutine 持续更新
 	var wg sync.WaitGroup
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		wg.Add(1)
 		go func(workerID int) {
 			defer wg.Done()

@@ -121,7 +121,7 @@ func TestCache_EvictSingle(t *testing.T) {
 
 func TestCache_EvictMultiple(t *testing.T) {
 	c := New[string, int]()
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		c.Set(string(rune('a'+i)), i)
 	}
 
@@ -185,7 +185,7 @@ func TestCache_EvictStopWithoutEvict(t *testing.T) {
 
 func TestCache_EvictAll(t *testing.T) {
 	c := New[string, int]()
-	for i := 0; i < 10; i++ {
+	for i := range 10 {
 		c.Set(string(rune('a'+i)), i)
 	}
 
@@ -244,26 +244,24 @@ func TestCache_ConcurrentReadWrite(t *testing.T) {
 	const goroutines = 10
 	const operations = 1000
 
-	for i := 0; i < goroutines; i++ {
+	for i := range goroutines {
 		wg.Add(1)
 		go func(id int) {
 			defer wg.Done()
-			for j := 0; j < operations; j++ {
+			for j := range operations {
 				k := rand.IntN(100) //nolint:gosec // 测试数据生成，非加密用途
 				c.Set(k, id*operations+j)
 			}
 		}(i)
 	}
 
-	for i := 0; i < goroutines; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for j := 0; j < operations; j++ {
+	for range goroutines {
+		wg.Go(func() {
+			for range operations {
 				k := rand.IntN(100) //nolint:gosec // 测试数据生成，非加密用途
 				c.Get(k)
 			}
-		}()
+		})
 	}
 
 	wg.Wait()
@@ -271,23 +269,21 @@ func TestCache_ConcurrentReadWrite(t *testing.T) {
 
 func TestCache_ConcurrentEvict(t *testing.T) {
 	c := New[int, int]()
-	for i := 0; i < 100; i++ {
+	for i := range 100 {
 		c.Set(i, i)
 	}
 
 	var wg sync.WaitGroup
 	const goroutines = 10
 
-	for i := 0; i < goroutines; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for j := 0; j < 20; j++ {
+	for range goroutines {
+		wg.Go(func() {
+			for range 20 {
 				c.Evict(func(k int, v int) (evict, stop bool) {
 					return true, true
 				})
 			}
-		}()
+		})
 	}
 
 	wg.Wait()
@@ -299,47 +295,43 @@ func TestCache_ConcurrentEvict(t *testing.T) {
 
 func TestCache_ConcurrentEvictWithSetGet(t *testing.T) {
 	c := New[int, int]()
-	for i := 0; i < 200; i++ {
+	for i := range 200 {
 		c.Set(i, i)
 	}
 
 	var wg sync.WaitGroup
 
 	// Evict goroutines: 每次淘汰 5 个
-	for i := 0; i < 5; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for j := 0; j < 50; j++ {
+	for range 5 {
+		wg.Go(func() {
+			for range 50 {
 				count := 0
 				c.Evict(func(k int, v int) (evict, stop bool) {
 					count++
 					return true, count >= 5
 				})
 			}
-		}()
+		})
 	}
 
 	// Set goroutines: 持续写入新 key
-	for i := 0; i < 5; i++ {
+	for i := range 5 {
 		wg.Add(1)
 		go func(id int) {
 			defer wg.Done()
-			for j := 0; j < 200; j++ {
+			for j := range 200 {
 				c.Set(1000+id*200+j, j)
 			}
 		}(i)
 	}
 
 	// Get goroutines: 持续读取
-	for i := 0; i < 5; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for j := 0; j < 500; j++ {
+	for range 5 {
+		wg.Go(func() {
+			for range 500 {
 				c.Get(rand.IntN(2000)) //nolint:gosec // 测试数据生成，非加密用途
 			}
-		}()
+		})
 	}
 
 	wg.Wait()
@@ -347,7 +339,7 @@ func TestCache_ConcurrentEvictWithSetGet(t *testing.T) {
 
 func TestCache_ConcurrentAllOps(t *testing.T) {
 	c := New[int, int]()
-	for i := 0; i < 100; i++ {
+	for i := range 100 {
 		c.Set(i, i)
 	}
 
@@ -356,72 +348,62 @@ func TestCache_ConcurrentAllOps(t *testing.T) {
 	const ops = 500
 
 	// Set
-	for i := 0; i < goroutines; i++ {
+	for i := range goroutines {
 		wg.Add(1)
 		go func(id int) {
 			defer wg.Done()
-			for j := 0; j < ops; j++ {
+			for j := range ops {
 				c.Set(rand.IntN(200), id*ops+j) //nolint:gosec // 测试数据生成，非加密用途
 			}
 		}(i)
 	}
 
 	// Get
-	for i := 0; i < goroutines; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for j := 0; j < ops; j++ {
+	for range goroutines {
+		wg.Go(func() {
+			for range ops {
 				c.Get(rand.IntN(200)) //nolint:gosec // 测试数据生成，非加密用途
 			}
-		}()
+		})
 	}
 
 	// Remove
-	for i := 0; i < goroutines; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for j := 0; j < ops; j++ {
+	for range goroutines {
+		wg.Go(func() {
+			for range ops {
 				c.Remove(rand.IntN(200)) //nolint:gosec // 测试数据生成，非加密用途
 			}
-		}()
+		})
 	}
 
 	// Evict
-	for i := 0; i < goroutines; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for j := 0; j < ops/10; j++ {
+	for range goroutines {
+		wg.Go(func() {
+			for range ops / 10 {
 				count := 0
 				c.Evict(func(k int, v int) (evict, stop bool) {
 					count++
 					return rand.IntN(2) == 0, count >= 3 //nolint:gosec // 测试数据生成，非加密用途
 				})
 			}
-		}()
+		})
 	}
 
 	// Len
-	for i := 0; i < goroutines; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for j := 0; j < ops; j++ {
+	for range goroutines {
+		wg.Go(func() {
+			for range ops {
 				c.Len()
 			}
-		}()
+		})
 	}
 
 	// Reset (少量)
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
-		for j := 0; j < 5; j++ {
+	wg.Go(func() {
+		for range 5 {
 			c.Reset()
 		}
-	}()
+	})
 
 	wg.Wait()
 }
@@ -430,7 +412,7 @@ func TestCache_EvictConsistency(t *testing.T) {
 	c := New[int, int]()
 
 	const total = 1000
-	for i := 0; i < total; i++ {
+	for i := range total {
 		c.Set(i, i*10)
 	}
 
@@ -453,7 +435,7 @@ func TestCache_EvictConsistency(t *testing.T) {
 
 func TestCache_EvictPreservesNonEvicted(t *testing.T) {
 	c := New[int, int]()
-	for i := 0; i < 100; i++ {
+	for i := range 100 {
 		c.Set(i, i)
 	}
 
@@ -469,7 +451,7 @@ func TestCache_EvictPreservesNonEvicted(t *testing.T) {
 			t.Errorf("Get(%d) = %v, %v; want %d, true", i, v, ok, i)
 		}
 	}
-	for i := 0; i < 50; i++ {
+	for i := range 50 {
 		if _, ok := c.Get(i); ok {
 			t.Errorf("Get(%d) should return false after eviction", i)
 		}
@@ -488,7 +470,7 @@ func BenchmarkCache_Set(b *testing.B) {
 
 func BenchmarkCache_Get(b *testing.B) {
 	c := New[int, struct{}]()
-	for i := 0; i < 1000; i++ {
+	for i := range 1000 {
 		c.Set(i, struct{}{})
 	}
 	b.ResetTimer()
@@ -511,7 +493,7 @@ func BenchmarkCache_ConcurrentSet(b *testing.B) {
 
 func BenchmarkCache_ConcurrentGet(b *testing.B) {
 	c := New[int, struct{}]()
-	for i := 0; i < 1000; i++ {
+	for i := range 1000 {
 		c.Set(i, struct{}{})
 	}
 	b.ResetTimer()
@@ -526,7 +508,7 @@ func BenchmarkCache_ConcurrentGet(b *testing.B) {
 
 func BenchmarkCache_ConcurrentMixed(b *testing.B) {
 	c := New[int, struct{}]()
-	for i := 0; i < 1000; i++ {
+	for i := range 1000 {
 		c.Set(i, struct{}{})
 	}
 	b.ResetTimer()

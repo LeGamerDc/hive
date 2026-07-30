@@ -7,8 +7,8 @@ import (
 )
 
 var (
-	errorType     = reflect.TypeOf((*error)(nil)).Elem()
-	lifecycleType = reflect.TypeOf((*Lifecycle)(nil)).Elem()
+	errorType     = reflect.TypeFor[error]()
+	lifecycleType = reflect.TypeFor[Lifecycle]()
 )
 
 // validateComponentSignature 校验并分析 WithComponent 的 init 构造函数签名（仅反射类型，不调用）。

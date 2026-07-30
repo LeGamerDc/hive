@@ -51,7 +51,7 @@ func TestGetConsistency(t *testing.T) {
 	key := "user:12345"
 	first, _ := ring.Get(key)
 
-	for i := 0; i < 100; i++ {
+	for range 100 {
 		val, _ := ring.Get(key)
 		if val != first {
 			t.Errorf("Get(%q) = %q, want %q (inconsistent)", key, val, first)
@@ -68,7 +68,7 @@ func TestGetDistribution(t *testing.T) {
 	ring := New(nodes)
 
 	seen := make(map[string]bool)
-	for i := 0; i < 1000; i++ {
+	for i := range 1000 {
 		val, _ := ring.Get("key:" + strconv.Itoa(i))
 		seen[val] = true
 	}
@@ -99,7 +99,7 @@ func TestGetSingleNode(t *testing.T) {
 	}
 	ring := New(nodes)
 
-	for i := 0; i < 100; i++ {
+	for i := range 100 {
 		val, ok := ring.Get("key:" + strconv.Itoa(i))
 		if !ok {
 			t.Error("Get() returned false")
@@ -196,7 +196,7 @@ func TestDeterministic(t *testing.T) {
 	ring1 := New(nodes)
 	ring2 := New(nodes)
 
-	for i := 0; i < 100; i++ {
+	for i := range 100 {
 		key := "key:" + strconv.Itoa(i)
 		val1, _ := ring1.Get(key)
 		val2, _ := ring2.Get(key)
@@ -318,7 +318,7 @@ func TestDistributionUniformity(t *testing.T) {
 
 			for _, replicas := range replicaCounts {
 				nodes := make(map[string]string, nodeCount)
-				for i := 0; i < nodeCount; i++ {
+				for i := range nodeCount {
 					nodeKey := nodePatternFunc(i)
 					nodes[nodeKey] = nodeKey
 				}
@@ -326,7 +326,7 @@ func TestDistributionUniformity(t *testing.T) {
 				ring := New(nodes, WithReplicas(replicas))
 
 				counts := make(map[string]int)
-				for i := 0; i < keyCount; i++ {
+				for i := range keyCount {
 					key := keyPatternFunc(i)
 					val, _ := ring.Get(key)
 					counts[val]++
@@ -359,7 +359,7 @@ func BenchmarkNew500(b *testing.B) {
 
 func benchmarkNew(b *testing.B, nodeCount int) {
 	nodes := make(map[string]string, nodeCount)
-	for i := 0; i < nodeCount; i++ {
+	for i := range nodeCount {
 		key := fmt.Sprintf("node-%d", i)
 		nodes[key] = key
 	}

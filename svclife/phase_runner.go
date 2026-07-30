@@ -67,8 +67,7 @@ func (a *App) runPhase(parentCtx context.Context, comp *node, p Phase, h *hook) 
 		return nil
 	}
 
-	var panicErr *PanicError
-	if errors.As(cause, &panicErr) {
+	if panicErr, ok := errors.AsType[*PanicError](cause); ok {
 		logComponentPanicked(a.cfg.name, comp.name, p, panicErr.Stack)
 	}
 	perr := wrapPhaseError(comp.name, p, runtime, cause)
@@ -150,8 +149,7 @@ func wrapPhaseError(comp string, p Phase, runtime time.Duration, cause error) *P
 //   - 其它用户错误保留原样，避免把超时后才返回的真实诊断覆盖成 ctx 归因。
 func classifyPhaseCause(out hookOutcome, parentCtx, phaseCtx context.Context, hookTimeout time.Duration) error {
 	if out.err != nil {
-		var panicErr *PanicError
-		if errors.As(out.err, &panicErr) {
+		if _, ok := errors.AsType[*PanicError](out.err); ok {
 			return out.err
 		}
 		if phaseCtx.Err() != nil && isPhaseCtxErr(out.err, phaseCtx) {

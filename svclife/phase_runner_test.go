@@ -152,12 +152,10 @@ func TestStartPerHookTimeout(t *testing.T) {
 
 	err = app.Start(context.Background())
 	waitClosed(t, started, time.Second, "slow Start hook")
-	var startErr *svclife.StartError
-	if !errors.As(err, &startErr) {
+	if _, ok := errors.AsType[*svclife.StartError](err); !ok {
 		t.Fatalf("Start error=%T %v want *StartError", err, err)
 	}
-	var timeoutErr *svclife.TimeoutError
-	if !errors.As(err, &timeoutErr) {
+	if _, ok := errors.AsType[*svclife.TimeoutError](err); !ok {
 		t.Fatalf("Start error=%v want *TimeoutError in chain", err)
 	}
 	// per-hook 超时 → 专属退出码 ExitStartTimeout。
@@ -181,8 +179,7 @@ func TestStartPerHookTimeoutReturningCtxErrIsStructured(t *testing.T) {
 	}
 
 	err = app.Start(context.Background())
-	var timeoutErr *svclife.TimeoutError
-	if !errors.As(err, &timeoutErr) {
+	if _, ok := errors.AsType[*svclife.TimeoutError](err); !ok {
 		t.Fatalf("Start error=%v want *TimeoutError in chain", err)
 	}
 	if !errors.Is(err, context.DeadlineExceeded) {
@@ -215,12 +212,10 @@ func TestAppStartTimeoutRollsBack(t *testing.T) {
 	}
 
 	err = app.Start(context.Background())
-	var startErr *svclife.StartError
-	if !errors.As(err, &startErr) {
+	if _, ok := errors.AsType[*svclife.StartError](err); !ok {
 		t.Fatalf("Start error=%T %v want *StartError", err, err)
 	}
-	var canceledErr *svclife.CanceledError
-	if !errors.As(err, &canceledErr) {
+	if _, ok := errors.AsType[*svclife.CanceledError](err); !ok {
 		t.Fatalf("Start error=%v want *CanceledError in chain", err)
 	}
 	// App 级 StartTimeout 到期（CanceledError 链上含 context.DeadlineExceeded）→ ExitStartTimeout。
@@ -245,15 +240,13 @@ func TestAppStartTimeoutReturningWrappedCtxErrIsStructured(t *testing.T) {
 	}
 
 	err = app.Start(context.Background())
-	var canceledErr *svclife.CanceledError
-	if !errors.As(err, &canceledErr) {
+	if _, ok := errors.AsType[*svclife.CanceledError](err); !ok {
 		t.Fatalf("Start error=%v want *CanceledError in chain", err)
 	}
 	if !errors.Is(err, context.DeadlineExceeded) {
 		t.Fatalf("Start error=%v want context.DeadlineExceeded in chain", err)
 	}
-	var timeoutErr *svclife.TimeoutError
-	if errors.As(err, &timeoutErr) {
+	if _, ok := errors.AsType[*svclife.TimeoutError](err); ok {
 		t.Fatalf("Start error=%v should be App-level *CanceledError, not per-hook *TimeoutError", err)
 	}
 	if r := app.ExitReason(); r.Code != svclife.ExitStartTimeout {
@@ -323,8 +316,7 @@ func TestBeforeStopErrorIsBestEffortAndAggregated(t *testing.T) {
 	}
 
 	err = app.Stop()
-	var stopErr *svclife.StopError
-	if !errors.As(err, &stopErr) {
+	if _, ok := errors.AsType[*svclife.StopError](err); !ok {
 		t.Fatalf("Stop error=%T %v want *StopError", err, err)
 	}
 	if !errors.Is(err, boom) {
@@ -371,15 +363,13 @@ func TestStartWaitsForHookCompletionPastTimeout(t *testing.T) {
 	if !completed {
 		t.Fatalf("hook 未被等待至完成（App 打断了正在执行的 hook）")
 	}
-	var startErr *svclife.StartError
-	if !errors.As(err, &startErr) {
+	if _, ok := errors.AsType[*svclife.StartError](err); !ok {
 		t.Fatalf("Start error=%T %v want *StartError", err, err)
 	}
 	if !errors.Is(err, boom) {
 		t.Fatalf("Start error=%v want 保留 hook 真实 error（不被超时归因覆盖）", err)
 	}
-	var timeoutErr *svclife.TimeoutError
-	if errors.As(err, &timeoutErr) {
+	if _, ok := errors.AsType[*svclife.TimeoutError](err); ok {
 		t.Fatalf("Start error=%v 不应被归因为 TimeoutError", err)
 	}
 	if r := app.ExitReason(); r.Code != svclife.ExitStartFail {
@@ -551,8 +541,7 @@ func TestBeforeStopStopAndAfterStopPanicAreBestEffort(t *testing.T) {
 	}
 
 	err = app.Stop()
-	var stopErr *svclife.StopError
-	if !errors.As(err, &stopErr) {
+	if _, ok := errors.AsType[*svclife.StopError](err); !ok {
 		t.Fatalf("Stop error=%T %v want *StopError", err, err)
 	}
 	var panicErr *svclife.PanicError
@@ -606,12 +595,10 @@ func TestStartLeakAbandonsStuckHookAndRollsBack(t *testing.T) {
 	waitClosed(t, stuckStarted, time.Second, "stuck Start hook 执行")
 	startErr := waitValue(t, startDone, time.Second, "Start 在 leak 放弃后返回（未挂死）")
 
-	var se *svclife.StartError
-	if !errors.As(startErr, &se) {
+	if _, ok := errors.AsType[*svclife.StartError](startErr); !ok {
 		t.Fatalf("Start error=%T %v want *StartError", startErr, startErr)
 	}
-	var te *svclife.TimeoutError
-	if !errors.As(startErr, &te) {
+	if _, ok := errors.AsType[*svclife.TimeoutError](startErr); !ok {
 		t.Fatalf("Start error=%v want *TimeoutError in chain（per-hook leak 超时）", startErr)
 	}
 	if r := app.ExitReason(); r.Code != svclife.ExitStartTimeout {
@@ -672,8 +659,7 @@ func TestBeforeStopLeakContinuesIntoStop(t *testing.T) {
 	if se.TimedOut {
 		t.Fatal("StopError.TimedOut=true want false for per-hook timeout")
 	}
-	var timeoutErr *svclife.TimeoutError
-	if !errors.As(stopErr, &timeoutErr) {
+	if _, ok := errors.AsType[*svclife.TimeoutError](stopErr); !ok {
 		t.Fatalf("Stop error=%v want *TimeoutError", stopErr)
 	}
 	var phaseErr *svclife.PhaseError
@@ -727,8 +713,7 @@ func TestStopLeakContinuesSubsequentHooks(t *testing.T) {
 	if !errors.As(stopErr, &se) {
 		t.Fatalf("Stop error=%T %v want *StopError", stopErr, stopErr)
 	}
-	var te *svclife.TimeoutError
-	if !errors.As(stopErr, &te) {
+	if _, ok := errors.AsType[*svclife.TimeoutError](stopErr); !ok {
 		t.Fatalf("Stop error=%v want *TimeoutError in chain（b.stop leak 超时）", stopErr)
 	}
 	if se.TimedOut {

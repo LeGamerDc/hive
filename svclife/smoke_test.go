@@ -112,8 +112,7 @@ func TestSmokeStartRollback(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected Start to fail")
 	}
-	var se *svclife.StartError
-	if !errors.As(err, &se) {
+	if _, ok := errors.AsType[*svclife.StartError](err); !ok {
 		t.Fatalf("want *StartError, got %T: %v", err, err)
 	}
 	if r := app.ExitReason(); r.Code != svclife.ExitStartFail {

@@ -21,6 +21,7 @@ linters:
     - errorlint
     - gosec
     - makezero
+    - modernize
     - nilerr
     - nilnesserr
     - nolintlint

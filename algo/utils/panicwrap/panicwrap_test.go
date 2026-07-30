@@ -405,10 +405,10 @@ func TestRetry_ZeroDelay(t *testing.T) {
 }
 
 func TestRetry_DelayBetweenAttempts(t *testing.T) {
-	var attempts int32
+	var attempts atomic.Int32
 	start := time.Now()
 	err := Retry(func() error {
-		atomic.AddInt32(&attempts, 1)
+		attempts.Add(1)
 		return errors.New("error")
 	}, 3, 50*time.Millisecond)
 	elapsed := time.Since(start)

@@ -105,7 +105,7 @@ func TestShutdownControllerConcurrentFaultWins(t *testing.T) {
 	c := newShutdownController()
 	modes := []QuitMode{QuitModeMaintain, QuitModeQuit, QuitModeFault}
 	var wg sync.WaitGroup
-	for i := 0; i < 100; i++ {
+	for i := range 100 {
 		wg.Add(1)
 		go func(mode QuitMode) {
 			defer wg.Done()

@@ -12,7 +12,7 @@ import (
 
 func BenchmarkGet(b *testing.B) {
 	m := New[Int64Key, int](64)
-	for i := 0; i < 10000; i++ {
+	for i := range 10000 {
 		m.Set(Int64Key(i), i)
 	}
 
@@ -33,7 +33,7 @@ func BenchmarkSet(b *testing.B) {
 
 func BenchmarkGetOrSet_Hit(b *testing.B) {
 	m := New[Int64Key, int](64)
-	for i := 0; i < 10000; i++ {
+	for i := range 10000 {
 		m.Set(Int64Key(i), i)
 	}
 
@@ -66,7 +66,7 @@ func BenchmarkDelete(b *testing.B) {
 
 func BenchmarkSwap(b *testing.B) {
 	m := New[Int64Key, int](64)
-	for i := 0; i < 10000; i++ {
+	for i := range 10000 {
 		m.Set(Int64Key(i), i)
 	}
 
@@ -89,8 +89,7 @@ func runParallelN(b *testing.B, goroutines int, fn func(operation int)) {
 func runParallelOperations(total, goroutines int, fn func(operation int)) {
 	var wg sync.WaitGroup
 	wg.Add(goroutines)
-	for worker := 0; worker < goroutines; worker++ {
-		worker := worker
+	for worker := range goroutines {
 		count := total / goroutines
 		if worker < total%goroutines {
 			count++
@@ -132,7 +131,7 @@ func BenchmarkConcurrentRead(b *testing.B) {
 			name := fmt.Sprintf("buckets=%d/goroutines=%d", buckets, goroutines)
 			b.Run(name, func(b *testing.B) {
 				m := New[Int64Key, int](buckets)
-				for i := 0; i < 10000; i++ {
+				for i := range 10000 {
 					m.Set(Int64Key(i), i)
 				}
 
@@ -168,7 +167,7 @@ func BenchmarkConcurrentMixed(b *testing.B) {
 			name := fmt.Sprintf("buckets=%d/goroutines=%d", buckets, goroutines)
 			b.Run(name, func(b *testing.B) {
 				m := New[Int64Key, int](buckets)
-				for i := 0; i < 10000; i++ {
+				for i := range 10000 {
 					m.Set(Int64Key(i), i)
 				}
 
@@ -193,7 +192,7 @@ func BenchmarkVsSyncMap_Read(b *testing.B) {
 
 	b.Run("ConcurrentHashMap", func(b *testing.B) {
 		m := New[Int64Key, int](37)
-		for i := 0; i < numKeys; i++ {
+		for i := range numKeys {
 			m.Set(Int64Key(i), i)
 		}
 
@@ -209,7 +208,7 @@ func BenchmarkVsSyncMap_Read(b *testing.B) {
 
 	b.Run("sync.Map", func(b *testing.B) {
 		var m sync.Map
-		for i := 0; i < numKeys; i++ {
+		for i := range numKeys {
 			m.Store(int64(i), i)
 		}
 
@@ -260,7 +259,7 @@ func BenchmarkVsSyncMap_Mixed(b *testing.B) {
 
 	b.Run("ConcurrentHashMap", func(b *testing.B) {
 		m := New[Int64Key, int](37)
-		for i := 0; i < numKeys; i++ {
+		for i := range numKeys {
 			m.Set(Int64Key(i), i)
 		}
 
@@ -281,7 +280,7 @@ func BenchmarkVsSyncMap_Mixed(b *testing.B) {
 
 	b.Run("sync.Map", func(b *testing.B) {
 		var m sync.Map
-		for i := 0; i < numKeys; i++ {
+		for i := range numKeys {
 			m.Store(int64(i), i)
 		}
 
@@ -337,7 +336,7 @@ func BenchmarkScaleDataSize(b *testing.B) {
 	for _, size := range []int{1000, 10000, 100000} {
 		b.Run(fmt.Sprintf("size=%d", size), func(b *testing.B) {
 			m := New[Int64Key, int](37)
-			for i := 0; i < size; i++ {
+			for i := range size {
 				m.Set(Int64Key(i), i)
 			}
 
@@ -365,7 +364,7 @@ func BenchmarkHighContention(b *testing.B) {
 	for _, numKeys := range []int{1, 10, 100} {
 		b.Run(fmt.Sprintf("keys=%d", numKeys), func(b *testing.B) {
 			m := New[Int64Key, int](37)
-			for i := 0; i < numKeys; i++ {
+			for i := range numKeys {
 				m.Set(Int64Key(i), i)
 			}
 
@@ -393,7 +392,7 @@ func BenchmarkBucketCount(b *testing.B) {
 	for _, buckets := range []int{procs + 1, procs*4 + 1, procs*16 + 1, procs*64 + 1} {
 		b.Run(fmt.Sprintf("buckets=%d", buckets), func(b *testing.B) {
 			m := New[Int64Key, int](buckets)
-			for i := 0; i < 10000; i++ {
+			for i := range 10000 {
 				m.Set(Int64Key(i), i)
 			}
 
@@ -421,7 +420,7 @@ func BenchmarkHashDistribution(b *testing.B) {
 	b.Run("StrKey", func(b *testing.B) {
 		m := New[StrKey, int](37)
 		keys := make([]StrKey, 10000)
-		for i := 0; i < 10000; i++ {
+		for i := range 10000 {
 			keys[i] = StrKey(fmt.Sprintf("key-%d-%d", i, rand.Int())) //nolint:gosec // 基准测试数据生成，非加密用途
 		}
 

@@ -277,7 +277,7 @@ func (r *etcdRegistration[E]) keepaliveLoop(ctx context.Context) {
 	var stopReason RegistryStopReason
 
 	defer func() {
-		atomic.StoreInt32(&r.state, int32(stateStopped))
+		r.state.Store(int32(stateStopped))
 		r.cleanup()
 		close(r.doneCh)
 		// Metrics: register stopped
@@ -296,7 +296,7 @@ Loop:
 		}
 
 		// case 2. keepalive 失败，进入重试状态
-		atomic.StoreInt32(&r.state, int32(stateRetrying))
+		r.state.Store(int32(stateRetrying))
 		r.setLatestErr(err)
 
 		if r.opts.RetryPolicy == nil {
@@ -334,7 +334,7 @@ Loop:
 			}
 
 			// 注册成功，恢复 Active 状态，继续 keepalive
-			atomic.StoreInt32(&r.state, int32(stateActive))
+			r.state.Store(int32(stateActive))
 			r.setLatestErr(nil)
 			continue Loop
 		}
@@ -357,8 +357,8 @@ type etcdRegistration[E Entry] struct {
 	key  string
 	opts *RegisterOptions
 
-	state   int32      // registrationState，使用 atomic 访问
-	mu      sync.Mutex // 保护 entry, leaseID 和 etcd 操作
+	state   atomic.Int32 // registrationState，使用 atomic 访问
+	mu      sync.Mutex   // 保护 entry, leaseID 和 etcd 操作
 	entry   E
 	leaseID clientv3.LeaseID
 
@@ -411,7 +411,7 @@ func (r *etcdRegistration[E]) Update(entry E) error {
 	}
 
 	// 检查状态
-	state := registrationState(atomic.LoadInt32(&r.state))
+	state := registrationState(r.state.Load())
 	switch state {
 	case stateStopped:
 		return ErrRegistrationStopped

@@ -21,6 +21,7 @@ package hashring
 
 import (
 	"hash/fnv"
+	"slices"
 	"sort"
 	"strconv"
 )
@@ -136,9 +137,7 @@ func New[V any](nodes map[string]V, opts ...Option) *Ring[V] {
 		}
 	}
 
-	sort.Slice(r.keys, func(i, j int) bool {
-		return r.keys[i] < r.keys[j]
-	})
+	slices.Sort(r.keys)
 
 	return r
 }

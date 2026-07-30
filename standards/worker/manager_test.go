@@ -657,7 +657,7 @@ func (o *tickCountingObject) OnConnect(ss core.ServerStream) core.ObjectStreamHa
 // ========== Tick 调度测试 ==========
 
 func TestTick_Enabled(t *testing.T) {
-	var tickCount int64
+	var tickCount atomic.Int64
 
 	m := New(&Config{
 		QueueSize:    128,
@@ -669,7 +669,7 @@ func TestTick_Enabled(t *testing.T) {
 				key: key,
 				object: &tickCountingObject{
 					onTick: func(round int64) {
-						atomic.AddInt64(&tickCount, 1)
+						tickCount.Add(1)
 					},
 				},
 			}
@@ -688,14 +688,14 @@ func TestTick_Enabled(t *testing.T) {
 	// Wait for at least one full tick cycle
 	time.Sleep(150 * time.Millisecond)
 
-	count := atomic.LoadInt64(&tickCount)
+	count := tickCount.Load()
 	if count == 0 {
 		t.Error("tick should have been triggered")
 	}
 }
 
 func TestTick_Disabled(t *testing.T) {
-	var tickCount int64
+	var tickCount atomic.Int64
 
 	m := New(&Config{
 		QueueSize:    128,
@@ -707,7 +707,7 @@ func TestTick_Disabled(t *testing.T) {
 				key: key,
 				object: &tickCountingObject{
 					onTick: func(round int64) {
-						atomic.AddInt64(&tickCount, 1)
+						tickCount.Add(1)
 					},
 				},
 			}
@@ -726,7 +726,7 @@ func TestTick_Disabled(t *testing.T) {
 	// Wait a bit
 	time.Sleep(100 * time.Millisecond)
 
-	if atomic.LoadInt64(&tickCount) != 0 {
+	if tickCount.Load() != 0 {
 		t.Error("tick should not have been triggered when disabled")
 	}
 }
@@ -908,7 +908,7 @@ func TestEviction_ByIdleTime(t *testing.T) {
 }
 
 func TestEviction_Batch(t *testing.T) {
-	var evictedCount int64
+	var evictedCount atomic.Int64
 
 	m := New(&Config{
 		QueueSize:       128,
@@ -922,7 +922,7 @@ func TestEviction_Batch(t *testing.T) {
 				key: key,
 				object: &destroyCountingObject{
 					onDestroy: func() {
-						atomic.AddInt64(&evictedCount, 1)
+						evictedCount.Add(1)
 					},
 				},
 			}
@@ -949,7 +949,7 @@ func TestEviction_Batch(t *testing.T) {
 
 	// Check that eviction is happening in batches
 	// After one cycle, should evict at most EvictBatch objects
-	evicted := atomic.LoadInt64(&evictedCount)
+	evicted := evictedCount.Load()
 	if evicted == 0 {
 		t.Error("no objects evicted")
 	}
@@ -1120,7 +1120,7 @@ func TestTickFullCycle(t *testing.T) {
 // TestEvictionTrigger 验证淘汰触发
 func TestEvictionTrigger(t *testing.T) {
 	const maxObjects = 10
-	var destroyCount int64
+	var destroyCount atomic.Int64
 
 	m := New(&Config{
 		QueueSize:       128,
@@ -1134,7 +1134,7 @@ func TestEvictionTrigger(t *testing.T) {
 				key: key,
 				object: &destroyCountingObject{
 					onDestroy: func() {
-						atomic.AddInt64(&destroyCount, 1)
+						destroyCount.Add(1)
 					},
 				},
 			}
@@ -1167,7 +1167,7 @@ func TestEvictionTrigger(t *testing.T) {
 	}
 
 	// 验证有对象被销毁
-	destroyed := atomic.LoadInt64(&destroyCount)
+	destroyed := destroyCount.Load()
 	expectedDestroyed := int64(totalObjects - maxObjects)
 	if destroyed < expectedDestroyed {
 		t.Errorf("destroyCount = %d, want >= %d", destroyed, expectedDestroyed)
@@ -1201,9 +1201,7 @@ func TestBypassConcurrency(t *testing.T) {
 	var errorCount int64
 
 	for range 100 {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			err := m.TryExecute(key, func(obj core.WrapObject, err error) {
 				time.Sleep(time.Millisecond) // 模拟一些工作
 			})
@@ -1212,7 +1210,7 @@ func TestBypassConcurrency(t *testing.T) {
 			} else {
 				atomic.AddInt64(&errorCount, 1)
 			}
-		}()
+		})
 	}
 
 	// 同时触发 Kick
@@ -1236,7 +1234,7 @@ func TestBypassConcurrency(t *testing.T) {
 // TestBatchClose 验证批量关闭
 func TestBatchClose(t *testing.T) {
 	const totalObjects = 100
-	var destroyCount int64
+	var destroyCount atomic.Int64
 
 	m := New(&Config{
 		QueueSize:    128,
@@ -1247,7 +1245,7 @@ func TestBatchClose(t *testing.T) {
 				key: key,
 				object: &destroyCountingObject{
 					onDestroy: func() {
-						atomic.AddInt64(&destroyCount, 1)
+						destroyCount.Add(1)
 					},
 				},
 			}
@@ -1279,7 +1277,7 @@ func TestBatchClose(t *testing.T) {
 	elapsed := time.Since(start)
 
 	// 验证所有对象都被销毁
-	destroyed := atomic.LoadInt64(&destroyCount)
+	destroyed := destroyCount.Load()
 	if destroyed != totalObjects {
 		t.Errorf("destroyCount = %d, want %d", destroyed, totalObjects)
 	}

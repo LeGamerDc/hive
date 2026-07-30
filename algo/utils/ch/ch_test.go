@@ -104,12 +104,10 @@ func TestWaitChanClose_WaitForClose(t *testing.T) {
 	ch := make(chan struct{})
 
 	var wg sync.WaitGroup
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
+	wg.Go(func() {
 		time.Sleep(10 * time.Millisecond)
 		close(ch)
-	}()
+	})
 
 	n := WaitChanClose(ctx, ch)
 	if n != 1 {

@@ -349,8 +349,7 @@ func TestObserverStopBoundariesIncludeBeforeStopAndExcludeAfterStopError(t *test
 			rec.record("stop_begin")
 		},
 		OnStopDone: func(_ context.Context, err error) {
-			var stopErr *svclife.StopError
-			if !errors.As(err, &stopErr) {
+			if _, ok := errors.AsType[*svclife.StopError](err); !ok {
 				t.Errorf("OnStopDone err=%T %v want *StopError", err, err)
 			}
 			if !errors.Is(err, beforeStopBoom) {
@@ -422,8 +421,7 @@ func TestObserverInitDonePanicDoesNotMaskError(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected New to return the original init error despite observer panic")
 	}
-	var ie *svclife.InitError
-	if !errors.As(err, &ie) {
+	if _, ok := errors.AsType[*svclife.InitError](err); !ok {
 		t.Fatalf("want *InitError, got %T: %v", err, err)
 	}
 }

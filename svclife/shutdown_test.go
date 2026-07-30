@@ -187,8 +187,7 @@ func TestShutdownBeforeStartCausesStartFailure(t *testing.T) {
 	app.Shutdown(svclife.QuitModeQuit)
 	waitClosed(t, app.Quit(), time.Second, "Quit before Start")
 	err = app.Start(context.Background())
-	var startErr *svclife.StartError
-	if !errors.As(err, &startErr) {
+	if _, ok := errors.AsType[*svclife.StartError](err); !ok {
 		t.Fatalf("Start error=%T %v want *StartError", err, err)
 	}
 	waitClosed(t, app.Stopped(), time.Second, "Stopped after startup shutdown")
@@ -541,7 +540,7 @@ func TestConcurrentShutdownFaultWins(t *testing.T) {
 
 	var wg sync.WaitGroup
 	modes := []svclife.QuitMode{svclife.QuitModeMaintain, svclife.QuitModeQuit, svclife.QuitModeFault}
-	for i := 0; i < 30; i++ {
+	for i := range 30 {
 		wg.Add(1)
 		go func(mode svclife.QuitMode) {
 			defer wg.Done()

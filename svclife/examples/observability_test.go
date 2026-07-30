@@ -78,8 +78,7 @@ func TestObservabilityRequiresEndpoint(t *testing.T) {
 	if err == nil {
 		t.Fatal("未配置端点时 New 应返回错误")
 	}
-	var ie *svclife.InitError
-	if !errors.As(err, &ie) {
+	if _, ok := errors.AsType[*svclife.InitError](err); !ok {
 		t.Errorf("期望 *svclife.InitError，实际 %T: %v", err, err)
 	}
 }

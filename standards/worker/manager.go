@@ -165,9 +165,7 @@ func (m *Manager) startTickScheduler() {
 	t := ticker.New(m.config.TickDuration, m.config.HashMax)
 	go t.Start(m.ctx)
 
-	m.closeWait.Add(1)
-	go func() {
-		defer m.closeWait.Done()
+	m.closeWait.Go(func() {
 		for {
 			select {
 			case <-m.ctx.Done():
@@ -182,7 +180,7 @@ func (m *Manager) startTickScheduler() {
 				m.Tick(shard, m.tickRound)
 			}
 		}
-	}()
+	})
 
 	logger.Info("worker manager tick scheduler started",
 		zap.Duration("duration", m.config.TickDuration),
@@ -191,9 +189,7 @@ func (m *Manager) startTickScheduler() {
 
 // startEvictScheduler starts the eviction scheduler goroutine
 func (m *Manager) startEvictScheduler() {
-	m.closeWait.Add(1)
-	go func() {
-		defer m.closeWait.Done()
+	m.closeWait.Go(func() {
 
 		ticker := time.NewTicker(m.config.EvictDuration)
 		defer ticker.Stop()
@@ -206,7 +202,7 @@ func (m *Manager) startEvictScheduler() {
 				m.runEviction()
 			}
 		}
-	}()
+	})
 
 	logger.Info("worker manager evict scheduler started",
 		zap.Duration("duration", m.config.EvictDuration))

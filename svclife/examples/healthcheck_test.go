@@ -213,8 +213,7 @@ func TestHealthCheckConfigValidation(t *testing.T) {
 			if err == nil {
 				t.Fatalf("非法配置 %q 时 New 应返回错误", tc.name)
 			}
-			var ie *svclife.InitError
-			if !errors.As(err, &ie) {
+			if _, ok := errors.AsType[*svclife.InitError](err); !ok {
 				t.Errorf("期望 *svclife.InitError，实际 %T: %v", err, err)
 			}
 		})

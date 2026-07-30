@@ -177,7 +177,7 @@ func (r *RingBuffer[T]) Iter(fn func(seq uint64, item T) (cont bool)) {
 			}
 			seq++
 		}
-		for i := 0; i < q; i++ {
+		for i := range q {
 			if !fn(seq, r.data[i]) {
 				return
 			}

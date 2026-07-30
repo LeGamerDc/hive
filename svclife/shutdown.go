@@ -249,12 +249,10 @@ func (a *App) resolveExitReason(mode QuitMode) ExitReason {
 }
 
 func classifyStartExitCode(cause error) ExitCode {
-	var pe *PanicError
-	if errors.As(cause, &pe) {
+	if _, ok := errors.AsType[*PanicError](cause); ok {
 		return ExitStartPanic
 	}
-	var te *TimeoutError
-	if errors.As(cause, &te) {
+	if _, ok := errors.AsType[*TimeoutError](cause); ok {
 		return ExitStartTimeout
 	}
 	if errors.Is(cause, context.DeadlineExceeded) {
@@ -268,8 +266,7 @@ func classifyStopExitCode(se *StopError) ExitCode {
 		return ExitStopTimeout
 	}
 	for _, e := range se.Errs {
-		var pe *PanicError
-		if errors.As(e, &pe) {
+		if _, ok := errors.AsType[*PanicError](e); ok {
 			return ExitStopPanic
 		}
 	}

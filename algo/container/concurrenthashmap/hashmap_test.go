@@ -179,15 +179,13 @@ func TestGetOrSet_DoubleCheck(t *testing.T) {
 	var wg sync.WaitGroup
 
 	// Many goroutines trying to GetOrSet the same key
-	for i := 0; i < 100; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+	for range 100 {
+		wg.Go(func() {
 			m.GetOrSet(key, func() int {
 				callCount.Add(1)
 				return 42
 			})
-		}()
+		})
 	}
 	wg.Wait()
 
@@ -444,7 +442,7 @@ func TestIterate(t *testing.T) {
 
 func TestIterate_EarlyStop(t *testing.T) {
 	m := New[StrKey, int](16)
-	for i := 0; i < 100; i++ {
+	for i := range 100 {
 		m.Set(StrKey(fmt.Sprintf("key%d", i)), i)
 	}
 
@@ -547,11 +545,11 @@ func TestConcurrentReadWrite(t *testing.T) {
 	const numOps = 1000
 
 	var wg sync.WaitGroup
-	for i := 0; i < numGoroutines; i++ {
+	for i := range numGoroutines {
 		wg.Add(1)
 		go func(id int) {
 			defer wg.Done()
-			for j := 0; j < numOps; j++ {
+			for j := range numOps {
 				key := Int64Key(j % 100)
 				switch j % 3 {
 				case 0:
@@ -576,16 +574,14 @@ func TestConcurrentGetOrSet(t *testing.T) {
 	var createCount atomic.Int32
 	var wg sync.WaitGroup
 
-	for i := 0; i < 100; i++ {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+	for range 100 {
+		wg.Go(func() {
 			m.GetOrSet(key, func() *int {
 				createCount.Add(1)
 				v := 42
 				return &v
 			})
-		}()
+		})
 	}
 	wg.Wait()
 
@@ -601,7 +597,7 @@ func TestConcurrentSwap(t *testing.T) {
 	m.Set(key, 0)
 
 	var wg sync.WaitGroup
-	for i := 0; i < 100; i++ {
+	for i := range 100 {
 		wg.Add(1)
 		go func(val int) {
 			defer wg.Done()
@@ -692,7 +688,7 @@ func TestLargeDataset(t *testing.T) {
 	const n = 100000
 
 	// Insert
-	for i := 0; i < n; i++ {
+	for i := range n {
 		m.Set(Int64Key(i), i)
 	}
 

@@ -13,16 +13,13 @@ const logPrefix = "[svclife] "
 // errorKind 把 phase 失败错误归类为日志字段 error_kind 的取值：
 // "timeout"（hook 自身超时）/ "canceled"（父 ctx 取消）/ "panic" / "user"。
 func errorKind(err error) string {
-	var pe *PanicError
-	if errors.As(err, &pe) {
+	if _, ok := errors.AsType[*PanicError](err); ok {
 		return "panic"
 	}
-	var te *TimeoutError
-	if errors.As(err, &te) {
+	if _, ok := errors.AsType[*TimeoutError](err); ok {
 		return "timeout"
 	}
-	var ce *CanceledError
-	if errors.As(err, &ce) {
+	if _, ok := errors.AsType[*CanceledError](err); ok {
 		return "canceled"
 	}
 	return "user"
@@ -40,8 +37,7 @@ func logComponentInitFailed(appName, comp string, err error) {
 		zap.String("component", comp),
 		zap.Error(err),
 	}
-	var pe *PanicError
-	if errors.As(err, &pe) {
+	if pe, ok := errors.AsType[*PanicError](err); ok {
 		fields = append(fields, zap.ByteString("stack", pe.Stack))
 	}
 	logger.Error(logPrefix+"component init failed", fields...)

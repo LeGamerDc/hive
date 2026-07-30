@@ -3,6 +3,7 @@ package svclife
 import (
 	"context"
 	"fmt"
+	"maps"
 	"reflect"
 	"slices"
 	"time"
@@ -90,9 +91,7 @@ func New(opts ...Option) (app *App, err error) {
 			logComponentInitFailed(a.cfg.name, p.id, provErr)
 			return nil, &InitError{Component: p.id, Cause: provErr}
 		}
-		for t, v := range vals {
-			valueStore[t] = v
-		}
+		maps.Copy(valueStore, vals)
 	}
 
 	// 再按拓扑序逐个调 component 构造（注入依赖、登记产出）。
@@ -113,9 +112,7 @@ func New(opts ...Option) (app *App, err error) {
 			return nil, fmt.Errorf("%w: %q", ErrComponentNoHook, n.name)
 		}
 		n.hooks = hk
-		for t, v := range vals {
-			valueStore[t] = v
-		}
+		maps.Copy(valueStore, vals)
 	}
 
 	// a.topo 含 0-hook 产出者（生命周期惰性过客，runPhase 对 nil hook no-op）；provider 不在其中。

@@ -63,9 +63,7 @@ func startIncIfAccess(env *TestEnv, keys []string, concurrency int) (stop func()
 	}
 
 	for range concurrency {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			for {
 				select {
 				case <-stopCh:
@@ -93,7 +91,7 @@ func startIncIfAccess(env *TestEnv, keys []string, concurrency int) (stop func()
 				}
 				time.Sleep(10 * time.Millisecond)
 			}
-		}()
+		})
 	}
 
 	return func() {
@@ -144,9 +142,7 @@ func startEchoStreamAccess(env *TestEnv, keys []string, concurrency int) (stop f
 	)
 
 	for range concurrency {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			for {
 				select {
 				case <-stopCh:
@@ -164,7 +160,7 @@ func startEchoStreamAccess(env *TestEnv, keys []string, concurrency int) (stop f
 				}
 				time.Sleep(30 * time.Millisecond)
 			}
-		}()
+		})
 	}
 
 	return func() {

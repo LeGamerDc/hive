@@ -15,9 +15,7 @@ func TestLockSerializesSameKey(t *testing.T) {
 	var inside, maxInside atomic.Int32
 	var wg sync.WaitGroup
 	for range 16 {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			defer m.Lock("k")()
 
 			cur := inside.Add(1)
@@ -29,7 +27,7 @@ func TestLockSerializesSameKey(t *testing.T) {
 			}
 			time.Sleep(time.Millisecond)
 			inside.Add(-1)
-		}()
+		})
 	}
 	wg.Wait()
 
@@ -43,9 +41,7 @@ func TestLockDifferentKeysRunInParallel(t *testing.T) {
 	var running, maxRunning atomic.Int32
 	var wg sync.WaitGroup
 	for i := range n {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
+		wg.Go(func() {
 			defer m.Lock(i)()
 
 			cur := running.Add(1)
@@ -57,7 +53,7 @@ func TestLockDifferentKeysRunInParallel(t *testing.T) {
 			}
 			time.Sleep(50 * time.Millisecond)
 			running.Add(-1)
-		}()
+		})
 	}
 	wg.Wait()
 

@@ -15,7 +15,7 @@ func TestKeyJob_BasicDispatch(t *testing.T) {
 	var counter atomic.Int32
 	var wg sync.WaitGroup
 
-	for i := 0; i < 100; i++ {
+	for i := range 100 {
 		wg.Add(1)
 		key := i % 10 // 10 个不同的 key
 		err := p.Dispatch(key, func() {
@@ -61,7 +61,7 @@ func TestKeyJob_CloseDrainsQueuedTasks(t *testing.T) {
 		waitDeadline = 5 * time.Second
 	)
 
-	for i := 0; i < rounds; i++ {
+	for i := range rounds {
 		p := New[int](WithMaxWorkers(4), WithQueueSize(64))
 
 		// 让调度器先停在 select 上，任务才会真正积在 channel 缓冲里
@@ -69,7 +69,7 @@ func TestKeyJob_CloseDrainsQueuedTasks(t *testing.T) {
 		time.Sleep(200 * time.Microsecond)
 
 		var ran atomic.Int32
-		for j := 0; j < tasksPerRun; j++ {
+		for j := range tasksPerRun {
 			if err := p.Dispatch(j, func() { ran.Add(1) }); err != nil {
 				t.Fatalf("round %d: Dispatch failed: %v", i, err)
 			}
@@ -93,7 +93,7 @@ func TestKeyJob_DispatchConcurrentWithClose(t *testing.T) {
 		dispatchers = 32
 	)
 
-	for round := 0; round < rounds; round++ {
+	for round := range rounds {
 		p := New[int](WithMaxWorkers(8), WithQueueSize(dispatchers))
 
 		start := make(chan struct{})
@@ -101,7 +101,7 @@ func TestKeyJob_DispatchConcurrentWithClose(t *testing.T) {
 		var accepted atomic.Int32
 		var ran atomic.Int32
 
-		for i := 0; i < dispatchers; i++ {
+		for i := range dispatchers {
 			callers.Add(1)
 			go func(key int) {
 				defer callers.Done()
@@ -155,7 +155,7 @@ func TestKeyJob_CloseDrainsBacklog(t *testing.T) {
 	<-started
 
 	const backlog = 20
-	for i := 0; i < backlog; i++ {
+	for range backlog {
 		if err := p.Dispatch(0, func() { ran.Add(1) }); err != nil {
 			t.Fatalf("Dispatch failed: %v", err)
 		}
@@ -180,7 +180,7 @@ func TestKeyJob_DispatchQueueFull(t *testing.T) {
 	const capacity = 4
 	p := &KeyJob[int]{taskCh: make(chan *task[int], capacity)}
 
-	for i := 0; i < capacity; i++ {
+	for i := range capacity {
 		if err := p.Dispatch(i, func() {}); err != nil {
 			t.Fatalf("Dispatch #%d failed: %v", i, err)
 		}
@@ -234,7 +234,7 @@ func TestKeyJob_WaitCloseAlreadySettledWithZeroTimeout(t *testing.T) {
 		t.Fatalf("initial WaitClose failed: %v", err)
 	}
 
-	for i := 0; i < 100; i++ {
+	for range 100 {
 		if err := p.WaitClose(0); err != nil {
 			t.Fatalf("settled pool returned error with zero timeout: %v", err)
 		}
@@ -258,7 +258,7 @@ func TestKeyJob_WaitCloseTimeoutDoesNotLeaveWaiters(t *testing.T) {
 
 	before := runtime.NumGoroutine()
 	const attempts = 20
-	for i := 0; i < attempts; i++ {
+	for i := range attempts {
 		if err := p.WaitClose(time.Millisecond); !errors.Is(err, ErrTimeout) {
 			close(block)
 			t.Fatalf("WaitClose #%d: expected ErrTimeout, got %v", i, err)
@@ -292,7 +292,7 @@ func TestKeyJob_SerialExecution(t *testing.T) {
 	var overlapped atomic.Bool
 
 	var wg sync.WaitGroup
-	for i := 0; i < taskCount; i++ {
+	for i := range taskCount {
 		wg.Add(1)
 		idx := i
 		err := p.Dispatch(key, func() {
@@ -342,7 +342,7 @@ func TestKeyJob_MaxWorkers(t *testing.T) {
 	release := make(chan struct{})
 	var wg sync.WaitGroup
 
-	for i := 0; i < keys; i++ {
+	for i := range keys {
 		wg.Add(1)
 		_ = p.Dispatch(i, func() {
 			cur := running.Add(1)
@@ -393,13 +393,13 @@ func TestKeyJob_MixedKeys(t *testing.T) {
 		order []int
 	}
 	orders := make([]*keyOrder, keyCount)
-	for i := 0; i < keyCount; i++ {
+	for i := range keyCount {
 		orders[i] = &keyOrder{order: make([]int, 0, taskPerKey)}
 	}
 
 	var wg sync.WaitGroup
-	for key := 0; key < keyCount; key++ {
-		for i := 0; i < taskPerKey; i++ {
+	for key := range keyCount {
+		for i := range taskPerKey {
 			wg.Add(1)
 			k, idx := key, i
 			if err := p.Dispatch(k, func() {
@@ -416,13 +416,13 @@ func TestKeyJob_MixedKeys(t *testing.T) {
 
 	wg.Wait()
 
-	for key := 0; key < keyCount; key++ {
+	for key := range keyCount {
 		order := orders[key].order
 		if len(order) != taskPerKey {
 			t.Errorf("key %d: expected %d tasks, got %d", key, taskPerKey, len(order))
 			continue
 		}
-		for i := 0; i < len(order); i++ {
+		for i := range order {
 			if order[i] != i {
 				t.Errorf("key %d: expected order %d at position %d, got %d", key, i, i, order[i])
 				break
@@ -517,10 +517,10 @@ func TestKeyJob_OptionNormalization(t *testing.T) {
 func TestKeyJob_NoGoroutineLeak(t *testing.T) {
 	before := runtime.NumGoroutine()
 
-	for i := 0; i < 20; i++ {
+	for range 20 {
 		p := New[int](WithMaxWorkers(2), WithQueueSize(16))
 		var wg sync.WaitGroup
-		for j := 0; j < 8; j++ {
+		for j := range 8 {
 			wg.Add(1)
 			if err := p.Dispatch(j%3, wg.Done); err != nil {
 				t.Fatalf("Dispatch failed: %v", err)
