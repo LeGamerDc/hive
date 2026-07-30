@@ -155,8 +155,8 @@ func TestWithHashFunc(t *testing.T) {
 	salt := []byte("test-salt")
 	customHash := func(data []byte) uint32 {
 		h := fnv.New32a()
-		h.Write(salt)
-		h.Write(data)
+		_, _ = h.Write(salt) // hash.Hash.Write 契约上恒返回 nil error
+		_, _ = h.Write(data) // hash.Hash.Write 契约上恒返回 nil error
 		return h.Sum32()
 	}
 

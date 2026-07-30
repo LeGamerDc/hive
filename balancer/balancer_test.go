@@ -321,7 +321,7 @@ func TestUpdateSubConnState_Failure(t *testing.T) {
 	if bal.scStates[sc] != connectivity.TransientFailure {
 		t.Errorf("scStates[sc] = %v, want TransientFailure", bal.scStates[sc])
 	}
-	if bal.connErr != testErr {
+	if !errors.Is(bal.connErr, testErr) {
 		t.Errorf("connErr = %v, want %v", bal.connErr, testErr)
 	}
 }
@@ -410,7 +410,7 @@ func TestResolverError(t *testing.T) {
 	testErr := errors.New("resolver error")
 	bal.ResolverError(testErr)
 
-	if bal.resolverErr != testErr {
+	if !errors.Is(bal.resolverErr, testErr) {
 		t.Errorf("resolverErr = %v, want %v", bal.resolverErr, testErr)
 	}
 }

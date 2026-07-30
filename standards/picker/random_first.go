@@ -48,7 +48,7 @@ func (r *randomFirstPickerBuilder) Build(info balancer.PickerBuildInfo) grpcbala
 	scs := make([]*pickerHostConn, 0, len(info.SCs))
 
 	for subConn, connInfo := range info.SCs {
-		// nolint: staticcheck
+		//nolint:staticcheck // resolver.Address.BalancerAttributes 已废弃，gRPC 暂无等价替代
 		host := balancer.GetAttributeHost(connInfo.Address.BalancerAttributes)
 		if host == nil {
 			continue
@@ -107,7 +107,7 @@ func (p *randomFirstPicker) Pick(info grpcbalancer.PickInfo) (grpcbalancer.PickR
 	}
 
 	// Randomly select a new host
-	idx := rand.Intn(len(p.scs))
+	idx := rand.Intn(len(p.scs)) //nolint:gosec // 负载均衡选点，非加密用途
 	hc := p.scs[idx]
 	p.sticky.hostKey = hc.host.RegisterKey()
 

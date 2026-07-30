@@ -145,7 +145,7 @@ func TestDo2_Panic(t *testing.T) {
 func TestDo2_MixedTypes(t *testing.T) {
 	var result string
 	err := Do2(func(s string, n int) {
-		result = s + string(rune('0'+n))
+		result = s + string(rune('0'+n)) //nolint:gosec // 测试用小整数，无溢出风险
 	}, "value:", 5)
 	if err != nil {
 		t.Errorf("Do2() = %v, want nil", err)

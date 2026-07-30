@@ -226,7 +226,7 @@ func TestWorker_Init_Fail(t *testing.T) {
 	<-done
 
 	// Task should receive the init error
-	if taskErr != initErr {
+	if !errors.Is(taskErr, initErr) {
 		t.Errorf("task error = %v, want %v", taskErr, initErr)
 	}
 
@@ -615,7 +615,7 @@ func TestWorker_Cleanup_DrainTasks(t *testing.T) {
 	// (due to select randomness, some might have executed normally before kick was processed)
 	var errorCount int
 	for _, err := range taskErrors {
-		if err == core.ErrObjectMoved {
+		if errors.Is(err, core.ErrObjectMoved) {
 			errorCount++
 		}
 	}
@@ -654,7 +654,7 @@ func TestWorker_Dispatch_Full(t *testing.T) {
 
 	// This should fail with ErrObjectBusy
 	err := m.Dispatch(key, func(obj core.WrapObject, err error) {})
-	if err != core.ErrObjectBusy {
+	if !errors.Is(err, core.ErrObjectBusy) {
 		t.Errorf("Dispatch error = %v, want ErrObjectBusy", err)
 	}
 

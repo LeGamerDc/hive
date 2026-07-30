@@ -2,15 +2,18 @@ package provider
 
 import (
 	"context"
-
-	"github.com/legamerdc/hive/standards/naming"
 )
 
 // NodeEntryI 节点信息接口
 // 表示集群中的一个节点
 // 继承 naming.Entry 接口
 type NodeEntryI interface {
-	naming.Entry // 继承 RegisterKey() 和 RegisterValue()
+	// RegisterKey 返回 etcd key，注册后不可改变：Registration 与 key 一对一绑定，
+	// Update 传入的 Entry 若 key 不同会返回 ErrKeyMismatch。
+	RegisterKey() string
+	// RegisterValue 返回写入 etcd 的 value，编码方式由使用方决定（常见为 JSON）。
+	RegisterValue() string
+	// naming.Entry // 继承 RegisterKey() 和 RegisterValue()
 
 	// GrpcAddr 获取 gRPC 地址
 	// 返回格式为 "host:port"

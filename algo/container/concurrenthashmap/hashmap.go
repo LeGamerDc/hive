@@ -113,7 +113,7 @@ func New[K Key, V any](bucketCount int, opts ...Option[K, V]) *ConcurrentHashMap
 }
 
 func (m *ConcurrentHashMap[K, V]) getBucket(k K) *bucket[K, V] {
-	idx := k.Hash() % uint32(m.bucketCount)
+	idx := k.Hash() % uint32(m.bucketCount) //nolint:gosec // bucketCount 在 New 里已归一化为 > 0
 	return m.buckets[idx]
 }
 
@@ -230,7 +230,7 @@ func (m *ConcurrentHashMap[K, V]) CompareAndDelete(k K, old V) bool {
 //
 // f 在持有分片读锁期间执行，限制见包注释「回调函数限制」。
 func (m *ConcurrentHashMap[K, V]) Iterate(f func(K, V) (stop bool)) {
-	start := rand.Intn(m.bucketCount)
+	start := rand.Intn(m.bucketCount) //nolint:gosec // 打散遍历起点，非加密用途
 	end := start + m.bucketCount
 	for i := start; i < end; i++ {
 		if m.buckets[i%m.bucketCount].iterate(f) {

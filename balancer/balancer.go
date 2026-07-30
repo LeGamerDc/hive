@@ -91,18 +91,18 @@ func (b *xBalancer) UpdateClientConnState(s balancer.ClientConnState) error {
 		addrSet.Set(a, nil)
 		if sci, ok := b.subConns.Get(a); !ok {
 			// New address: create sub-connection but don't connect yet (lazy)
-			// nolint: staticcheck
+			//nolint:staticcheck // resolver.Address.BalancerAttributes 已废弃，gRPC 暂无等价替代
 			sc, err := b.cc.NewSubConn([]resolver.Address{a},
 				balancer.NewSubConnOptions{HealthCheckEnabled: b.config.HealthCheck})
 			if err != nil {
 				continue
 			}
-			// nolint: staticcheck
+			//nolint:staticcheck // resolver.Address.BalancerAttributes 已废弃，gRPC 暂无等价替代
 			b.subConns.Set(a, &xSubConn{SubConn: sc, BalancerAttributes: a.BalancerAttributes})
 			b.scStates[sc] = connectivity.Idle
 		} else {
 			// Existing address: update attributes
-			// nolint: staticcheck
+			//nolint:staticcheck // resolver.Address.BalancerAttributes 已废弃，gRPC 暂无等价替代
 			sci.BalancerAttributes = a.BalancerAttributes
 		}
 	}
@@ -188,7 +188,7 @@ func (b *xBalancer) regeneratePicker(cb func()) {
 	for _, addr := range b.subConns.Keys() {
 		sc, _ := b.subConns.Get(addr)
 		if st, ok := b.scStates[sc.SubConn]; ok {
-			// nolint: staticcheck
+			//nolint:staticcheck // resolver.Address.BalancerAttributes 已废弃，gRPC 暂无等价替代
 			addr.BalancerAttributes = sc.BalancerAttributes
 			scs[sc.SubConn] = SubConnInfo{
 				Address: addr,
@@ -226,12 +226,12 @@ func (b *xBalancer) setState() connectivity.State {
 
 func (b *xBalancer) mergeError() error {
 	if b.connErr == nil {
-		return fmt.Errorf("last resolver error: %v", b.resolverErr)
+		return fmt.Errorf("last resolver error: %w", b.resolverErr)
 	}
 	if b.resolverErr == nil {
-		return fmt.Errorf("last connection error: %v", b.connErr)
+		return fmt.Errorf("last connection error: %w", b.connErr)
 	}
-	return fmt.Errorf("last connection error: %v; last resolver error: %v", b.connErr, b.resolverErr)
+	return fmt.Errorf("last connection error: %w; last resolver error: %w", b.connErr, b.resolverErr)
 }
 
 // Close is called when the balancer is closed

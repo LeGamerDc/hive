@@ -1,6 +1,7 @@
 package integration
 
 import (
+	"errors"
 	"testing"
 	"time"
 
@@ -469,7 +470,7 @@ func TestStreamHaltingOnDestroy(t *testing.T) {
 	for range 10 {
 		time.Sleep(50 * time.Millisecond)
 		err = cs.Send(ctx, StreamAPIEcho, []byte("test"))
-		if err == core.ErrHalting {
+		if errors.Is(err, core.ErrHalting) {
 			haltingReceived = true
 			break
 		}

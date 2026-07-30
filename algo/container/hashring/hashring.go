@@ -83,7 +83,7 @@ func WithHashFunc(fn HashFunc) Option {
 
 func defaultHashFunc(data []byte) uint32 {
 	h := fnv.New32a()
-	h.Write(data)
+	_, _ = h.Write(data) // hash.Hash.Write 契约上恒返回 nil error
 	return h.Sum32()
 }
 

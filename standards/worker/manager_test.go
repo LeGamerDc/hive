@@ -2,6 +2,7 @@ package worker
 
 import (
 	"context"
+	"errors"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -120,7 +121,7 @@ func TestManagerTryDispatch(t *testing.T) {
 
 	// TryDispatch on non-existent object should fail
 	err := m.TryDispatch(key, func(obj core.WrapObject, err error) {})
-	if err != core.ErrObjectNotExist {
+	if !errors.Is(err, core.ErrObjectNotExist) {
 		t.Errorf("TryDispatch on non-existent = %v, want ErrObjectNotExist", err)
 	}
 
@@ -363,7 +364,7 @@ func TestManagerTryExecute_NotExist(t *testing.T) {
 		t.Error("task should not be executed")
 	})
 
-	if err != core.ErrObjectNotExist {
+	if !errors.Is(err, core.ErrObjectNotExist) {
 		t.Errorf("TryExecute error = %v, want ErrObjectNotExist", err)
 	}
 }
@@ -393,7 +394,7 @@ func TestManagerTryExecute_Forbidden(t *testing.T) {
 	})
 
 	// After kick, the object should not exist or bypass should be closed
-	if err != nil && err != core.ErrObjectNotExist {
+	if err != nil && !errors.Is(err, core.ErrObjectNotExist) {
 		t.Logf("TryExecute after kick: %v (expected ErrObjectNotExist or nil)", err)
 	}
 }
@@ -546,7 +547,7 @@ func TestManagerDispatch_Closed(t *testing.T) {
 		t.Error("task should not be executed")
 	})
 
-	if err != core.ErrClosing {
+	if !errors.Is(err, core.ErrClosing) {
 		t.Errorf("Dispatch error = %v, want ErrClosing", err)
 	}
 }
@@ -580,7 +581,7 @@ func TestManagerDispatch_Busy(t *testing.T) {
 	// This should return ErrObjectBusy
 	err := m.Dispatch(key, func(obj core.WrapObject, err error) {})
 
-	if err != core.ErrObjectBusy {
+	if !errors.Is(err, core.ErrObjectBusy) {
 		t.Errorf("Dispatch error = %v, want ErrObjectBusy", err)
 	}
 

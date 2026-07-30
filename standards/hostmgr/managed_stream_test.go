@@ -237,7 +237,7 @@ func TestManagedStream_RecvHandler(t *testing.T) {
 				recvFunc: func() (context.Context, int32, []byte, error) {
 					callCount++
 					if callCount <= 3 {
-						return context.Background(), int32(callCount), []byte("data"), nil
+						return context.Background(), int32(callCount), []byte("data"), nil //nolint:gosec // 测试计数器，无溢出风险
 					}
 					<-ctx.Done()
 					return nil, 0, nil, ctx.Err()
@@ -671,7 +671,7 @@ func TestManagedStream_RecvHandlerPanic(t *testing.T) {
 				recvFunc: func() (context.Context, int32, []byte, error) {
 					recvCount++
 					if recvCount <= 2 {
-						return context.Background(), int32(recvCount), nil, nil
+						return context.Background(), int32(recvCount), nil, nil //nolint:gosec // 测试计数器，无溢出风险
 					}
 					<-ctx.Done()
 					return nil, 0, nil, ctx.Err()

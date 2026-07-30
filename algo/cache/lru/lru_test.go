@@ -249,7 +249,7 @@ func TestCache_ConcurrentReadWrite(t *testing.T) {
 		go func(id int) {
 			defer wg.Done()
 			for j := 0; j < operations; j++ {
-				k := rand.IntN(100)
+				k := rand.IntN(100) //nolint:gosec // 测试数据生成，非加密用途
 				c.Set(k, id*operations+j)
 			}
 		}(i)
@@ -260,7 +260,7 @@ func TestCache_ConcurrentReadWrite(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			for j := 0; j < operations; j++ {
-				k := rand.IntN(100)
+				k := rand.IntN(100) //nolint:gosec // 测试数据生成，非加密用途
 				c.Get(k)
 			}
 		}()
@@ -337,7 +337,7 @@ func TestCache_ConcurrentEvictWithSetGet(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			for j := 0; j < 500; j++ {
-				c.Get(rand.IntN(2000))
+				c.Get(rand.IntN(2000)) //nolint:gosec // 测试数据生成，非加密用途
 			}
 		}()
 	}
@@ -361,7 +361,7 @@ func TestCache_ConcurrentAllOps(t *testing.T) {
 		go func(id int) {
 			defer wg.Done()
 			for j := 0; j < ops; j++ {
-				c.Set(rand.IntN(200), id*ops+j)
+				c.Set(rand.IntN(200), id*ops+j) //nolint:gosec // 测试数据生成，非加密用途
 			}
 		}(i)
 	}
@@ -372,7 +372,7 @@ func TestCache_ConcurrentAllOps(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			for j := 0; j < ops; j++ {
-				c.Get(rand.IntN(200))
+				c.Get(rand.IntN(200)) //nolint:gosec // 测试数据生成，非加密用途
 			}
 		}()
 	}
@@ -383,7 +383,7 @@ func TestCache_ConcurrentAllOps(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			for j := 0; j < ops; j++ {
-				c.Remove(rand.IntN(200))
+				c.Remove(rand.IntN(200)) //nolint:gosec // 测试数据生成，非加密用途
 			}
 		}()
 	}
@@ -397,7 +397,7 @@ func TestCache_ConcurrentAllOps(t *testing.T) {
 				count := 0
 				c.Evict(func(k int, v int) (evict, stop bool) {
 					count++
-					return rand.IntN(2) == 0, count >= 3
+					return rand.IntN(2) == 0, count >= 3 //nolint:gosec // 测试数据生成，非加密用途
 				})
 			}
 		}()

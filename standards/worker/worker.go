@@ -2,6 +2,7 @@ package worker
 
 import (
 	"context"
+	"errors"
 	"runtime/debug"
 	"sync/atomic"
 
@@ -191,7 +192,7 @@ func (w *Worker) cleanup() {
 
 func (w *Worker) closeBypassAndWait() {
 	w.bypass.End()
-	if err := w.bypass.Wait(context.Background()); err != nil && err != syncx.ErrWaitNotEnded {
+	if err := w.bypass.Wait(context.Background()); err != nil && !errors.Is(err, syncx.ErrWaitNotEnded) {
 		logger.Warn("worker bypass wait failed", zap.String("key", w.key.String()), zap.Error(err))
 	}
 }

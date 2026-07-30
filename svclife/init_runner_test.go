@@ -55,6 +55,7 @@ func TestInitSignatureInvalidForms(t *testing.T) {
 		// 依赖入参类型重复：注入歧义。
 		{name: "duplicate-input-type", init: func(svclife.Lifecycle, *initOutput, *initOutput) {}},
 		// 非末位出参实现 error：error 是失败信号，不可作 DI 产出。
+		//nolint:staticcheck // ST1008: 故意把 error 放在非末位，验证会被拒绝
 		{name: "non-trailing-error-output", init: func(svclife.Lifecycle) (error, int) { return nil, 0 }},
 		// 产出类型重复。
 		{name: "duplicate-output-type", init: func(svclife.Lifecycle) (initOutput, initOutput) { return initOutput{}, initOutput{} }},

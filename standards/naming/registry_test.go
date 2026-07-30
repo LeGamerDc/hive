@@ -100,7 +100,7 @@ func TestRegistry_Register_AlreadyExists(t *testing.T) {
 	if err != nil {
 		t.Fatalf("First register failed: %v", err)
 	}
-	defer reg1.Stop()
+	defer func() { _ = reg1.Stop() }()
 
 	// 第二次注册同一个 key 应该失败
 	_, err = registry.Register(ctx, entry, WithTTL(10))
@@ -126,7 +126,7 @@ func TestRegistry_Register_Update(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Register failed: %v", err)
 	}
-	defer reg.Stop()
+	defer func() { _ = reg.Stop() }()
 
 	// 更新 entry
 	newEntry := NewSimpleEntry(prefix+"service1", "value2")
@@ -170,7 +170,7 @@ func TestRegistry_Register_UpdateKeyMismatch(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Register failed: %v", err)
 	}
-	defer reg.Stop()
+	defer func() { _ = reg.Stop() }()
 
 	// 尝试更新不同的 key
 	newEntry := NewSimpleEntry(prefix+"service2", "value2")
@@ -308,7 +308,7 @@ func TestRegistry_Register_LeaseExpire(t *testing.T) {
 	}
 
 	// 停止
-	reg.Stop()
+	_ = reg.Stop()
 
 	// 等待 Done
 	select {
@@ -345,7 +345,7 @@ func TestRegistry_Register_Retry(t *testing.T) {
 	}
 
 	// 这个测试主要验证配置正确，实际重试需要模拟 etcd 断开
-	reg.Stop()
+	_ = reg.Stop()
 
 	select {
 	case <-reg.Done():
@@ -386,7 +386,7 @@ func TestRegistry_Update_AfterStop(t *testing.T) {
 	}
 
 	// 停止
-	reg.Stop()
+	_ = reg.Stop()
 
 	// 等待 Done
 	<-reg.Done()
@@ -458,7 +458,7 @@ func TestRegistry_Update_Retrying(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Register failed: %v", err)
 	}
-	defer reg.Stop()
+	defer func() { _ = reg.Stop() }()
 
 	// 获取底层注册对象以获取 leaseID
 	etcdReg := reg.(*etcdRegistration[*SimpleEntry])
@@ -555,7 +555,7 @@ func TestRegistry_Update_Retrying_MemoryUpdate(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Register failed: %v", err)
 	}
-	defer reg.Stop()
+	defer func() { _ = reg.Stop() }()
 
 	etcdReg := reg.(*etcdRegistration[*SimpleEntry])
 
@@ -565,7 +565,7 @@ func TestRegistry_Update_Retrying_MemoryUpdate(t *testing.T) {
 	etcdReg.mu.Unlock()
 
 	if leaseID != 0 {
-		cli.Revoke(ctx, leaseID)
+		_, _ = cli.Revoke(ctx, leaseID)
 	}
 
 	// 等待足够长的时间让 keepalive 检测到失败并进入重试状态
@@ -633,7 +633,7 @@ func TestRegistry_Update_Concurrent(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Register failed: %v", err)
 	}
-	defer reg.Stop()
+	defer func() { _ = reg.Stop() }()
 
 	// 并发执行多次 Update
 	const numUpdates = 100
@@ -692,7 +692,7 @@ func TestRegistry_Update_Concurrent_WithRetry(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Register failed: %v", err)
 	}
-	defer reg.Stop()
+	defer func() { _ = reg.Stop() }()
 
 	// 并发执行 Update，持续一段时间
 	stopCh := make(chan struct{})
@@ -782,7 +782,7 @@ func TestRegistry_Update_RaceWithKeepalive(t *testing.T) {
 				return
 			default:
 				newEntry := NewSimpleEntry(prefix+"service1", fmt.Sprintf("update-%d", count))
-				reg.Update(newEntry)
+				_ = reg.Update(newEntry)
 				count++
 				time.Sleep(5 * time.Millisecond)
 			}
@@ -806,7 +806,7 @@ func TestRegistry_Update_RaceWithKeepalive(t *testing.T) {
 	time.Sleep(1 * time.Second)
 
 	close(stopCh)
-	reg.Stop()
+	_ = reg.Stop()
 	<-reg.Done()
 
 	// 如果没有 data race，测试通过
@@ -845,7 +845,7 @@ func TestIntegration_RegisterAndDiscover(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Register failed: %v", err)
 	}
-	defer reg.Stop()
+	defer func() { _ = reg.Stop() }()
 
 	// 等待 Discovery 收到更新（全量模式：收到 1 个 entry）
 	select {
@@ -863,7 +863,7 @@ func TestIntegration_RegisterAndDiscover(t *testing.T) {
 	}
 
 	// 停止注册
-	reg.Stop()
+	_ = reg.Stop()
 	<-reg.Done()
 
 	// key 删除后（revoke 或租约到期）Discovery 应收到空列表。
@@ -942,7 +942,7 @@ loop:
 
 	// 停止所有注册
 	for _, reg := range regs {
-		reg.Stop()
+		_ = reg.Stop()
 	}
 	for _, reg := range regs {
 		<-reg.Done()

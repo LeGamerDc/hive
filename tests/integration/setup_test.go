@@ -674,14 +674,14 @@ func (h *TestStreamHandler) Handle(ctx context.Context, api int32, data []byte) 
 			if success {
 				resp[0] = 1
 			}
-			resp[1] = byte(val >> 56)
-			resp[2] = byte(val >> 48)
-			resp[3] = byte(val >> 40)
-			resp[4] = byte(val >> 32)
-			resp[5] = byte(val >> 24)
-			resp[6] = byte(val >> 16)
-			resp[7] = byte(val >> 8)
-			resp[8] = byte(val)
+			resp[1] = byte(val >> 56) //nolint:gosec // 有意的大端字节序列化
+			resp[2] = byte(val >> 48) //nolint:gosec // 有意的大端字节序列化
+			resp[3] = byte(val >> 40) //nolint:gosec // 有意的大端字节序列化
+			resp[4] = byte(val >> 32) //nolint:gosec // 有意的大端字节序列化
+			resp[5] = byte(val >> 24) //nolint:gosec // 有意的大端字节序列化
+			resp[6] = byte(val >> 16) //nolint:gosec // 有意的大端字节序列化
+			resp[7] = byte(val >> 8)  //nolint:gosec // 有意的大端字节序列化
+			resp[8] = byte(val)       //nolint:gosec // 有意的大端字节序列化
 			if err := h.ss.Send(sendCtx, api, resp); err == nil {
 				h.object.msgSent.Add(1)
 			}

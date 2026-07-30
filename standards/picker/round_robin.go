@@ -35,7 +35,7 @@ func (r *roundRobinPickerBuilder) Build(info balancer.PickerBuildInfo) grpcbalan
 	hostIDs := make(hostIDPicker)
 	var scs []*pickerHostConn
 	for subConn, connInfo := range info.SCs {
-		// nolint: staticcheck
+		//nolint:staticcheck // resolver.Address.BalancerAttributes 已废弃，gRPC 暂无等价替代
 		host := balancer.GetAttributeHost(connInfo.Address.BalancerAttributes)
 		if host == nil {
 			continue

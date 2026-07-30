@@ -77,11 +77,11 @@ func (r *RingBuffer[T]) Push(item T) (seq uint64, evicted T, ok bool) {
 	defer r.mu.Unlock()
 
 	seq = r.head
-	idx := int(seq % uint64(r.capacity))
+	idx := int(seq % uint64(r.capacity)) //nolint:gosec // capacity 在 New 里校验 > 0，取模结果必然落在 [0, capacity)
 	evicted = r.data[idx]
 
 	// 已满：这次写入会覆盖最老的未提交元素
-	ok = r.head-r.tail >= uint64(r.capacity)
+	ok = r.head-r.tail >= uint64(r.capacity) //nolint:gosec // capacity 在 New 里校验 > 0
 
 	r.data[idx] = item
 	r.head++
@@ -99,12 +99,12 @@ func (r *RingBuffer[T]) TryPush(item T) (seq uint64, ok bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
-	if r.head-r.tail >= uint64(r.capacity) {
+	if r.head-r.tail >= uint64(r.capacity) { //nolint:gosec // capacity 在 New 里校验 > 0
 		return 0, false
 	}
 
 	seq = r.head
-	idx := int(seq % uint64(r.capacity))
+	idx := int(seq % uint64(r.capacity)) //nolint:gosec // capacity 在 New 里校验 > 0，取模结果必然落在 [0, capacity)
 	r.data[idx] = item
 	r.head++
 
@@ -119,14 +119,14 @@ func (r *RingBuffer[T]) Take() []T {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
-	n := int(r.head - r.tail)
+	n := int(r.head - r.tail) //nolint:gosec // 不变量 head >= tail 且差值 <= capacity(int)
 	if n <= 0 {
 		return nil
 	}
 
 	result := make([]T, n)
-	p := int(r.tail % uint64(r.capacity))
-	q := int(r.head % uint64(r.capacity))
+	p := int(r.tail % uint64(r.capacity)) //nolint:gosec // capacity 在 New 里校验 > 0，取模结果必然落在 [0, capacity)
+	q := int(r.head % uint64(r.capacity)) //nolint:gosec // 同上
 
 	if p < q {
 		copy(result, r.data[p:q])
@@ -158,8 +158,8 @@ func (r *RingBuffer[T]) Iter(fn func(seq uint64, item T) (cont bool)) {
 		return
 	}
 
-	p := int(r.tail % uint64(r.capacity))
-	q := int(r.head % uint64(r.capacity))
+	p := int(r.tail % uint64(r.capacity)) //nolint:gosec // capacity 在 New 里校验 > 0，取模结果必然落在 [0, capacity)
+	q := int(r.head % uint64(r.capacity)) //nolint:gosec // 同上
 	seq := r.tail
 
 	if p < q {
@@ -210,8 +210,8 @@ func (r *RingBuffer[T]) Commit(seq uint64) {
 	}
 
 	// 清零已提交的槽位，让指针类型的 T 能被 GC 回收
-	p := int(r.tail % uint64(r.capacity))
-	q := int(n % uint64(r.capacity))
+	p := int(r.tail % uint64(r.capacity)) //nolint:gosec // capacity 在 New 里校验 > 0，取模结果必然落在 [0, capacity)
+	q := int(n % uint64(r.capacity))      //nolint:gosec // 同上
 	if p < q {
 		r.zero(r.data[p:q])
 	} else {
@@ -233,7 +233,7 @@ func (r *RingBuffer[T]) Len() int {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
-	return int(r.head - r.tail)
+	return int(r.head - r.tail) //nolint:gosec // 不变量 head >= tail 且差值 <= capacity(int)
 }
 
 // Cap 返回创建时指定的容量。容量不可变，因此无需加锁。
@@ -247,5 +247,5 @@ func (r *RingBuffer[T]) IsFull() bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 
-	return r.head-r.tail >= uint64(r.capacity)
+	return r.head-r.tail >= uint64(r.capacity) //nolint:gosec // capacity 在 New 里校验 > 0
 }

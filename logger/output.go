@@ -23,7 +23,7 @@ func newFileOutput(cfg *FileConfig) (*fileOutput, error) {
 	if cfg.Name == "" {
 		return nil, ErrEmptyName
 	}
-	if err := os.MkdirAll(cfg.Path, 0o755); err != nil {
+	if err := os.MkdirAll(cfg.Path, 0o755); err != nil { //nolint:gosec
 		return nil, fmt.Errorf("logger: failed to create log directory: %w", err)
 	}
 

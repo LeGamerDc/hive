@@ -2,6 +2,7 @@ package picker
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"testing"
 
@@ -131,7 +132,7 @@ func TestKetamaPickerRequiresRouteKey(t *testing.T) {
 	p := (&ketamaPickerBuilder{}).Build(info)
 
 	_, err := p.Pick(grpcbalancer.PickInfo{Ctx: context.Background()})
-	if err != statefulbalancer.ErrNoBalanceKey {
+	if !errors.Is(err, statefulbalancer.ErrNoBalanceKey) {
 		t.Fatalf("Pick() without route key error = %v, want %v", err, statefulbalancer.ErrNoBalanceKey)
 	}
 }
@@ -209,7 +210,7 @@ func TestStandardPickersHonorHostID(t *testing.T) {
 			_, err = p.Pick(grpcbalancer.PickInfo{
 				Ctx: sctx.WithHostID(context.Background(), "missing-host"),
 			})
-			if err != ErrHostIDNotFound {
+			if !errors.Is(err, ErrHostIDNotFound) {
 				t.Fatalf("unknown host ID error = %v, want %v", err, ErrHostIDNotFound)
 			}
 		})
@@ -266,7 +267,7 @@ func TestPickersExcludeMigratingHostsFromHostIDs(t *testing.T) {
 				_, err := p.Pick(grpcbalancer.PickInfo{
 					Ctx: sctx.WithHostID(context.Background(), hostID),
 				})
-				if err != ErrHostIDNotFound {
+				if !errors.Is(err, ErrHostIDNotFound) {
 					t.Fatalf("migrating host ID %q error = %v, want %v",
 						hostID, err, ErrHostIDNotFound)
 				}
@@ -320,7 +321,7 @@ func TestHostIDPicker(t *testing.T) {
 	}
 
 	_, handled, err = p.pickFromContext(sctx.WithHostID(context.Background(), "missing"))
-	if !handled || err != ErrHostIDNotFound {
+	if !handled || !errors.Is(err, ErrHostIDNotFound) {
 		t.Fatalf("missing host = (_, %v, %v), want (_, true, %v)", handled, err, ErrHostIDNotFound)
 	}
 }
@@ -333,7 +334,7 @@ func TestHostIDPickerConnectsIdleHost(t *testing.T) {
 	_, err := p.Pick(grpcbalancer.PickInfo{
 		Ctx: sctx.WithHostID(context.Background(), target.ID()),
 	})
-	if err != statefulbalancer.ErrRetry {
+	if !errors.Is(err, statefulbalancer.ErrRetry) {
 		t.Fatalf("Pick() error = %v, want %v", err, statefulbalancer.ErrRetry)
 	}
 	if !conns[target.RegisterKey()].connected {
@@ -357,7 +358,7 @@ func TestSpecifyPickerContract(t *testing.T) {
 	}
 
 	_, err = p.Pick(grpcbalancer.PickInfo{Ctx: context.Background()})
-	if err != ErrNoHostID {
+	if !errors.Is(err, ErrNoHostID) {
 		t.Fatalf("keyless Pick() error = %v, want %v", err, ErrNoHostID)
 	}
 

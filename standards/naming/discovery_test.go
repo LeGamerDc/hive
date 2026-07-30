@@ -30,7 +30,7 @@ func newTestClient(t *testing.T) *clientv3.Client {
 
 	_, err = cli.Get(ctx, "/")
 	if err != nil {
-		cli.Close()
+		_ = cli.Close()
 		t.Skipf("Failed to connect to etcd at %s: %v", testEtcdEndpoint, err)
 	}
 
@@ -195,7 +195,7 @@ func TestDiscovery_Watch_AlreadyWatching(t *testing.T) {
 
 	// 第二次 Watch 应该失败
 	_, _, err = discovery.Watch(ctx)
-	if err != ErrAlreadyWatching {
+	if !errors.Is(err, ErrAlreadyWatching) {
 		t.Errorf("Expected ErrAlreadyWatching, got %v", err)
 	}
 

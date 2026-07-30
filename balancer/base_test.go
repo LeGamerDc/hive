@@ -1,6 +1,7 @@
 package balancer
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/legamerdc/hive/provider"
@@ -141,7 +142,7 @@ func TestConnStatePickResult_Idle(t *testing.T) {
 	}
 
 	result, err := cs.pickResult()
-	if err != ErrRetry {
+	if !errors.Is(err, ErrRetry) {
 		t.Errorf("pickResult() error = %v, want ErrRetry", err)
 	}
 	if result.SubConn != nil {
@@ -161,7 +162,7 @@ func TestConnStatePickResult_Connecting(t *testing.T) {
 	}
 
 	result, err := cs.pickResult()
-	if err != ErrRetry {
+	if !errors.Is(err, ErrRetry) {
 		t.Errorf("pickResult() error = %v, want ErrRetry", err)
 	}
 	if result.SubConn != nil {
@@ -182,7 +183,7 @@ func TestConnStatePickResult_TransientFailure(t *testing.T) {
 	}
 
 	result, err := cs.pickResult()
-	if err != ErrRetry {
+	if !errors.Is(err, ErrRetry) {
 		t.Errorf("pickResult() error = %v, want ErrRetry", err)
 	}
 	if result.SubConn != nil {

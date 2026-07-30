@@ -50,7 +50,7 @@ func (k *statefulKetamaPickerBuilder) Build(info PickerBuildInfo) balancer.Picke
 	hostMap := make(map[string]*hostConn)
 
 	for subConn, connInfo := range info.SCs {
-		// nolint: staticcheck
+		//nolint:staticcheck // resolver.Address.BalancerAttributes 已废弃，gRPC 暂无等价替代
 		host := GetAttributeHost(connInfo.Address.BalancerAttributes)
 		if host == nil {
 			continue

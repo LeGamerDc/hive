@@ -1,158 +1,51 @@
 version: "2"
 
-# lint 执行配置
+# Go 版本直接读取 go.mod，避免在两个文件中重复维护。
 run:
-  # lint 执行超时时间
   timeout: 10m
-  # 允许并行运行
-  allow-parallel-runners: true
-  concurrency: 4
+  tests: true
+  modules-download-mode: readonly
 
-# lint 模板说明文档：https://t6bdpf8yjg.feishu.cn/base/GIQSb0yDEawQ6csFJmyc4Ix6nBb?table=tbl0KgXnK8SXXAiG&view=veww5QdLZQ
 linters:
-  default: none
+  # 官方 standard 集合提供稳定基线：
+  # errcheck、govet、ineffassign、staticcheck、unused。
+  default: standard
+
+  # 在标准集合上补充常见的正确性、安全性和资源泄漏检查。
   enable:
-    - ineffassign
-    - staticcheck
-    - makezero
-    - prealloc
-    - durationcheck
-    - govet
-    - unused
-    - errcheck
-    - unconvert
+    - asasalint
     - bidichk
-    - copyloopvar
-    - whitespace
-    - cyclop
-    - lll
-    - perfsprint
+    - bodyclose
+    - durationcheck
+    - errchkjson
+    - errorlint
+    - gosec
+    - makezero
     - nilerr
-    - misspell
-    - mirror
+    - nilnesserr
+    - nolintlint
+    - rowserrcheck
+    - sqlclosecheck
+    - unconvert
 
-  settings:
-    revive:
-      severity: warning
-      rules:
-        - name: blank-imports
-        - name: early-return
-        - name: error-naming
-        - name: if-return
-        - name: time-naming
-        - name: errorf
-        - name: duplicated-imports
-        - name: modifies-value-receiver
-        - name: indent-error-flow
-        - name: empty-block
-        - name: empty-lines
-        - name: atomic
-        - name: bool-literal-in-expr
-        - name: deep-exit
-        - name: context-as-argument
-        - name: context-keys-type
-        - name: error-return
-        - name: range
-
-    cyclop:
-      max-complexity: 50
-      package-average: 10.0
-
-    govet:
-      enable-all: true
-      # Disable analyzers by name.
-      disable:
-        - fieldalignment # too strict
-      # Settings per analyzer.
-      settings:
-        shadow:
-          # Whether to be strict about shadowing; can be noisy.
-          # Default: false
-          strict: true
-
-    gocritic:
-      # Settings passed to gocritic.
-      # The settings key is the name of a supported gocritic checker.
-      # The list of supported checkers can be find in https://go-critic.github.io/overview.
-      settings:
-        captLocal:
-          # Whether to restrict checker to params only.
-          # Default: true
-          paramsOnly: false
-        underef:
-          # Whether to skip (*x).method() calls where x is a pointer receiver.
-          # Default: true
-          skipRecvDeref: false
-
-    lll:
-      # Max line length, lines longer will be reported.
-      # '\t' is counted as 1 character by default, and can be changed with the tab-width option.
-      # Default: 120.
-      line-length: 120
-      # Tab width in spaces.
-      # Default: 1
-      tab-width: 4
-
-    errcheck:
-      # Report about not checking of errors in type assertions: `a := b.(MyStruct)`.
-      # Such cases aren't reported by default.
-      # Default: false
-      check-type-assertions: false
-
-    perfsprint:
-      strconcat: false
-
+  # golangci-lint 2.12.2 中的 gocheckcompilerdirectives 尚未识别
+  # Go 1.26 新增的 //go:fix inline，因此暂不启用。
   exclusions:
-    # 对以下文件夹忽略 lint 检查
-    paths:
-      - bin
-      - config_def
-      - deploy
-      - logs
-      - pb
-      - pb_gen
-      - pb_v2
-      - pkg
-      - scripts
-      - third_party
-      - tools
-      - ".*\\.my\\.go$"
-      - _test.go
-      - third_party$
-      - builtin$
-
-    rules:
-      - linters:
-          - staticcheck
-        text: "ST1003" # should not use ALL_CAPS in Go names; use CamelCase instead
-      - linters:
-          - staticcheck
-        text: "ST1005" # error should not be capitalized
-      - linters:
-          - staticcheck
-        text: "ST1001" # dot import
-      - linters:
-          - staticcheck
-        text: "ST1012" # ErrFoo stylecheck
-      - linters:
-          - staticcheck
-        text: "S1012" # use 'time.Since' instead of 'time.Now().Sub'
-      - linters:
-          - staticcheck
-        text: "S1000" # should use for range instead of for { select {} }
-      - linters:
-          - gosec
-        text: "G109" # Potential Integer overflow made by strconv.Atoi result conversion to int16/32
-      - linters:
-          - gosec
-        text: "G404" # Use of weak random number generator (math/rand instead of crypto/rand)
+    # 只排除符合 Go 官方约定的生成文件；测试代码仍参与 lint。
+    generated: strict
+    warn-unused: true
+    presets:
+      - common-false-positives
+      - std-error-handling
 
 issues:
-  # 是否只显示新问题
-  new: false
-  # Maximum count of issues with the same text. Set to 0 to disable. Default is 3.
-  max-same-issues: 10
+  # CI 中不要静默截断问题，便于看到规则升级后的完整影响。
+  max-issues-per-linter: 0
+  max-same-issues: 0
 
 formatters:
+  # goimports 同时覆盖 gofmt 与 import 整理。
   enable:
     - goimports
+  exclusions:
+    generated: strict

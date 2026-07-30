@@ -196,7 +196,9 @@ func validatePath(kind, path string) error {
 func handleLiveness(w http.ResponseWriter, _ *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
-	_ = json.NewEncoder(w).Encode(map[string]string{"status": "ok"})
+	// map[string]string 恒可编码，唯一的错误来源是写 ResponseWriter；此时响应头已发出，无从补救。
+	_ = json.NewEncoder(w).Encode(map[string]string{"status": "ok"}) //nolint:errchkjson // 见上
+
 }
 
 // newReadinessHandler 构造就绪探针 handler：ready=false 直接 503；否则逐个跑 Checker，

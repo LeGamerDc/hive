@@ -422,7 +422,7 @@ func BenchmarkHashDistribution(b *testing.B) {
 		m := New[StrKey, int](37)
 		keys := make([]StrKey, 10000)
 		for i := 0; i < 10000; i++ {
-			keys[i] = StrKey(fmt.Sprintf("key-%d-%d", i, rand.Int()))
+			keys[i] = StrKey(fmt.Sprintf("key-%d-%d", i, rand.Int())) //nolint:gosec // 基准测试数据生成，非加密用途
 		}
 
 		b.ResetTimer()

@@ -331,7 +331,7 @@ func (ms *managedStream) doBackoff() {
 	// Jitter ±25%
 	quarter := int64(delay) / 4
 	if quarter > 0 {
-		jitter := time.Duration(rand.Int64N(quarter*2)) - time.Duration(quarter)
+		jitter := time.Duration(rand.Int64N(quarter*2)) - time.Duration(quarter) //nolint:gosec // 重连退避抖动，非加密用途
 		delay += jitter
 	}
 	if delay <= 0 {

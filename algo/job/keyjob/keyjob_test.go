@@ -1,6 +1,7 @@
 package keyjob
 
 import (
+	"errors"
 	"runtime"
 	"sync"
 	"sync/atomic"
@@ -42,7 +43,7 @@ func TestKeyJob_DispatchAfterClose(t *testing.T) {
 	p.Close()
 	p.Close() // 可重复调用
 
-	if err := p.Dispatch("key", func() {}); err != ErrPoolClosed {
+	if err := p.Dispatch("key", func() {}); !errors.Is(err, ErrPoolClosed) {
 		t.Errorf("expected ErrPoolClosed, got %v", err)
 	}
 }
@@ -107,10 +108,10 @@ func TestKeyJob_DispatchConcurrentWithClose(t *testing.T) {
 				<-start
 
 				err := p.Dispatch(key%4, func() { ran.Add(1) })
-				switch err {
-				case nil:
+				switch {
+				case err == nil:
 					accepted.Add(1)
-				case ErrPoolClosed:
+				case errors.Is(err, ErrPoolClosed):
 				default:
 					t.Errorf("round %d: Dispatch returned unexpected error: %v", round, err)
 				}
@@ -190,7 +191,7 @@ func TestKeyJob_DispatchQueueFull(t *testing.T) {
 
 	select {
 	case err := <-done:
-		if err != ErrQueueFull {
+		if !errors.Is(err, ErrQueueFull) {
 			t.Errorf("expected ErrQueueFull, got %v", err)
 		}
 	case <-time.After(time.Second):
@@ -213,11 +214,11 @@ func TestKeyJob_WaitCloseTimeout(t *testing.T) {
 	})
 	<-started
 
-	if err := p.WaitClose(50 * time.Millisecond); err != ErrTimeout {
+	if err := p.WaitClose(50 * time.Millisecond); !errors.Is(err, ErrTimeout) {
 		t.Errorf("expected ErrTimeout, got %v", err)
 	}
 	// 超时后重复 WaitClose 仍应超时，且不会因为等待者被消费掉而误报 nil
-	if err := p.WaitClose(50 * time.Millisecond); err != ErrTimeout {
+	if err := p.WaitClose(50 * time.Millisecond); !errors.Is(err, ErrTimeout) {
 		t.Errorf("second WaitClose: expected ErrTimeout, got %v", err)
 	}
 
@@ -258,7 +259,7 @@ func TestKeyJob_WaitCloseTimeoutDoesNotLeaveWaiters(t *testing.T) {
 	before := runtime.NumGoroutine()
 	const attempts = 20
 	for i := 0; i < attempts; i++ {
-		if err := p.WaitClose(time.Millisecond); err != ErrTimeout {
+		if err := p.WaitClose(time.Millisecond); !errors.Is(err, ErrTimeout) {
 			close(block)
 			t.Fatalf("WaitClose #%d: expected ErrTimeout, got %v", i, err)
 		}
@@ -563,7 +564,7 @@ func benchmarkDispatch(b *testing.B, keys int) {
 	for i := 0; b.Loop(); i++ {
 		wg.Add(1)
 		// 队列满时让出 CPU 重试：稳态吞吐受调度器消费速度限制，这是真实形状
-		for p.Dispatch(i%keys, wg.Done) == ErrQueueFull {
+		for errors.Is(p.Dispatch(i%keys, wg.Done), ErrQueueFull) {
 			runtime.Gosched()
 		}
 	}
@@ -584,7 +585,7 @@ func BenchmarkKeyJob_DispatchParallel(b *testing.B) {
 		for pb.Next() {
 			key := int(keyCounter.Add(1) % 100)
 			wg.Add(1)
-			for p.Dispatch(key, wg.Done) == ErrQueueFull {
+			for errors.Is(p.Dispatch(key, wg.Done), ErrQueueFull) {
 				runtime.Gosched()
 			}
 		}

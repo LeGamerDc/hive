@@ -30,6 +30,7 @@ package lock
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -168,7 +169,7 @@ func (r *RedisLock) GetHolder(ns, objectKey string) (holder string, err error) {
 	key := r.key(ns, objectKey)
 
 	value, err := r.client.Get(ctx, key).Result()
-	if err == redis.Nil {
+	if errors.Is(err, redis.Nil) {
 		return "", nil
 	}
 	if err != nil {

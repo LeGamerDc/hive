@@ -2,6 +2,7 @@ package dispatcher
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -213,7 +214,7 @@ func TestTryDispatch_ObjectNotExists(t *testing.T) {
 	}
 
 	err = d.TryDispatch(key, task)
-	if err != core.ErrObjectNotExist {
+	if !errors.Is(err, core.ErrObjectNotExist) {
 		t.Errorf("TryDispatch should return ErrObjectNotExist, got: %v", err)
 	}
 }
@@ -284,7 +285,7 @@ func TestProcess_Timeout(t *testing.T) {
 		// This should not be called because we time out first
 	})
 
-	if err != core.ErrRPCCallTimeout {
+	if !errors.Is(err, core.ErrRPCCallTimeout) {
 		t.Errorf("Process should return ErrRPCCallTimeout, got: %v", err)
 	}
 }
@@ -628,7 +629,7 @@ func TestTryExecute_ObjectNotExists(t *testing.T) {
 	}
 
 	err = d.TryExecute(key, task)
-	if err != core.ErrObjectNotExist {
+	if !errors.Is(err, core.ErrObjectNotExist) {
 		t.Errorf("TryExecute should return ErrObjectNotExist, got: %v", err)
 	}
 }

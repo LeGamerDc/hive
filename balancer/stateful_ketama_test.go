@@ -2,6 +2,7 @@ package balancer
 
 import (
 	"context"
+	"errors"
 	"sync"
 	"testing"
 	"time"
@@ -275,7 +276,7 @@ func TestPick_NoRouteKey(t *testing.T) {
 	// 没有路由键
 	ctx := context.Background()
 	_, err := picker.Pick(balancer.PickInfo{Ctx: ctx})
-	if err != ErrNoBalanceKey {
+	if !errors.Is(err, ErrNoBalanceKey) {
 		t.Errorf("Pick() error = %v, want ErrNoBalanceKey", err)
 	}
 }
@@ -453,7 +454,7 @@ func TestPick_IdleConnect(t *testing.T) {
 
 	ctx := scontext.WithObjectKey(context.Background(), "test-key")
 	_, err := picker.Pick(balancer.PickInfo{Ctx: ctx})
-	if err != ErrRetry {
+	if !errors.Is(err, ErrRetry) {
 		t.Errorf("Pick() error = %v, want ErrRetry", err)
 	}
 	if !sc.connected {
@@ -485,7 +486,7 @@ func TestPick_EmptyRing(t *testing.T) {
 
 	ctx := scontext.WithObjectKey(context.Background(), "test-key")
 	_, err := picker.Pick(balancer.PickInfo{Ctx: ctx})
-	if err != ErrNoValidConn {
+	if !errors.Is(err, ErrNoValidConn) {
 		t.Errorf("Pick() error = %v, want ErrNoValidConn", err)
 	}
 }
@@ -678,7 +679,7 @@ func TestPick_NilBalancerAttributes(t *testing.T) {
 	ctx := scontext.WithObjectKey(context.Background(), "test-key")
 	_, err := picker.Pick(balancer.PickInfo{Ctx: ctx})
 	// 没有有效节点，应该返回错误
-	if err != ErrNoValidConn {
+	if !errors.Is(err, ErrNoValidConn) {
 		t.Errorf("Pick() error = %v, want ErrNoValidConn", err)
 	}
 }

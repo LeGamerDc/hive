@@ -400,7 +400,7 @@ func TestEvictor_Concurrent(t *testing.T) {
 		go func(id int) {
 			defer wg.Done()
 			for j := range 100 {
-				key := string(rune('a'+id)) + string(rune('0'+j%10))
+				key := string(rune('a'+id)) + string(rune('0'+j%10)) //nolint:gosec // 测试用小整数，无溢出风险
 				e.Add(key)
 			}
 		}(i)
@@ -412,7 +412,7 @@ func TestEvictor_Concurrent(t *testing.T) {
 		go func(id int) {
 			defer wg.Done()
 			for j := range 50 {
-				key := string(rune('a'+id)) + string(rune('0'+j%10))
+				key := string(rune('a'+id)) + string(rune('0'+j%10)) //nolint:gosec // 测试用小整数，无溢出风险
 				e.Remove(key)
 			}
 		}(i)

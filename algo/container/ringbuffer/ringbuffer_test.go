@@ -480,7 +480,7 @@ func sliceEqual(a, b []int) bool {
 		return false
 	}
 	for i := range a {
-		if a[i] != b[i] {
+		if a[i] != b[i] { //nolint:gosec // 上面已校验 len(a) == len(b)
 			return false
 		}
 	}
@@ -504,7 +504,7 @@ func sliceEqualUint64(a, b []uint64) bool {
 func BenchmarkPush(b *testing.B) {
 	rb := New[int](1000)
 	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for i := range b.N {
 		rb.Push(i)
 	}
 }
@@ -512,7 +512,7 @@ func BenchmarkPush(b *testing.B) {
 func BenchmarkTryPush(b *testing.B) {
 	rb := New[int](1000)
 	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for i := range b.N {
 		_, ok := rb.TryPush(i)
 		if !ok {
 			rb.Take() // 清空队列
@@ -523,8 +523,8 @@ func BenchmarkTryPush(b *testing.B) {
 func BenchmarkTake(b *testing.B) {
 	rb := New[int](100)
 	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
-		for j := 0; j < 100; j++ {
+	for b.Loop() {
+		for j := range 100 {
 			rb.Push(j)
 		}
 		rb.Take()
@@ -533,11 +533,11 @@ func BenchmarkTake(b *testing.B) {
 
 func BenchmarkIter(b *testing.B) {
 	rb := New[int](100)
-	for i := 0; i < 100; i++ {
+	for i := range 100 {
 		rb.Push(i)
 	}
 	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		rb.Iter(func(seq uint64, item int) bool {
 			return true
 		})
@@ -557,11 +557,11 @@ func BenchmarkPushParallel(b *testing.B) {
 
 func BenchmarkIterAndCommit(b *testing.B) {
 	rb := New[int](100)
-	for i := 0; i < 100; i++ {
+	for i := range 100 {
 		rb.Push(i)
 	}
 	b.ResetTimer()
-	for i := 0; i < b.N; i++ {
+	for b.Loop() {
 		var lastSeq uint64
 		rb.Iter(func(seq uint64, item int) bool {
 			lastSeq = seq
@@ -569,7 +569,7 @@ func BenchmarkIterAndCommit(b *testing.B) {
 		})
 		rb.Commit(lastSeq)
 		// 重新填充
-		for j := 0; j < 100; j++ {
+		for j := range 100 {
 			rb.Push(j)
 		}
 	}

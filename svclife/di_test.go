@@ -14,13 +14,8 @@ import (
 // DI 测试用类型。
 type diDB struct{ id int }
 type diCache struct{ id int }
-type diConfig struct{ name string }
+type diConfig struct{}
 type diY struct{ from int }
-
-type greeter interface{ greet() string }
-type greeterImpl struct{}
-
-func (greeterImpl) greet() string { return "hi" }
 
 // startStop 注册一对记录到 rec 的 Start/Stop 回调。
 func startStop(lc svclife.Lifecycle, rec *eventRecorder, name string) {
@@ -441,6 +436,7 @@ func TestDIInvalidProvider(t *testing.T) {
 		{name: "no-non-error-output", ctor: func() error { return nil }},
 		{name: "no-output", ctor: func() {}},
 		{name: "produce-lifecycle", ctor: func() svclife.Lifecycle { return nil }},
+		//nolint:staticcheck // ST1008: 故意把 error 放在非末位，验证 New 会拒绝
 		{name: "non-trailing-error-output", ctor: func() (error, *diDB) { return nil, &diDB{} }},
 		{name: "duplicate-output-type", ctor: func() (*diDB, *diDB) { return &diDB{}, &diDB{} }},
 		{name: "variadic", ctor: func(...int) *diDB { return &diDB{} }},
@@ -604,7 +600,7 @@ func TestDIFirstConstructFailureStops(t *testing.T) {
 func TestDITypedNilProductInjectable(t *testing.T) {
 	t.Run("provider-nil-pointer", func(t *testing.T) {
 		injected := false
-		var got *diDB = &diDB{id: 1} // 预置非 nil，验证确实被注入为 nil
+		got := &diDB{id: 1} // 预置非 nil，验证确实被注入为 nil
 		app, err := svclife.New(
 			svclife.WithProvider(func() *diDB { return nil }),
 			svclife.WithComponent("c", func(lc svclife.Lifecycle, d *diDB) {

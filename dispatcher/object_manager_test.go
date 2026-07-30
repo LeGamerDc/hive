@@ -89,7 +89,7 @@ func TestOccupy_WrongNode(t *testing.T) {
 	}
 
 	_, err := om.Occupy(key)
-	if err != core.ErrWrongNode {
+	if !errors.Is(err, core.ErrWrongNode) {
 		t.Errorf("Occupy should return ErrWrongNode, got: %v", err)
 	}
 }
@@ -122,7 +122,7 @@ func TestOccupy_Migrating(t *testing.T) {
 	}
 
 	_, err := om.Occupy(key)
-	if err != core.ErrWrongNode {
+	if !errors.Is(err, core.ErrWrongNode) {
 		t.Errorf("Occupy should return ErrWrongNode when migrating, got: %v", err)
 	}
 }
@@ -163,7 +163,7 @@ func TestOccupy_LockConflict(t *testing.T) {
 	}
 
 	_, err := om.Occupy(key)
-	if err != core.ErrWrongFlag {
+	if !errors.Is(err, core.ErrWrongFlag) {
 		t.Errorf("Occupy should return ErrWrongFlag when lock conflict, got: %v", err)
 	}
 }
@@ -252,7 +252,7 @@ func TestOccupy_SuddenDeath(t *testing.T) {
 	}
 
 	_, err := om.Occupy(key)
-	if err != core.ErrWrongFlag {
+	if !errors.Is(err, core.ErrWrongFlag) {
 		t.Errorf("Occupy should return ErrWrongFlag during sudden death, got: %v", err)
 	}
 }
@@ -347,7 +347,7 @@ func TestOccupy_NoHashring(t *testing.T) {
 	}
 
 	_, err := om.Occupy(key)
-	if err != core.ErrRetry {
+	if !errors.Is(err, core.ErrRetry) {
 		t.Errorf("Occupy should return ErrRetry when hashring not ready, got: %v", err)
 	}
 }
@@ -382,7 +382,7 @@ func TestOccupy_GetHolderError(t *testing.T) {
 	}
 
 	_, err := om.Occupy(key)
-	if err != core.ErrRetry {
+	if !errors.Is(err, core.ErrRetry) {
 		t.Errorf("Occupy should return ErrRetry when GetHolder fails, got: %v", err)
 	}
 }
@@ -417,7 +417,7 @@ func TestOccupy_AcquireError(t *testing.T) {
 	}
 
 	_, err := om.Occupy(key)
-	if err != core.ErrRetry {
+	if !errors.Is(err, core.ErrRetry) {
 		t.Errorf("Occupy should return ErrRetry when Acquire fails, got: %v", err)
 	}
 }

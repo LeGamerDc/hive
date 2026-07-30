@@ -125,7 +125,7 @@ func TestManager_Send_Concurrent(t *testing.T) {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
-			err := mgr.Send(context.Background(), "host-1", int32(i), nil)
+			err := mgr.Send(context.Background(), "host-1", int32(i), nil) //nolint:gosec // 测试循环下标，无溢出风险
 			if err != nil {
 				errCount.Add(1)
 			}
