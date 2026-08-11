@@ -31,9 +31,10 @@
 //
 //   - The caller still has to set the routing key per request, e.g.
 //     ctx = sctx.WithObjectKey(ctx, "user-123").
-//   - NodeErrRetry always retries codes.Unavailable; add more via
-//     RetryOption.RetryStatusCodes. Retries are not idempotency-aware, so only enable
-//     it for methods that tolerate re-execution.
+//   - NodeErrRetry retries codes.Unavailable only when the error carries Hive's retry
+//     detail; add status-code-wide behavior via RetryOption.RetryStatusCodes. Additional
+//     status-code retries are not idempotency-aware, so only enable them for methods that
+//     tolerate re-execution.
 //   - Retrying is pointless without the stateful balancer configured
 //     (balancer.StatefulKetamaName).
 package client

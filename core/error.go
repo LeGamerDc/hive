@@ -3,29 +3,43 @@ package core
 import (
 	"errors"
 
+	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
 
-// gRPC 错误，使用 codes.Unavailable 标记需要 retry 的错误
+// NewRetryableError creates an Unavailable error carrying the standard gRPC
+// RetryInfo detail. Hive clients use the presence of this detail as the single
+// retry marker; the error message is only descriptive and is not interpreted.
+func NewRetryableError(message string) error {
+	st, err := status.New(codes.Unavailable, message).WithDetails(&errdetails.RetryInfo{})
+	if err != nil {
+		// RetryInfo is a generated protobuf message, so marshaling it cannot fail.
+		panic(err)
+	}
+	return st.Err()
+}
+
+// gRPC errors. Retryable errors use codes.Unavailable plus a RetryInfo detail;
+// Unavailable alone is not a Hive retry marker.
 var (
 	// ErrWrongNode 请求到达了错误的节点
-	ErrWrongNode = status.Error(codes.Unavailable, "wrong node")
+	ErrWrongNode = NewRetryableError("wrong node")
 
 	// ErrObjectMoved 对象已迁移
-	ErrObjectMoved = status.Error(codes.Unavailable, "object moved")
+	ErrObjectMoved = NewRetryableError("object moved")
 
 	// ErrWrongFlag 分布式锁冲突
-	ErrWrongFlag = status.Error(codes.Unavailable, "wrong flag")
+	ErrWrongFlag = NewRetryableError("wrong flag")
 
 	// ErrRetry 临时错误，需要重试
-	ErrRetry = status.Error(codes.Unavailable, "retry")
+	ErrRetry = NewRetryableError("retry")
 
 	// ErrObjectBusy 对象队列满
-	ErrObjectBusy = status.Error(codes.Unavailable, "object busy")
+	ErrObjectBusy = NewRetryableError("object busy")
 
 	// ErrClosing Dispatcher 正在关闭
-	ErrClosing = status.Error(codes.Unavailable, "closing")
+	ErrClosing = NewRetryableError("closing")
 
 	// ErrObjectNotExist 对象不存在
 	ErrObjectNotExist = status.Error(codes.NotFound, "object not exist")
@@ -34,7 +48,7 @@ var (
 	ErrServerPanic = status.Error(codes.Internal, "server panic")
 
 	// ErrHalting Object 正在关闭
-	ErrHalting = status.Error(codes.Unavailable, "halting")
+	ErrHalting = NewRetryableError("halting")
 
 	// ErrCast Cast 方法的占位返回值
 	// gRPC unary handler 不能返回 (nil, nil)，否则会尝试 proto.Marshal(nil) 导致错误
@@ -62,7 +76,8 @@ var (
 	ErrRPCCallTimeout = status.Error(codes.DeadlineExceeded, "rpc call timeout")
 )
 
-// IsRetryableError 判断是否是可重试的错误
+// IsRetryableError reports whether err is an Unavailable status carrying the
+// RetryInfo detail used as Hive's retry marker.
 func IsRetryableError(err error) bool {
 	if err == nil {
 		return false
@@ -71,5 +86,13 @@ func IsRetryableError(err error) bool {
 	if !ok {
 		return false
 	}
-	return s.Code() == codes.Unavailable
+	if s.Code() != codes.Unavailable {
+		return false
+	}
+	for _, detail := range s.Details() {
+		if _, ok := detail.(*errdetails.RetryInfo); ok {
+			return true
+		}
+	}
+	return false
 }

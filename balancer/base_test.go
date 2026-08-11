@@ -4,6 +4,7 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/legamerdc/hive/core"
 	"github.com/legamerdc/hive/provider"
 	"google.golang.org/grpc/balancer"
 	"google.golang.org/grpc/connectivity"
@@ -144,6 +145,9 @@ func TestConnStatePickResult_Idle(t *testing.T) {
 	result, err := cs.pickResult()
 	if !errors.Is(err, ErrRetry) {
 		t.Errorf("pickResult() error = %v, want ErrRetry", err)
+	}
+	if !core.IsRetryableError(err) {
+		t.Errorf("pickResult() error = %v, want Hive retry detail", err)
 	}
 	if result.SubConn != nil {
 		t.Errorf("pickResult() SubConn = %v, want nil", result.SubConn)

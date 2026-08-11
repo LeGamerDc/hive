@@ -28,6 +28,7 @@
 package balancer
 
 import (
+	"github.com/legamerdc/hive/core"
 	"github.com/legamerdc/hive/provider"
 	"google.golang.org/grpc/attributes"
 	"google.golang.org/grpc/balancer"
@@ -44,7 +45,7 @@ const (
 
 // Errors
 var (
-	ErrRetry                      = status.Error(codes.Unavailable, "connecting, retry")
+	ErrRetry                      = core.NewRetryableError("connecting, retry")
 	ErrNoBalanceKey               = pickErr("no balance key")
 	ErrNoValidConn                = pickErr("pick failed, no valid connection")
 	ErrParamsInvalidPickedNothing = pickErr("picked nothing due to invalid params")

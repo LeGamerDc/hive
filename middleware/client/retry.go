@@ -6,6 +6,7 @@ import (
 	"time"
 
 	sctx "github.com/legamerdc/hive/context"
+	"github.com/legamerdc/hive/core"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -20,8 +21,9 @@ type RetryOption struct {
 	// Each retry doubles the backoff, up to 1 second
 	InitialBackoff time.Duration
 
-	// RetryStatusCodes is an additional list of status codes to retry
-	// codes.Unavailable is always retried
+	// RetryStatusCodes is an additional list of status codes to retry.
+	// An Unavailable error is retried by default only when it carries Hive's
+	// retry detail; add codes.Unavailable here to opt into retrying all of them.
 	RetryStatusCodes []codes.Code
 }
 
@@ -36,11 +38,10 @@ func DefaultRetryOption() RetryOption {
 
 // shouldRetry checks if the error should be retried
 func (o *RetryOption) shouldRetry(e error) bool {
-	code := status.Convert(e).Code()
-	if code == codes.Unavailable {
+	if core.IsRetryableError(e) {
 		return true
 	}
-	return slices.Contains(o.RetryStatusCodes, code)
+	return slices.Contains(o.RetryStatusCodes, status.Convert(e).Code())
 }
 
 // waitBackoff waits for the backoff duration or until context is cancelled
