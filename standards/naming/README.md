@@ -1,7 +1,7 @@
 # naming 设计
 
 `standards/naming` 是基于 etcd 的服务注册与发现库：Registry 用租约把一个 `Entry` 持续写在 etcd 上，
-Discovery 用 watch 把某个前缀下的 `Entry` 全量投递给使用方。它只依赖 etcd client 与 `logger`，
+Discovery 用 watch 把某个前缀下的 `Entry` 全量投递给使用方。它复用 `last.Last` 合并投递，
 可以脱离 Hive 框架单独使用。
 
 本文说明**为什么这么设计**，API 语义见代码注释（`go doc`）。
@@ -40,11 +40,14 @@ Discovery 只管把前缀下的集合投出去。两者之间没有任何进程�
 `Watch` 返回 `(entries []E, update <-chan []E, err error)`：先同步给一份当前快照，之后每次变化
 从 channel 收到**完整列表**，而不是增量事件。选择全量的理由是它让「漏收」不再是错误状态：
 使用方即使丢掉中间若干次更新，只要收到最后一次就得到正确的全量视图。这直接支撑了两个实现决策：
-**投递非阻塞**（`updateCh` 容量 512，发送用 `select { case ch <- list: default: }`——慢消费者会丢掉
-中间快照，但不会堵死 watch 循环、也不会让内存无界增长）；**重连后无条件补一次全量**。
+**watch 循环非阻塞**（`updateCh` 容量 8，由 `last.Last` 串行发送，慢消费者的中间快照会被合并，
+但始终保留最新待发送快照，不会让内存无界增长）；**重连后无条件补一次全量**。
+普通事件与重连快照共用同一个 Last，避免旧快照在重连后倒灌；watch 仍运行时，消费者恢复读取
+就能收敛到最新状态，即使之后没有任何新事件。
 
-包内维护一个 `entryMap`，watch 事件只改这个 map，投递时再拍平成 slice。map 是权威状态，
-channel 里的每一条都是它的一份独立拷贝。
+包内维护一个 `entryMap`，watch 事件只改这个 map，提交发送任务前在 watch goroutine 内拍平成
+新的 slice；异步发送不读取 map。退出时先取消阻塞的发送，再通过同一个 Last 串行关闭 channel，
+防止发送与关闭竞态；停止或重试耗尽后不再保证投递剩余快照。
 
 ### 2.1 重试与 revision 续接
 

@@ -324,6 +324,28 @@ func TestObjectDispatcherUnaryInterceptor_CastMethod(t *testing.T) {
 	assert.True(t, handlerCalled.Load(), "handler should be called for cast method")
 }
 
+func TestObjectDispatcherUnaryInterceptor_CastDispatchError(t *testing.T) {
+	for _, dispatchErr := range []error{core.ErrObjectBusy, core.ErrClosing} {
+		t.Run(dispatchErr.Error(), func(t *testing.T) {
+			d, wm := createTestDispatcher(t)
+			wm.dispatchErr = dispatchErr
+			var handlerCalled atomic.Bool
+			handler := func(context.Context, any) (any, error) {
+				handlerCalled.Store(true)
+				return nil, nil
+			}
+			ctx := sctx.WithObjectKey(context.Background(), "test-key")
+			info := &grpc.UnaryServerInfo{FullMethod: "/test.Service/SendGrpcCastMsg"}
+
+			resp, err := ObjectDispatcherUnaryInterceptor(d)(ctx, "request", info, handler)
+
+			assert.Nil(t, resp)
+			assert.ErrorIs(t, err, dispatchErr)
+			assert.False(t, handlerCalled.Load(), "rejected cast must not execute")
+		})
+	}
+}
+
 func TestObjectDispatcherUnaryInterceptor_DefaultTimeout(t *testing.T) {
 	d, wm := createTestDispatcher(t)
 
