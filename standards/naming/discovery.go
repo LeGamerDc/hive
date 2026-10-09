@@ -9,6 +9,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/legamerdc/hive/algo/job/last"
 	"github.com/legamerdc/hive/logger"
 	clientv3 "go.etcd.io/etcd/client/v3"
 	"go.uber.org/zap"
@@ -56,8 +57,8 @@ type DiscoveryI[E Entry] interface {
 	// 只能调用一次，重复调用返回 ErrAlreadyWatching；需要多处独立监听时用 Copy()。
 	// 首次拉取失败时直接返回错误，且本实例仍可再次 Watch。
 	//
-	// update channel 有 512 缓冲，且发送是非阻塞的：消费过慢会丢掉中间快照，
-	// 但下一次投递依旧是全量，最终状态不会错。channel 关闭表示 watch 已永久结束
+	// update channel 有 8 缓冲，慢消费者的中间快照会被合并；只要 watch 仍在运行，
+	// 恢复消费后就能收到最新全量快照，不需要等待下一次变更。channel 关闭表示 watch 已永久结束
 	// （ctx 取消 / Stop() / 超过 MaxAttempts），此时读 Err() 得到原因。
 	//
 	// 传入的 ctx 控制整个 watch 生命周期，不要传请求级的短 ctx。
@@ -205,7 +206,7 @@ func (d *EtcdDiscovery[E]) Watch(ctx context.Context) ([]E, <-chan []E, error) {
 	}
 
 	// 创建更新 channel
-	updateCh := make(chan []E, 512)
+	updateCh := make(chan []E, 8)
 
 	// 构建初始 entryMap
 	entryMap := make(map[string]E)
@@ -251,8 +252,29 @@ func (d *EtcdDiscovery[E]) getInitialEntries(ctx context.Context) ([]E, int64, e
 func (d *EtcdDiscovery[E]) watchLoop(ctx context.Context, entryMap map[string]E,
 	startRevision int64, updateCh chan<- []E,
 ) {
-	defer close(updateCh)
 	defer discoveryActiveWatches.Dec()
+
+	// 普通事件与重连快照共用同一个 Last，保持投递顺序并保留最终状态。
+	var sendLast last.Last
+	sendCtx, stopSend := context.WithCancel(ctx)
+	sendUpdate := func(entries []E) {
+		sendLast.Do(func() {
+			select {
+			case updateCh <- entries:
+			case <-sendCtx.Done():
+			}
+		})
+	}
+	defer func() {
+		// 重试耗尽时 ctx 可能仍有效，也必须释放正在等待消费者的发送任务。
+		stopSend()
+		done := make(chan struct{})
+		sendLast.Do(func() {
+			close(updateCh)
+			close(done)
+		})
+		<-done // 等所有发送结束后关闭 channel，避免 send/close 竞态。
+	}()
 
 	revision := startRevision
 
@@ -266,7 +288,7 @@ Loop:
 		logger.Info("watch start", zap.String("watch_prefix", d.watchPrefix), zap.Int64("revision", revision+1))
 
 		// 处理 watch 事件
-		d.processWatchEvents(ctx, watchCh, entryMap, updateCh)
+		d.processWatchEvents(ctx, watchCh, entryMap, sendUpdate)
 
 		if ctx.Err() != nil {
 			// ctx 已取消，正常退出
@@ -305,10 +327,7 @@ Loop:
 			d.setLatestErr(nil)
 
 			// 重连成功后发送一次全量更新，确保用户数据一致性
-			select {
-			case updateCh <- makeEntryList(entryMap):
-			default:
-			}
+			sendUpdate(makeEntryList(entryMap))
 
 			continue Loop
 		}
@@ -319,10 +338,9 @@ Loop:
 }
 
 // processWatchEvents 处理 watch 事件
-// 返回 (是否需要重连, 最新 revision)
 // ctx 取消时 watchCh 会关闭，因此不需要额外监听 ctx.Done()
 func (d *EtcdDiscovery[E]) processWatchEvents(ctx context.Context, watchCh clientv3.WatchChan,
-	entryMap map[string]E, updateCh chan<- []E,
+	entryMap map[string]E, sendUpdate func([]E),
 ) {
 	d.setLatestErr(nil)
 	for resp := range watchCh {
@@ -355,10 +373,8 @@ func (d *EtcdDiscovery[E]) processWatchEvents(ctx context.Context, watchCh clien
 		logger.Info("discovery found", zap.String("prefix", d.watchPrefix), zap.Int("put", putCount),
 			zap.Int("delete", deleteCount), zap.Int("count", len(entryMap)))
 		if putCount+deleteCount > 0 {
-			select {
-			case updateCh <- makeEntryList(entryMap):
-			default:
-			}
+			// 在 watch goroutine 内复制快照，异步发送任务不访问可变的 entryMap。
+			sendUpdate(makeEntryList(entryMap))
 		}
 	}
 	logger.Info("watch stop", zap.String("watch_prefix", d.watchPrefix),

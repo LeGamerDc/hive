@@ -21,7 +21,8 @@
 //     falls through to the normal path.
 //   - cast: selected when the method name ends with CastMethodSuffix ("GrpcCastMsg").
 //     Fire-and-forget — the task is enqueued with a detached context and the RPC
-//     returns core.ErrCast immediately, without a deadline being applied.
+//     returns core.ErrCast immediately after enqueue succeeds, without a deadline
+//     being applied. Enqueue failures are returned to the caller as errors.
 //
 // A method is only delegated when dispatcher.WithDelegateMethod returns true (or was
 // never set); everything else, and any request without a routeKey, goes straight to
@@ -111,8 +112,10 @@ func ObjectDispatcherUnaryInterceptor(d *dispatcher.Dispatcher) grpc.UnaryServer
 
 		// Dispatch request
 		if isCast {
-			// Cast methods are fire-and-forget, return immediately
-			_ = dispatchRequestCast(d, key, req, handler)
+			// Acknowledge cast only after the task has been accepted.
+			if err := dispatchRequestCast(d, key, req, handler); err != nil {
+				return nil, err
+			}
 			return nil, core.ErrCast
 		}
 		return dispatchRequest(ctx, d, key, req, handler)

@@ -250,7 +250,7 @@ ctx 取消后，ObjectManager 事件循环把哈希环换成 `FakeRing`——一
 |------|----------|------|
 | **normal** | 默认 | `Dispatch` 入队 → worker 串行执行 → 等结果或超时（无 deadline 时默认 4s） |
 | **bypass** | `BypassMethod(method)` 为 true | `TryExecute` 绕过队列**直接在调用方 goroutine 执行**。仅当对象已存在时可用；失败则回落到 normal 路径。⚠️ 这类方法必须自行保证并发安全 |
-| **cast** | 方法名以 `GrpcCastMsg` 结尾 | fire-and-forget：入队后立刻返回 `ErrCast`，用 detached context 执行以免 RPC 返回时被取消 |
+| **cast** | 方法名以 `GrpcCastMsg` 结尾 | fire-and-forget：入队成功后立刻返回 `ErrCast`，入队失败则返回错误；用 detached context 执行以免 RPC 返回时被取消 |
 
 bypass 的安全性由 `standards/worker` 的 `ScopedWaitGroup` 保证：cleanup 会先关闭
 bypass 窗口并等待在途调用结束，再执行 Destroy。
