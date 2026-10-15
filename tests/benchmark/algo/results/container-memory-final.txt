@@ -1,0 +1,7 @@
+=== RUN   TestAlgoAuditLRUMemory
+    algo_audit_test.go:270: node_sizes production_element=40 production_entry=24 typed=40
+    algo_audit_test.go:297: variant=production entries=10000 retained_bytes=1158732 allocated_bytes=1595492 scan_bytes=1076745
+    algo_audit_test.go:297: variant=typed-prototype entries=10000 retained_bytes=916868 allocated_bytes=1353601 scan_bytes=836780
+--- PASS: TestAlgoAuditLRUMemory (0.04s)
+PASS
+ok  	github.com/legamerdc/hive/algo/cache/lru	0.868s

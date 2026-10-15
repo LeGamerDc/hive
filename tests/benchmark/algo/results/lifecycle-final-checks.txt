@@ -1,0 +1,26 @@
+Lifecycle fixes: final independent verification
+Repository copies use the lifecycle- prefix for the raw filenames below.
+go version go1.27.2 darwin/arm64
+
+PASS: go test -short -count=1 -timeout=90s ./algo/...
+Raw: normal-algo.txt
+PASS: GOFLAGS=-tags=algo_audit make test p=algo TIMEOUT=180s (race and coverage enabled)
+Raw: tagged-algo-race.txt
+PASS: go test -race -short -count=1 -timeout=180s ./standards/worker ./balancer ./hashring ./standards/naming
+Raw: callers-race.txt; external etcd integration is not claimed (existing unavailable-service skip behavior).
+PASS: go test -race ./algo/utils/syncx ./algo/job/last -run 'Test(ScopedWaitGroupDoneRacingNewAcceptedWork|LastSubmissionRacesWorkerExit|LastRepeatedGoexitRetiresWorkers)$' -count=20 -timeout=90s
+Raw: concurrency-stress.txt
+PASS: 15 integer/string/named-key execution fixtures and 9 actual Go compiler rejection cases using keyjob.New.
+Raw: key-constraints.txt
+PASS: tagged go vet ./algo/... ./standards/worker ./balancer ./hashring ./standards/naming; git diff --check.
+Raw: lint-vet.txt
+UNAVAILABLE: make lint p=algo could not execute golangci-lint because it is not installed.
+
+EXPECTED FAILURE ONLY: legacy-regression-proof.txt overlays the old syncx production source. The new regression catches stale-zero completion on iteration 0. This is independent defect proof, not a failure of the final implementation.
+INTERMEDIATE ONLY: targeted.txt and lifecycle-existing-tests.txt include an initial test fixture int/int32 mismatch, corrected before the successful final checks. Do not use these as final results.
+
+BENCHMARK: GOMAXPROCS=4 go test -tags algo_audit ./algo/utils/syncx ./algo/job/last -run ^$ -bench ^BenchmarkLifecycle -benchmem -benchtime=200ms -count=3 -cpu=4
+Raw: benchmark.txt; 12 groups, 3 runs each; medians: benchmark.json.
+Legacy implementations are used only for safe performance workloads, never as correctness references. Parallel syncx measurement holds one outstanding task; Last idle-cycle measurements include completion and worker retirement, with identical idle observation in both variants.
+
+All commands used GOCACHE=/tmp/hive-algo-audit-go-build. No production files, documentation, commits, or Git index were changed by the validation agent.

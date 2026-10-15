@@ -26,30 +26,27 @@
 
 ## 2. 不变量：不会丢唤醒
 
-`Last` 的全部状态只有两个字段：任务槽 `job` 和"是否已有 worker 在跑"的标志 `worker`，
-两者由同一把 mutex 保护。核心不变量是：**`worker` 置否与任务槽的检查必须在同一个临界区内完成。**
+任务槽 `job` 和"是否已有 worker 负责调度"的标志 `worker` 由同一把 mutex 保护。
+核心不变量是：**worker 所有权只在统一退出 defer 中交还，并在同一临界区检查待执行任务。**
 
 ```
-   Do (any goroutine)                worker goroutine
+   Do (any goroutine)                workerExited (deferred)
    ------------------                -------------------------
    lock                              lock
-     job = f                           j := job
-     if !worker {                      if j == nil {
-        worker = true                     worker = false   <-- same critical section
-        go work()                         unlock; return
+     job = f                           worker = false
+     if !worker {                      if job != nil {
+        worker = true                     worker = true
+        go work()                         go work()
      }                                 }
-   unlock                              job = nil
-                                      unlock
-                                      execute(j)           <-- executed outside the lock
+   unlock                            unlock
 ```
 
-由此可以推出"最后一次提交必被执行"：`Do` 在临界区内看到 `worker == true` 时，
-worker 的退出判定要么还没发生（那它之后会看到刚写入的 `job`，于是不退出），
-要么已经发生（那 `worker` 早就是 `false`，`Do` 不会走到这个分支）。两个临界区无法交错，
-"worker 刚决定退出、Do 刚好以为有人在跑"这种经典丢唤醒因此不可能出现。
+循环发现空槽只返回，不提前修改 worker 标记。若 Do 先拿锁，它写下的任务会被退出
+清理发现并交给新 worker；若退出清理先拿锁，后来的 Do 会自行启动 worker。
+两个操作共享临界区，所以不会丢唤醒，也不会让旧 worker 的清理覆盖新 worker 的标记。
 
 任务在**锁外**执行，所以执行期间的 `Do` 不会被阻塞，只是把新任务写进空出来的槽位。
-这也意味着"正在执行的任务"和"待执行的任务"最多各一个，`Last` 的内存占用恒定。
+这也意味着"正在执行的任务"和"待执行的任务"最多各一个，`Last` 的任务槽数量恒定。
 
 ## 3. worker 为什么用完即退
 
@@ -57,6 +54,11 @@ worker 在槽位为空时直接退出，下次 `Do` 再起一个新的，不做�
 典型持有者（一个进程里一个 hashring、一个 balancer）绝大多数时间是空闲的，
 常驻 goroutine 等于长期空耗；而在真正的突发期，worker 会一直循环取任务，
 不会反复创建。这条策略也让 `Last` 不需要 `Close`：没有需要回收的东西。
+
+普通 panic 仍由 runTask 恢复，当前 worker 继续执行。任务调用 `runtime.Goexit()` 时，
+recover 无法使该 goroutine 继续运行，但统一退出 defer 仍会执行：有待执行任务则启动
+接替者，没有任务则恢复空闲状态。中断的任务不重试，因为其业务副作用可能已经发生。
+VipLast 使用相同的退出规则，接替者继续按 vip 优先顺序处理任务。
 
 代价是 `Last` **无法被优雅停止** —— 进程退出时可能有任务正在执行。
 需要收尾的任务应自行感知 ctx（`hashring` 就是在任务内部 select `ctx.Done()`）。
@@ -81,9 +83,10 @@ normal 想做的事"。`balancer` 的用法正好符合 —— 常规路径只�
 
 ## 5. 性能特征
 
-`Do` 的开销是一次 mutex 加减和两次赋值，零分配，量级在纳秒级 —— 可以放心地放在
-事件回调、watch 循环这类高频路径上，这正是它存在的意义：**在最前端把风暴收敛掉**，
-不让下游看到 10 倍于必要的工作量。
+worker 活跃期间，Do 只需要在 mutex 内替换任务槽，不为每个提交分配队列节点。
+空闲时要创建 worker；正常和异常退出时还要经过一次持锁的退出清理。
+因此应区分突发合并与每次都从空闲启动的成本，实测见
+[实现与验证](../../../tests/benchmark/algo/IMPLEMENTATION.md)。
 
 单个 `Last` 的并发度恒为 1。需要并行处理多个独立目标时，应为每个目标持有一个 `Last`，
 而不是共用一个。

@@ -31,7 +31,8 @@
        ^                                          ^
    Get/Set moves the entry here          Evict scans from here
 
-   map[K]*list.Element  -->  element holding entry{key, value}
+   map[K]*entry[K,V]  -->  entry{prev, next, key, value}
+   root.next = MRU, root.prev = LRU (empty: both point to root)
 ```
 
 上述不变量要求 key 同时满足以下契约：
@@ -85,8 +86,13 @@
 | Len / Reset | O(1) | Reset 整体丢弃 map 与链表，交给 GC |
 | Evict | O(k) | k = 实际遍历到的元素数，最坏 O(n) |
 
-空间 O(n)：每个元素一个 map 表项 + 一个 `list.Element`（前后指针、list 指针、interface 值）
-+ `entry` 里冗余的一份 key。相比裸 map 的常数开销明显更高，这是换 O(1) 淘汰顺序的价格。
+空间 O(n)：每个元素一个 map 表项和一个泛型双向链表节点，节点同时保存前后指针、key 与 value。
+不再单独分配 `list.Element` 和 `entry`，也不经过 interface 装箱。Cache 内嵌一个环形链表
+哨兵，消除头尾操作的特殊分支；已经位于 MRU 的 Get/Set 不重复修改链接。
+
+移除节点时清空它的前后指针；Reset 将哨兵重置成自环并替换 map，仍然是 O(1)。
+严格 LRU、全局互斥与 Evict 回调语义不变，性能验证见
+[本轮实现与实测](../../../tests/benchmark/algo/IMPLEMENTATION.md)。
 
 ## 6. 何时该选它，何时不该
 
@@ -104,7 +110,8 @@
 - **key 约束比 `comparable` 更严格**：禁止非自反 key，也禁止用接口类型承载动态 key，
   详见 §2；实现不会在运行时额外检测。
 - **回调不可重入**：`Evict` 的回调里调 `Get`/`Set`/`Remove`/`Len` 会死锁。
-- **`Reset` 不复用内存**：换的是新 map + `queue.Init()`，旧元素等 GC。
+- **`Reset` 不复用元素内存**：替换 map 并重置哨兵，旧元素等 GC。
+- **创建后不可复制**：Cache 包含 mutex，链表哨兵也由内部节点指针引用。
 
 ## 参考资料
 

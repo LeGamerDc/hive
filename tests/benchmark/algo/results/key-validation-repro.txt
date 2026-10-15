@@ -1,0 +1,43 @@
+=== RUN   TestAuditKeyJobKeyBoundaries
+=== RUN   TestAuditKeyJobKeyBoundaries/nan
+    audit_test.go:43: subprocess err=<nil>
+        === RUN   TestAuditKeyJobKeyBoundaries
+        dispatch=<nil> close=wait close timeout tasks=1
+        --- PASS: TestAuditKeyJobKeyBoundaries (0.03s)
+        PASS
+    audit_test.go:45: Dispatch accepted a key before losing a task or crashing the scheduler
+=== RUN   TestAuditKeyJobKeyBoundaries/slice
+    audit_test.go:43: subprocess err=exit status 2
+        === RUN   TestAuditKeyJobKeyBoundaries
+        dispatch=<nil>
+        panic: hash of unhashable type: []int
+
+        goroutine 6 [running]:
+        github.com/legamerdc/hive/algo/job/keyjob.(*KeyJob[...]).handleTask(0x101232b00, 0x46a29eaa8168)
+                /Users/dc/Project/legamerdc/hive/algo/job/keyjob/keyjob.go:157 +0x38
+        github.com/legamerdc/hive/algo/job/keyjob.(*KeyJob[...]).run(0x101232b00)
+                /Users/dc/Project/legamerdc/hive/algo/job/keyjob/keyjob.go:130 +0xbc
+        created by github.com/legamerdc/hive/algo/job/keyjob.New[...] in goroutine 5
+                /Users/dc/Project/legamerdc/hive/algo/job/keyjob/keyjob.go:111 +0x20c
+    audit_test.go:45: Dispatch accepted a key before losing a task or crashing the scheduler
+=== RUN   TestAuditKeyJobKeyBoundaries/nil
+    audit_test.go:43: subprocess err=exit status 2
+        === RUN   TestAuditKeyJobKeyBoundaries
+        dispatch=<nil>
+        panic: interface conversion: interface is nil, not interface {}
+
+        goroutine 20 [running]:
+        github.com/legamerdc/hive/algo/job/keyjob.(*KeyJob[...]).schedule(0x102ca6b00)
+                /Users/dc/Project/legamerdc/hive/algo/job/keyjob/keyjob.go:187 +0x288
+        github.com/legamerdc/hive/algo/job/keyjob.(*KeyJob[...]).run(0x102ca6b00)
+                /Users/dc/Project/legamerdc/hive/algo/job/keyjob/keyjob.go:136 +0x60
+        created by github.com/legamerdc/hive/algo/job/keyjob.New[...] in goroutine 19
+                /Users/dc/Project/legamerdc/hive/algo/job/keyjob/keyjob.go:111 +0x20c
+    audit_test.go:45: Dispatch accepted a key before losing a task or crashing the scheduler
+--- FAIL: TestAuditKeyJobKeyBoundaries (0.12s)
+    --- FAIL: TestAuditKeyJobKeyBoundaries/nan (0.06s)
+    --- FAIL: TestAuditKeyJobKeyBoundaries/slice (0.03s)
+    --- FAIL: TestAuditKeyJobKeyBoundaries/nil (0.02s)
+FAIL
+FAIL    github.com/legamerdc/hive/algo/job/keyjob       0.939s
+FAIL

@@ -38,9 +38,14 @@ waitNone ----------------> waitRun
 状态、未完成计数和完成 channel 全部由同一把 mutex 保护：
 
 1. `Inc` 在锁内同时检查 `waitRun` 并增加计数，所以 `End` 返回后不可能再有成功提交。
-2. `End` 发现计数已为零，或最后一个 `Done` 在终态把计数降为零时，关闭唯一的
-   `done` channel。
-3. 所有重复或并发的 `Wait` 共享这个 channel，不为每次等待创建辅助 goroutine。
+2. `Done` 在同一临界区内递减计数、检查归零并关闭已有的 `drained` channel。
+   不存在“锁外先观察到零，新的 Inc 插入后再关闭信号”的窗口。
+3. `Wait` 只有在终态且计数大于零时才创建 `drained`；多个等待方共享这个 channel。
+   若工作已经归零就直接返回，不分配 channel，也不为等待创建辅助 goroutine。
+
+计数使用普通 `int64`，不再混用原子操作与锁。每次 Done 都会加锁，临界区只包含状态
+管理，不覆盖业务任务执行。串行和并发完成路径的性能数据见
+[实现与验证](../../../tests/benchmark/algo/IMPLEMENTATION.md)。
 
 因此 ctx 取消只让对应的 `Wait` 返回，不会取消任务，也不会留下阻塞在内部的 goroutine。
 若调用 `Wait` 时工作已经完成，即使 ctx 同时已经取消，也稳定返回 `nil`。

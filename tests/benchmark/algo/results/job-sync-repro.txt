@@ -1,0 +1,48 @@
+=== RUN   TestAuditScopedWaitGroupWaitsForLatestWork
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+=== RUN   TestAuditScopedWaitGroupEndBeforeBeginIsTerminal
+    audit_test.go:59: End on zero value: Wait=syncx: Wait called before End; later Begin/Inc accepted=true
+--- FAIL: TestAuditScopedWaitGroupEndBeforeBeginIsTerminal (0.00s)
+FAIL
+FAIL    github.com/legamerdc/hive/algo/utils/syncx      0.879s
+=== RUN   TestAuditLastSurvivesGoexit
+    audit_test.go:26: last task never runs after Goexit: worker=true pending=true
+--- FAIL: TestAuditLastSurvivesGoexit (0.02s)
+=== RUN   TestAuditVipLastSurvivesGoexit
+    audit_test.go:43: VIP task never runs after Goexit: worker=true pending=true
+--- FAIL: TestAuditVipLastSurvivesGoexit (0.02s)
+FAIL
+FAIL    github.com/legamerdc/hive/algo/job/last 0.919s
+=== RUN   TestAuditKeyJobInvalidKeys
+=== RUN   TestAuditKeyJobInvalidKeys/nan
+    audit_test.go:39: subprocess err=<nil>
+        === RUN   TestAuditKeyJobInvalidKeys
+        dispatch=<nil> close=wait close timeout tasks=1
+        --- PASS: TestAuditKeyJobInvalidKeys (0.02s)
+        PASS
+    audit_test.go:41: unsupported key is accepted before losing a task or crashing the scheduler
+=== RUN   TestAuditKeyJobInvalidKeys/slice
+    audit_test.go:39: subprocess err=exit status 2
+        === RUN   TestAuditKeyJobInvalidKeys
+        dispatch=<nil>
+        --- PASS: TestAuditKeyJobInvalidKeys (0.00s)
+        panic: hash of unhashable type: []int
+
+        goroutine 8 [running]:
+        github.com/legamerdc/hive/algo/job/keyjob.(*KeyJob[...]).handleTask(0x104c22b00, 0x1e86f1bfc168)
+                /Users/dc/Project/legamerdc/hive/algo/job/keyjob/keyjob.go:157 +0x38
+        github.com/legamerdc/hive/algo/job/keyjob.(*KeyJob[...]).run(0x104c22b00)
+                /Users/dc/Project/legamerdc/hive/algo/job/keyjob/keyjob.go:130 +0xbc
+        created by github.com/legamerdc/hive/algo/job/keyjob.New[...] in goroutine 7
+                /Users/dc/Project/legamerdc/hive/algo/job/keyjob/keyjob.go:111 +0x20c
+    audit_test.go:41: unsupported key is accepted before losing a task or crashing the scheduler
+--- FAIL: TestAuditKeyJobInvalidKeys (0.04s)
+    --- FAIL: TestAuditKeyJobInvalidKeys/nan (0.03s)
+    --- FAIL: TestAuditKeyJobInvalidKeys/slice (0.01s)
+=== RUN   TestAuditKeyJobBacklogExceedsIngressCapacity
+    audit_test.go:66: ingress_capacity=1 accepted_unfinished=100001 heap_growth=6401784 bytes (includes queue/runtime overhead, no payload)
+--- PASS: TestAuditKeyJobBacklogExceedsIngressCapacity (0.09s)
+FAIL
+FAIL    github.com/legamerdc/hive/algo/job/keyjob       1.008s
+FAIL

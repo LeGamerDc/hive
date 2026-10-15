@@ -5,6 +5,14 @@
 
 本文说明**为什么这么设计**，API 语义见代码注释（`go doc`）。
 
+键类型由 `Key` 泛型约束限制为整数或 string：支持 int/int8/int16/int32/int64、
+uint/uint8/uint16/uint32/uint64/uintptr、string，以及底层类型为这些类型的命名类型。
+byte/rune 作为别名同样可用，例如 `type UserID int64` 可以直接用于 `New[UserID]`。
+
+不接受浮点、接口（含 any）、指针、bool、数组或结构体。这个限制在编译期保证 key
+可哈希、自反且不会装箱成 nil，避免 NaN 无法再次查找、动态不可哈希键和 nil 类型断言问题。
+这是从 `K comparable` 收窄的编译期兼容性变更；无需增加 Dispatch 的运行时校验或改造队列结构。
+
 ---
 
 ## 1. 边界：为什么不是"每个 key 一把锁"

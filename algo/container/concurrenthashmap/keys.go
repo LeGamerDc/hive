@@ -1,18 +1,18 @@
 package concurrenthashmap
 
 import (
-	"hash/fnv"
 	"unsafe"
+
+	"github.com/cespare/xxhash/v2"
 )
 
 // StrKey 是字符串类型的 Key 实现，可以直接用字符串字面量赋值。
 type StrKey string
 
-// Hash 返回字符串的 FNV-1a 哈希值，不产生堆分配。
+// Hash 返回字符串 xxHash64 的低 32 位，不产生堆分配。
+// 低位同样经过充分混合，适用于以 2 的幂作为 bucketCount 的分片路由。
 func (s StrKey) Hash() uint32 {
-	h := fnv.New32a()
-	_, _ = h.Write([]byte(s))
-	return h.Sum32()
+	return uint32(xxhash.Sum64String(string(s))) //nolint:gosec // 分片接口使用 32 位，有意截取混合结果的低位
 }
 
 // ConvertStrKeys 把 []string 就地重解释成 []StrKey，零拷贝、零分配。

@@ -47,35 +47,58 @@
 // 会破坏 Cache 的 map/链表一致性；后者可能因动态值是 slice、map、func 而在运行时 panic。
 package lru
 
-import (
-	"container/list"
-	"sync"
-)
+import "sync"
 
 // Cache 是最近最少使用（LRU）淘汰顺序算法的实现，并发安全。
-// 零值不可用，必须通过 New 创建。
+// 零值不可用，必须通过 New 创建。创建后不可复制。
 //
 // Get 和 Set 都会把 key 标记为"最近使用"，Evict 按"最久未使用 → 最近使用"的顺序枚举。
 // 注意 Get 也是写操作（命中要移动链表节点），因此读路径同样要抢全局锁。
 //
 // K 的取值约束见包注释。
 type Cache[K comparable, V any] struct {
-	cache map[K]*list.Element
-	queue *list.List
+	cache map[K]*entry[K, V]
+	root  entry[K, V] // 环形双向链表哨兵；next 为 MRU，prev 为 LRU
 	mutex sync.Mutex
 }
 
 type entry[K comparable, V any] struct {
-	key   K
-	value V
+	prev, next *entry[K, V]
+	key        K
+	value      V
 }
 
 // New 创建一个空的 LRU Cache。不设容量上限，容量控制由调用方用 Len + Evict 实现。
 func New[K comparable, V any]() *Cache[K, V] {
-	return &Cache[K, V]{
-		cache: make(map[K]*list.Element),
-		queue: list.New(),
+	c := &Cache[K, V]{
+		cache: make(map[K]*entry[K, V]),
 	}
+	c.root.next = &c.root
+	c.root.prev = &c.root
+	return c
+}
+
+// 链表操作只在持有 mutex 时调用。entry 同时保存链接与数据，避免独立 list.Element 分配。
+func (c *Cache[K, V]) unlink(e *entry[K, V]) {
+	e.prev.next = e.next
+	e.next.prev = e.prev
+	e.prev = nil
+	e.next = nil
+}
+
+func (c *Cache[K, V]) insertFront(e *entry[K, V]) {
+	e.prev = &c.root
+	e.next = c.root.next
+	c.root.next.prev = e
+	c.root.next = e
+}
+
+func (c *Cache[K, V]) moveToFront(e *entry[K, V]) {
+	if c.root.next == e {
+		return
+	}
+	c.unlink(e)
+	c.insertFront(e)
 }
 
 // Len 返回当前元素数量。全程持锁统计，结果精确。
@@ -92,8 +115,8 @@ func (c *Cache[K, V]) Get(k K) (v V, ok bool) {
 	defer c.mutex.Unlock()
 
 	if elem, hit := c.cache[k]; hit {
-		c.queue.MoveToFront(elem)
-		return elem.Value.(*entry[K, V]).value, true
+		c.moveToFront(elem)
+		return elem.value, true
 	}
 	return
 }
@@ -105,13 +128,14 @@ func (c *Cache[K, V]) Set(k K, v V) {
 	defer c.mutex.Unlock()
 
 	if elem, hit := c.cache[k]; hit {
-		c.queue.MoveToFront(elem)
-		elem.Value.(*entry[K, V]).value = v
+		c.moveToFront(elem)
+		elem.value = v
 		return
 	}
 
-	elem := c.queue.PushFront(&entry[K, V]{key: k, value: v})
+	elem := &entry[K, V]{key: k, value: v}
 	c.cache[k] = elem
+	c.insertFront(elem)
 }
 
 // Remove 删除指定 key，key 不存在时无操作。
@@ -120,7 +144,7 @@ func (c *Cache[K, V]) Remove(k K) {
 	defer c.mutex.Unlock()
 
 	if elem, hit := c.cache[k]; hit {
-		c.queue.Remove(elem)
+		c.unlink(elem)
 		delete(c.cache, k)
 	}
 }
@@ -130,8 +154,9 @@ func (c *Cache[K, V]) Reset() {
 	c.mutex.Lock()
 	defer c.mutex.Unlock()
 
-	c.cache = make(map[K]*list.Element)
-	c.queue.Init()
+	c.cache = make(map[K]*entry[K, V])
+	c.root.next = &c.root
+	c.root.prev = &c.root
 }
 
 // Evict 从最久未使用的一端向最近使用的一端遍历，对每个元素调用 fn，O(k)（k 为实际遍历数）。
@@ -150,18 +175,17 @@ func (c *Cache[K, V]) Evict(fn func(K, V) (evict, stop bool)) {
 	c.mutex.Lock()
 	defer c.mutex.Unlock()
 
-	for elem := c.queue.Back(); elem != nil; {
-		e := elem.Value.(*entry[K, V])
-		next := elem.Prev()
+	for e := c.root.prev; e != &c.root; {
+		next := e.prev
 
 		evict, stop := fn(e.key, e.value)
 		if evict {
-			c.queue.Remove(elem)
+			c.unlink(e)
 			delete(c.cache, e.key)
 		}
 		if stop {
 			return
 		}
-		elem = next
+		e = next
 	}
 }

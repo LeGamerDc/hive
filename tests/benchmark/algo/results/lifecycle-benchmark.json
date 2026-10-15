@@ -1,0 +1,290 @@
+{
+  "BenchmarkLifecycleScoped/legacy-atomic/serial-zero-4": {
+    "runs": [
+      {
+        "ns_per_op": 38.14,
+        "bytes_per_op": 0,
+        "allocs_per_op": 0
+      },
+      {
+        "ns_per_op": 33.57,
+        "bytes_per_op": 0,
+        "allocs_per_op": 0
+      },
+      {
+        "ns_per_op": 33.27,
+        "bytes_per_op": 0,
+        "allocs_per_op": 0
+      }
+    ],
+    "median": {
+      "ns_per_op": 33.57,
+      "bytes_per_op": 0,
+      "allocs_per_op": 0
+    }
+  },
+  "BenchmarkLifecycleScoped/legacy-atomic/parallel-inflight-4": {
+    "runs": [
+      {
+        "ns_per_op": 109.1,
+        "bytes_per_op": 0,
+        "allocs_per_op": 0
+      },
+      {
+        "ns_per_op": 108.9,
+        "bytes_per_op": 0,
+        "allocs_per_op": 0
+      },
+      {
+        "ns_per_op": 109.9,
+        "bytes_per_op": 0,
+        "allocs_per_op": 0
+      }
+    ],
+    "median": {
+      "ns_per_op": 109.1,
+      "bytes_per_op": 0,
+      "allocs_per_op": 0
+    }
+  },
+  "BenchmarkLifecycleScoped/production-mutex/serial-zero-4": {
+    "runs": [
+      {
+        "ns_per_op": 24.28,
+        "bytes_per_op": 0,
+        "allocs_per_op": 0
+      },
+      {
+        "ns_per_op": 24.33,
+        "bytes_per_op": 0,
+        "allocs_per_op": 0
+      },
+      {
+        "ns_per_op": 24.59,
+        "bytes_per_op": 0,
+        "allocs_per_op": 0
+      }
+    ],
+    "median": {
+      "ns_per_op": 24.33,
+      "bytes_per_op": 0,
+      "allocs_per_op": 0
+    }
+  },
+  "BenchmarkLifecycleScoped/production-mutex/parallel-inflight-4": {
+    "runs": [
+      {
+        "ns_per_op": 201.1,
+        "bytes_per_op": 0,
+        "allocs_per_op": 0
+      },
+      {
+        "ns_per_op": 222.4,
+        "bytes_per_op": 0,
+        "allocs_per_op": 0
+      },
+      {
+        "ns_per_op": 214.5,
+        "bytes_per_op": 0,
+        "allocs_per_op": 0
+      }
+    ],
+    "median": {
+      "ns_per_op": 214.5,
+      "bytes_per_op": 0,
+      "allocs_per_op": 0
+    }
+  },
+  "BenchmarkLifecycleLast/last/legacy/busy-submit-4": {
+    "runs": [
+      {
+        "ns_per_op": 13.21,
+        "bytes_per_op": 0,
+        "allocs_per_op": 0
+      },
+      {
+        "ns_per_op": 11.81,
+        "bytes_per_op": 0,
+        "allocs_per_op": 0
+      },
+      {
+        "ns_per_op": 11.85,
+        "bytes_per_op": 0,
+        "allocs_per_op": 0
+      }
+    ],
+    "median": {
+      "ns_per_op": 11.85,
+      "bytes_per_op": 0,
+      "allocs_per_op": 0
+    }
+  },
+  "BenchmarkLifecycleLast/last/legacy/completed-idle-cycle-4": {
+    "runs": [
+      {
+        "ns_per_op": 350.7,
+        "bytes_per_op": 16,
+        "allocs_per_op": 1
+      },
+      {
+        "ns_per_op": 352.3,
+        "bytes_per_op": 16,
+        "allocs_per_op": 1
+      },
+      {
+        "ns_per_op": 350.4,
+        "bytes_per_op": 16,
+        "allocs_per_op": 1
+      }
+    ],
+    "median": {
+      "ns_per_op": 350.7,
+      "bytes_per_op": 16,
+      "allocs_per_op": 1
+    }
+  },
+  "BenchmarkLifecycleLast/last/production/busy-submit-4": {
+    "runs": [
+      {
+        "ns_per_op": 11.86,
+        "bytes_per_op": 0,
+        "allocs_per_op": 0
+      },
+      {
+        "ns_per_op": 11.82,
+        "bytes_per_op": 0,
+        "allocs_per_op": 0
+      },
+      {
+        "ns_per_op": 11.88,
+        "bytes_per_op": 0,
+        "allocs_per_op": 0
+      }
+    ],
+    "median": {
+      "ns_per_op": 11.86,
+      "bytes_per_op": 0,
+      "allocs_per_op": 0
+    }
+  },
+  "BenchmarkLifecycleLast/last/production/completed-idle-cycle-4": {
+    "runs": [
+      {
+        "ns_per_op": 360.8,
+        "bytes_per_op": 16,
+        "allocs_per_op": 1
+      },
+      {
+        "ns_per_op": 360.5,
+        "bytes_per_op": 16,
+        "allocs_per_op": 1
+      },
+      {
+        "ns_per_op": 358.8,
+        "bytes_per_op": 16,
+        "allocs_per_op": 1
+      }
+    ],
+    "median": {
+      "ns_per_op": 360.5,
+      "bytes_per_op": 16,
+      "allocs_per_op": 1
+    }
+  },
+  "BenchmarkLifecycleLast/vip/legacy/busy-submit-4": {
+    "runs": [
+      {
+        "ns_per_op": 16.9,
+        "bytes_per_op": 0,
+        "allocs_per_op": 0
+      },
+      {
+        "ns_per_op": 11.82,
+        "bytes_per_op": 0,
+        "allocs_per_op": 0
+      },
+      {
+        "ns_per_op": 11.82,
+        "bytes_per_op": 0,
+        "allocs_per_op": 0
+      }
+    ],
+    "median": {
+      "ns_per_op": 11.82,
+      "bytes_per_op": 0,
+      "allocs_per_op": 0
+    }
+  },
+  "BenchmarkLifecycleLast/vip/legacy/completed-idle-cycle-4": {
+    "runs": [
+      {
+        "ns_per_op": 352.5,
+        "bytes_per_op": 16,
+        "allocs_per_op": 1
+      },
+      {
+        "ns_per_op": 355.3,
+        "bytes_per_op": 16,
+        "allocs_per_op": 1
+      },
+      {
+        "ns_per_op": 356.9,
+        "bytes_per_op": 16,
+        "allocs_per_op": 1
+      }
+    ],
+    "median": {
+      "ns_per_op": 355.3,
+      "bytes_per_op": 16,
+      "allocs_per_op": 1
+    }
+  },
+  "BenchmarkLifecycleLast/vip/production/busy-submit-4": {
+    "runs": [
+      {
+        "ns_per_op": 11.79,
+        "bytes_per_op": 0,
+        "allocs_per_op": 0
+      },
+      {
+        "ns_per_op": 11.89,
+        "bytes_per_op": 0,
+        "allocs_per_op": 0
+      },
+      {
+        "ns_per_op": 12.44,
+        "bytes_per_op": 0,
+        "allocs_per_op": 0
+      }
+    ],
+    "median": {
+      "ns_per_op": 11.89,
+      "bytes_per_op": 0,
+      "allocs_per_op": 0
+    }
+  },
+  "BenchmarkLifecycleLast/vip/production/completed-idle-cycle-4": {
+    "runs": [
+      {
+        "ns_per_op": 360.3,
+        "bytes_per_op": 16,
+        "allocs_per_op": 1
+      },
+      {
+        "ns_per_op": 357.9,
+        "bytes_per_op": 16,
+        "allocs_per_op": 1
+      },
+      {
+        "ns_per_op": 359.5,
+        "bytes_per_op": 16,
+        "allocs_per_op": 1
+      }
+    ],
+    "median": {
+      "ns_per_op": 359.5,
+      "bytes_per_op": 16,
+      "allocs_per_op": 1
+    }
+  }
+}

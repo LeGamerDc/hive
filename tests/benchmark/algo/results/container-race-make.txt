@@ -1,0 +1,421 @@
+
+$ GOFLAGS=-tags=algo_audit make test p=algo/container/concurrenthashmap TIMEOUT=90s
+Running tests on directory: algo/container/concurrenthashmap
+go test -v -race -cover -count=1 -timeout=90s ./algo/container/concurrenthashmap/...
+=== RUN   TestAlgoAuditMapModel
+=== RUN   TestAlgoAuditMapModel/b1/s0
+=== RUN   TestAlgoAuditMapModel/b1/s1
+=== RUN   TestAlgoAuditMapModel/b1/s2
+=== RUN   TestAlgoAuditMapModel/b1/s3
+=== RUN   TestAlgoAuditMapModel/b1/s4
+=== RUN   TestAlgoAuditMapModel/b1/s5
+=== RUN   TestAlgoAuditMapModel/b1/s6
+=== RUN   TestAlgoAuditMapModel/b1/s7
+=== RUN   TestAlgoAuditMapModel/b7/s0
+=== RUN   TestAlgoAuditMapModel/b7/s1
+=== RUN   TestAlgoAuditMapModel/b7/s2
+=== RUN   TestAlgoAuditMapModel/b7/s3
+=== RUN   TestAlgoAuditMapModel/b7/s4
+=== RUN   TestAlgoAuditMapModel/b7/s5
+=== RUN   TestAlgoAuditMapModel/b7/s6
+=== RUN   TestAlgoAuditMapModel/b7/s7
+=== RUN   TestAlgoAuditMapModel/b64/s0
+=== RUN   TestAlgoAuditMapModel/b64/s1
+=== RUN   TestAlgoAuditMapModel/b64/s2
+=== RUN   TestAlgoAuditMapModel/b64/s3
+=== RUN   TestAlgoAuditMapModel/b64/s4
+=== RUN   TestAlgoAuditMapModel/b64/s5
+=== RUN   TestAlgoAuditMapModel/b64/s6
+=== RUN   TestAlgoAuditMapModel/b64/s7
+--- PASS: TestAlgoAuditMapModel (0.34s)
+    --- PASS: TestAlgoAuditMapModel/b1/s0 (0.01s)
+    --- PASS: TestAlgoAuditMapModel/b1/s1 (0.01s)
+    --- PASS: TestAlgoAuditMapModel/b1/s2 (0.01s)
+    --- PASS: TestAlgoAuditMapModel/b1/s3 (0.01s)
+    --- PASS: TestAlgoAuditMapModel/b1/s4 (0.01s)
+    --- PASS: TestAlgoAuditMapModel/b1/s5 (0.01s)
+    --- PASS: TestAlgoAuditMapModel/b1/s6 (0.01s)
+    --- PASS: TestAlgoAuditMapModel/b1/s7 (0.01s)
+    --- PASS: TestAlgoAuditMapModel/b7/s0 (0.01s)
+    --- PASS: TestAlgoAuditMapModel/b7/s1 (0.01s)
+    --- PASS: TestAlgoAuditMapModel/b7/s2 (0.01s)
+    --- PASS: TestAlgoAuditMapModel/b7/s3 (0.01s)
+    --- PASS: TestAlgoAuditMapModel/b7/s4 (0.01s)
+    --- PASS: TestAlgoAuditMapModel/b7/s5 (0.01s)
+    --- PASS: TestAlgoAuditMapModel/b7/s6 (0.01s)
+    --- PASS: TestAlgoAuditMapModel/b7/s7 (0.01s)
+    --- PASS: TestAlgoAuditMapModel/b64/s0 (0.03s)
+    --- PASS: TestAlgoAuditMapModel/b64/s1 (0.03s)
+    --- PASS: TestAlgoAuditMapModel/b64/s2 (0.03s)
+    --- PASS: TestAlgoAuditMapModel/b64/s3 (0.03s)
+    --- PASS: TestAlgoAuditMapModel/b64/s4 (0.03s)
+    --- PASS: TestAlgoAuditMapModel/b64/s5 (0.03s)
+    --- PASS: TestAlgoAuditMapModel/b64/s6 (0.03s)
+    --- PASS: TestAlgoAuditMapModel/b64/s7 (0.03s)
+=== RUN   TestAlgoAuditMapAtomicOperations
+--- PASS: TestAlgoAuditMapAtomicOperations (0.07s)
+=== RUN   TestAlgoAuditMapCallbackPanicUnlocks
+=== RUN   TestAlgoAuditMapCallbackPanicUnlocks/getorset
+=== RUN   TestAlgoAuditMapCallbackPanicUnlocks/getanddo
+=== RUN   TestAlgoAuditMapCallbackPanicUnlocks/create
+=== RUN   TestAlgoAuditMapCallbackPanicUnlocks/do
+=== RUN   TestAlgoAuditMapCallbackPanicUnlocks/loaddeleteif
+=== RUN   TestAlgoAuditMapCallbackPanicUnlocks/iterate
+=== RUN   TestAlgoAuditMapCallbackPanicUnlocks/filter
+=== RUN   TestAlgoAuditMapCallbackPanicUnlocks/equal
+--- PASS: TestAlgoAuditMapCallbackPanicUnlocks (0.00s)
+    --- PASS: TestAlgoAuditMapCallbackPanicUnlocks/getorset (0.00s)
+    --- PASS: TestAlgoAuditMapCallbackPanicUnlocks/getanddo (0.00s)
+    --- PASS: TestAlgoAuditMapCallbackPanicUnlocks/create (0.00s)
+    --- PASS: TestAlgoAuditMapCallbackPanicUnlocks/do (0.00s)
+    --- PASS: TestAlgoAuditMapCallbackPanicUnlocks/loaddeleteif (0.00s)
+    --- PASS: TestAlgoAuditMapCallbackPanicUnlocks/iterate (0.00s)
+    --- PASS: TestAlgoAuditMapCallbackPanicUnlocks/filter (0.00s)
+    --- PASS: TestAlgoAuditMapCallbackPanicUnlocks/equal (0.00s)
+=== RUN   TestAlgoAuditMapHashDistribution
+    algo_audit_test.go:261: case_variants=16384 buckets=17 hash=fnv used=17 max_mean=1.05731 cv=0.03137
+    algo_audit_test.go:261: case_variants=16384 buckets=17 hash=fnv-mixed used=17 max_mean=1.03137 cv=0.02182
+    algo_audit_test.go:261: case_variants=16384 buckets=17 hash=xxhash used=17 max_mean=1.07184 cv=0.02651
+    algo_audit_test.go:261: case_variants=16384 buckets=64 hash=fnv used=2 max_mean=32.00000 cv=5.56776
+    algo_audit_test.go:261: case_variants=16384 buckets=64 hash=fnv-mixed used=64 max_mean=1.14062 cv=0.06595
+    algo_audit_test.go:261: case_variants=16384 buckets=64 hash=xxhash used=64 max_mean=1.14453 cv=0.06144
+    algo_audit_test.go:261: case_variants=16384 buckets=256 hash=fnv used=8 max_mean=32.00000 cv=5.56776
+    algo_audit_test.go:261: case_variants=16384 buckets=256 hash=fnv-mixed used=256 max_mean=1.43750 cv=0.13696
+    algo_audit_test.go:261: case_variants=16384 buckets=256 hash=xxhash used=256 max_mean=1.35938 cv=0.12220
+    algo_audit_test.go:261: case_variants=16384 buckets=377 hash=fnv used=377 max_mean=1.42664 cv=0.13927
+    algo_audit_test.go:261: case_variants=16384 buckets=377 hash=fnv-mixed used=377 max_mean=1.56470 cv=0.14441
+    algo_audit_test.go:261: case_variants=16384 buckets=377 hash=xxhash used=377 max_mean=1.44965 cv=0.15277
+--- PASS: TestAlgoAuditMapHashDistribution (0.08s)
+=== RUN   TestAlgoAuditMapDrainReleasesValues
+--- PASS: TestAlgoAuditMapDrainReleasesValues (0.00s)
+=== RUN   TestRunParallelOperationsCoversEveryIndexOnce
+--- PASS: TestRunParallelOperationsCoversEveryIndexOnce (0.00s)
+=== RUN   TestBasicGetSetDelete
+--- PASS: TestBasicGetSetDelete (0.00s)
+=== RUN   TestGetNonExistent
+--- PASS: TestGetNonExistent (0.00s)
+=== RUN   TestSetOverwrite
+--- PASS: TestSetOverwrite (0.00s)
+=== RUN   TestDeleteNonExistent
+--- PASS: TestDeleteNonExistent (0.00s)
+=== RUN   TestLoadAndDelete
+--- PASS: TestLoadAndDelete (0.00s)
+=== RUN   TestLoadAndDeleteNonExistent
+--- PASS: TestLoadAndDeleteNonExistent (0.00s)
+=== RUN   TestLoadAndDeleteIf_Match
+--- PASS: TestLoadAndDeleteIf_Match (0.00s)
+=== RUN   TestLoadAndDeleteIf_NoMatch
+--- PASS: TestLoadAndDeleteIf_NoMatch (0.00s)
+=== RUN   TestLoadAndDeleteAll
+--- PASS: TestLoadAndDeleteAll (0.00s)
+=== RUN   TestGetOrSet_Get
+--- PASS: TestGetOrSet_Get (0.00s)
+=== RUN   TestGetOrSet_Set
+--- PASS: TestGetOrSet_Set (0.00s)
+=== RUN   TestGetOrSet_DoubleCheck
+--- PASS: TestGetOrSet_DoubleCheck (0.00s)
+=== RUN   TestGetAndDo_Existing
+--- PASS: TestGetAndDo_Existing (0.00s)
+=== RUN   TestGetAndDo_NonExistent
+--- PASS: TestGetAndDo_NonExistent (0.00s)
+=== RUN   TestGetOrSetAndDo_Existing
+--- PASS: TestGetOrSetAndDo_Existing (0.00s)
+=== RUN   TestGetOrSetAndDo_Create
+--- PASS: TestGetOrSetAndDo_Create (0.00s)
+=== RUN   TestGetOrSetAndDo_CreateFail
+--- PASS: TestGetOrSetAndDo_CreateFail (0.00s)
+=== RUN   TestSwap_Existing
+--- PASS: TestSwap_Existing (0.00s)
+=== RUN   TestSwap_New
+--- PASS: TestSwap_New (0.00s)
+=== RUN   TestCompareAndSwap_Match
+--- PASS: TestCompareAndSwap_Match (0.00s)
+=== RUN   TestCompareAndSwap_NoMatch
+--- PASS: TestCompareAndSwap_NoMatch (0.00s)
+=== RUN   TestCompareAndSwap_NotExist
+--- PASS: TestCompareAndSwap_NotExist (0.00s)
+=== RUN   TestCompareAndSwap_NoEqualFunc
+--- PASS: TestCompareAndSwap_NoEqualFunc (0.00s)
+=== RUN   TestCompareAndDelete_Match
+--- PASS: TestCompareAndDelete_Match (0.00s)
+=== RUN   TestCompareAndDelete_NoMatch
+--- PASS: TestCompareAndDelete_NoMatch (0.00s)
+=== RUN   TestIterate
+--- PASS: TestIterate (0.00s)
+=== RUN   TestIterate_EarlyStop
+--- PASS: TestIterate_EarlyStop (0.00s)
+=== RUN   TestIterateBucket
+--- PASS: TestIterateBucket (0.00s)
+=== RUN   TestFilter_RemoveSome
+--- PASS: TestFilter_RemoveSome (0.00s)
+=== RUN   TestFilter_RemoveAll
+--- PASS: TestFilter_RemoveAll (0.00s)
+=== RUN   TestFilter_EarlyStop
+--- PASS: TestFilter_EarlyStop (0.00s)
+=== RUN   TestConcurrentReadWrite
+--- PASS: TestConcurrentReadWrite (0.13s)
+=== RUN   TestConcurrentGetOrSet
+--- PASS: TestConcurrentGetOrSet (0.00s)
+=== RUN   TestConcurrentSwap
+--- PASS: TestConcurrentSwap (0.00s)
+=== RUN   TestStrKey_Hash
+--- PASS: TestStrKey_Hash (0.00s)
+=== RUN   TestInt64Key_Hash
+--- PASS: TestInt64Key_Hash (0.00s)
+=== RUN   TestInt32Key_Hash
+--- PASS: TestInt32Key_Hash (0.00s)
+=== RUN   TestEmptyMap
+--- PASS: TestEmptyMap (0.00s)
+=== RUN   TestLargeDataset
+--- PASS: TestLargeDataset (0.16s)
+=== RUN   TestBucketCount
+--- PASS: TestBucketCount (0.00s)
+=== RUN   TestDefaultBucketCount
+--- PASS: TestDefaultBucketCount (0.00s)
+PASS
+coverage: 96.4% of statements
+ok  	github.com/legamerdc/hive/algo/container/concurrenthashmap	2.256s	coverage: 96.4% of statements
+exit=0
+
+$ GOFLAGS=-tags=algo_audit make test p=algo/container/ringbuffer TIMEOUT=90s
+Running tests on directory: algo/container/ringbuffer
+go test -v -race -cover -count=1 -timeout=90s ./algo/container/ringbuffer/...
+=== RUN   TestAlgoAuditRingModelAndClearing
+=== RUN   TestAlgoAuditRingModelAndClearing/cap1/seed0
+=== RUN   TestAlgoAuditRingModelAndClearing/cap1/seed1
+=== RUN   TestAlgoAuditRingModelAndClearing/cap1/seed2
+=== RUN   TestAlgoAuditRingModelAndClearing/cap1/seed3
+=== RUN   TestAlgoAuditRingModelAndClearing/cap1/seed4
+=== RUN   TestAlgoAuditRingModelAndClearing/cap1/seed5
+=== RUN   TestAlgoAuditRingModelAndClearing/cap1/seed6
+=== RUN   TestAlgoAuditRingModelAndClearing/cap1/seed7
+=== RUN   TestAlgoAuditRingModelAndClearing/cap2/seed0
+=== RUN   TestAlgoAuditRingModelAndClearing/cap2/seed1
+=== RUN   TestAlgoAuditRingModelAndClearing/cap2/seed2
+=== RUN   TestAlgoAuditRingModelAndClearing/cap2/seed3
+=== RUN   TestAlgoAuditRingModelAndClearing/cap2/seed4
+=== RUN   TestAlgoAuditRingModelAndClearing/cap2/seed5
+=== RUN   TestAlgoAuditRingModelAndClearing/cap2/seed6
+=== RUN   TestAlgoAuditRingModelAndClearing/cap2/seed7
+=== RUN   TestAlgoAuditRingModelAndClearing/cap3/seed0
+=== RUN   TestAlgoAuditRingModelAndClearing/cap3/seed1
+=== RUN   TestAlgoAuditRingModelAndClearing/cap3/seed2
+=== RUN   TestAlgoAuditRingModelAndClearing/cap3/seed3
+=== RUN   TestAlgoAuditRingModelAndClearing/cap3/seed4
+=== RUN   TestAlgoAuditRingModelAndClearing/cap3/seed5
+=== RUN   TestAlgoAuditRingModelAndClearing/cap3/seed6
+=== RUN   TestAlgoAuditRingModelAndClearing/cap3/seed7
+=== RUN   TestAlgoAuditRingModelAndClearing/cap7/seed0
+=== RUN   TestAlgoAuditRingModelAndClearing/cap7/seed1
+=== RUN   TestAlgoAuditRingModelAndClearing/cap7/seed2
+=== RUN   TestAlgoAuditRingModelAndClearing/cap7/seed3
+=== RUN   TestAlgoAuditRingModelAndClearing/cap7/seed4
+=== RUN   TestAlgoAuditRingModelAndClearing/cap7/seed5
+=== RUN   TestAlgoAuditRingModelAndClearing/cap7/seed6
+=== RUN   TestAlgoAuditRingModelAndClearing/cap7/seed7
+=== RUN   TestAlgoAuditRingModelAndClearing/cap16/seed0
+=== RUN   TestAlgoAuditRingModelAndClearing/cap16/seed1
+=== RUN   TestAlgoAuditRingModelAndClearing/cap16/seed2
+=== RUN   TestAlgoAuditRingModelAndClearing/cap16/seed3
+=== RUN   TestAlgoAuditRingModelAndClearing/cap16/seed4
+=== RUN   TestAlgoAuditRingModelAndClearing/cap16/seed5
+=== RUN   TestAlgoAuditRingModelAndClearing/cap16/seed6
+=== RUN   TestAlgoAuditRingModelAndClearing/cap16/seed7
+=== RUN   TestAlgoAuditRingModelAndClearing/cap31/seed0
+=== RUN   TestAlgoAuditRingModelAndClearing/cap31/seed1
+=== RUN   TestAlgoAuditRingModelAndClearing/cap31/seed2
+=== RUN   TestAlgoAuditRingModelAndClearing/cap31/seed3
+=== RUN   TestAlgoAuditRingModelAndClearing/cap31/seed4
+=== RUN   TestAlgoAuditRingModelAndClearing/cap31/seed5
+=== RUN   TestAlgoAuditRingModelAndClearing/cap31/seed6
+=== RUN   TestAlgoAuditRingModelAndClearing/cap31/seed7
+--- PASS: TestAlgoAuditRingModelAndClearing (0.43s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap1/seed0 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap1/seed1 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap1/seed2 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap1/seed3 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap1/seed4 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap1/seed5 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap1/seed6 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap1/seed7 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap2/seed0 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap2/seed1 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap2/seed2 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap2/seed3 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap2/seed4 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap2/seed5 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap2/seed6 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap2/seed7 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap3/seed0 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap3/seed1 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap3/seed2 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap3/seed3 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap3/seed4 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap3/seed5 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap3/seed6 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap3/seed7 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap7/seed0 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap7/seed1 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap7/seed2 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap7/seed3 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap7/seed4 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap7/seed5 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap7/seed6 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap7/seed7 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap16/seed0 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap16/seed1 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap16/seed2 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap16/seed3 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap16/seed4 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap16/seed5 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap16/seed6 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap16/seed7 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap31/seed0 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap31/seed1 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap31/seed2 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap31/seed3 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap31/seed4 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap31/seed5 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap31/seed6 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap31/seed7 (0.01s)
+=== RUN   TestAlgoAuditRingConcurrentNoLossOrDuplicate
+--- PASS: TestAlgoAuditRingConcurrentNoLossOrDuplicate (0.02s)
+=== RUN   TestAlgoAuditRingCallbackPanicUnlocks
+--- PASS: TestAlgoAuditRingCallbackPanicUnlocks (0.00s)
+=== RUN   TestNew
+--- PASS: TestNew (0.00s)
+=== RUN   TestNew_ZeroCapacity
+--- PASS: TestNew_ZeroCapacity (0.00s)
+=== RUN   TestNew_NegativeCapacity
+--- PASS: TestNew_NegativeCapacity (0.00s)
+=== RUN   TestPush_NoOverflow
+--- PASS: TestPush_NoOverflow (0.00s)
+=== RUN   TestPush_WithOverflow
+--- PASS: TestPush_WithOverflow (0.00s)
+=== RUN   TestTryPush_NotFull
+--- PASS: TestTryPush_NotFull (0.00s)
+=== RUN   TestTryPush_Full
+--- PASS: TestTryPush_Full (0.00s)
+=== RUN   TestTake_Empty
+--- PASS: TestTake_Empty (0.00s)
+=== RUN   TestTake_Normal
+--- PASS: TestTake_Normal (0.00s)
+=== RUN   TestTake_AfterOverflow
+--- PASS: TestTake_AfterOverflow (0.00s)
+=== RUN   TestIter_Normal
+--- PASS: TestIter_Normal (0.00s)
+=== RUN   TestIter_StopEarly
+--- PASS: TestIter_StopEarly (0.00s)
+=== RUN   TestIter_Empty
+--- PASS: TestIter_Empty (0.00s)
+=== RUN   TestCommit_Normal
+--- PASS: TestCommit_Normal (0.00s)
+=== RUN   TestCommit_All
+--- PASS: TestCommit_All (0.00s)
+=== RUN   TestCommit_PastSeq
+--- PASS: TestCommit_PastSeq (0.00s)
+=== RUN   TestCommit_FutureSeq
+--- PASS: TestCommit_FutureSeq (0.00s)
+=== RUN   TestCommit_MaxUint64
+--- PASS: TestCommit_MaxUint64 (0.00s)
+=== RUN   TestCommit_Empty
+--- PASS: TestCommit_Empty (0.00s)
+=== RUN   TestIterAndCommit_Pattern
+--- PASS: TestIterAndCommit_Pattern (0.00s)
+=== RUN   TestCapacityOne
+--- PASS: TestCapacityOne (0.00s)
+=== RUN   TestConcurrent_Push
+--- PASS: TestConcurrent_Push (0.00s)
+=== RUN   TestConcurrent_PushAndTake
+    ringbuffer_test.go:435: pushed: 500, taken: 240
+--- PASS: TestConcurrent_PushAndTake (0.00s)
+=== RUN   TestConcurrent_IterAndCommit
+    ringbuffer_test.go:465: final len: 100
+--- PASS: TestConcurrent_IterAndCommit (0.00s)
+PASS
+coverage: 100.0% of statements
+ok  	github.com/legamerdc/hive/algo/container/ringbuffer	1.896s	coverage: 100.0% of statements
+exit=0
+
+$ GOFLAGS=-tags=algo_audit make test p=algo/cache/lru TIMEOUT=90s
+Running tests on directory: algo/cache/lru
+go test -v -race -cover -count=1 -timeout=90s ./algo/cache/lru/...
+=== RUN   TestAlgoAuditLRUModel
+=== RUN   TestAlgoAuditLRUModel/production/seed0
+=== RUN   TestAlgoAuditLRUModel/production/seed1
+=== RUN   TestAlgoAuditLRUModel/production/seed2
+=== RUN   TestAlgoAuditLRUModel/production/seed3
+=== RUN   TestAlgoAuditLRUModel/production/seed4
+=== RUN   TestAlgoAuditLRUModel/production/seed5
+=== RUN   TestAlgoAuditLRUModel/production/seed6
+=== RUN   TestAlgoAuditLRUModel/production/seed7
+=== RUN   TestAlgoAuditLRUModel/typed-prototype/seed0
+=== RUN   TestAlgoAuditLRUModel/typed-prototype/seed1
+=== RUN   TestAlgoAuditLRUModel/typed-prototype/seed2
+=== RUN   TestAlgoAuditLRUModel/typed-prototype/seed3
+=== RUN   TestAlgoAuditLRUModel/typed-prototype/seed4
+=== RUN   TestAlgoAuditLRUModel/typed-prototype/seed5
+=== RUN   TestAlgoAuditLRUModel/typed-prototype/seed6
+=== RUN   TestAlgoAuditLRUModel/typed-prototype/seed7
+--- PASS: TestAlgoAuditLRUModel (0.12s)
+    --- PASS: TestAlgoAuditLRUModel/production/seed0 (0.02s)
+    --- PASS: TestAlgoAuditLRUModel/production/seed1 (0.01s)
+    --- PASS: TestAlgoAuditLRUModel/production/seed2 (0.01s)
+    --- PASS: TestAlgoAuditLRUModel/production/seed3 (0.01s)
+    --- PASS: TestAlgoAuditLRUModel/production/seed4 (0.01s)
+    --- PASS: TestAlgoAuditLRUModel/production/seed5 (0.01s)
+    --- PASS: TestAlgoAuditLRUModel/production/seed6 (0.01s)
+    --- PASS: TestAlgoAuditLRUModel/production/seed7 (0.01s)
+    --- PASS: TestAlgoAuditLRUModel/typed-prototype/seed0 (0.00s)
+    --- PASS: TestAlgoAuditLRUModel/typed-prototype/seed1 (0.00s)
+    --- PASS: TestAlgoAuditLRUModel/typed-prototype/seed2 (0.00s)
+    --- PASS: TestAlgoAuditLRUModel/typed-prototype/seed3 (0.00s)
+    --- PASS: TestAlgoAuditLRUModel/typed-prototype/seed4 (0.00s)
+    --- PASS: TestAlgoAuditLRUModel/typed-prototype/seed5 (0.00s)
+    --- PASS: TestAlgoAuditLRUModel/typed-prototype/seed6 (0.00s)
+    --- PASS: TestAlgoAuditLRUModel/typed-prototype/seed7 (0.00s)
+=== RUN   TestAlgoAuditLRUPanicAndStructure
+--- PASS: TestAlgoAuditLRUPanicAndStructure (0.03s)
+=== RUN   TestAlgoAuditLRUMemory
+    algo_audit_test.go:270: node_sizes production_element=40 production_entry=24 typed=40
+    algo_audit_test.go:297: variant=production entries=10000 retained_bytes=1160712 allocated_bytes=1597627 scan_bytes=1077686
+    algo_audit_test.go:297: variant=typed-prototype entries=10000 retained_bytes=916686 allocated_bytes=1353604 scan_bytes=836572
+--- PASS: TestAlgoAuditLRUMemory (0.07s)
+=== RUN   TestCache_BasicOperations
+--- PASS: TestCache_BasicOperations (0.00s)
+=== RUN   TestCache_Remove
+--- PASS: TestCache_Remove (0.00s)
+=== RUN   TestCache_Reset
+--- PASS: TestCache_Reset (0.00s)
+=== RUN   TestCache_EvictOrder
+--- PASS: TestCache_EvictOrder (0.00s)
+=== RUN   TestCache_EvictSingle
+--- PASS: TestCache_EvictSingle (0.00s)
+=== RUN   TestCache_EvictMultiple
+--- PASS: TestCache_EvictMultiple (0.00s)
+=== RUN   TestCache_EvictSelective
+--- PASS: TestCache_EvictSelective (0.00s)
+=== RUN   TestCache_EvictStopWithoutEvict
+--- PASS: TestCache_EvictStopWithoutEvict (0.00s)
+=== RUN   TestCache_EvictAll
+--- PASS: TestCache_EvictAll (0.00s)
+=== RUN   TestCache_EmptyCache
+--- PASS: TestCache_EmptyCache (0.00s)
+=== RUN   TestCache_EvictThenSet
+--- PASS: TestCache_EvictThenSet (0.00s)
+=== RUN   TestCache_ConcurrentReadWrite
+--- PASS: TestCache_ConcurrentReadWrite (0.02s)
+=== RUN   TestCache_ConcurrentEvict
+--- PASS: TestCache_ConcurrentEvict (0.00s)
+=== RUN   TestCache_ConcurrentEvictWithSetGet
+--- PASS: TestCache_ConcurrentEvictWithSetGet (0.00s)
+=== RUN   TestCache_ConcurrentAllOps
+--- PASS: TestCache_ConcurrentAllOps (0.01s)
+=== RUN   TestCache_EvictConsistency
+--- PASS: TestCache_EvictConsistency (0.00s)
+=== RUN   TestCache_EvictPreservesNonEvicted
+--- PASS: TestCache_EvictPreservesNonEvicted (0.00s)
+PASS
+coverage: 100.0% of statements
+ok  	github.com/legamerdc/hive/algo/cache/lru	1.713s	coverage: 100.0% of statements
+exit=0

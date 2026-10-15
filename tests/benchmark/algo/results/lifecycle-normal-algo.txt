@@ -1,0 +1,9 @@
+ok  	github.com/legamerdc/hive/algo/cache/lru	0.385s
+ok  	github.com/legamerdc/hive/algo/container/concurrenthashmap	0.575s
+ok  	github.com/legamerdc/hive/algo/container/hashring	1.065s
+ok  	github.com/legamerdc/hive/algo/container/ringbuffer	0.363s
+ok  	github.com/legamerdc/hive/algo/job/keyjob	1.519s
+ok  	github.com/legamerdc/hive/algo/job/last	0.163s
+ok  	github.com/legamerdc/hive/algo/utils/ch	0.447s
+ok  	github.com/legamerdc/hive/algo/utils/panicwrap	0.564s
+ok  	github.com/legamerdc/hive/algo/utils/syncx	0.221s

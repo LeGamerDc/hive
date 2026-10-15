@@ -14,6 +14,7 @@
 //
 // The three states move forward only; Begin after End is a no-op, so a
 // ScopedWaitGroup is single-use and must not be reset or copied after first use.
+// End also closes the initial waitNone state without requiring Begin first.
 //
 //	              Begin()                    End()
 //	waitNone ---------------> waitRun ---------------> waitEnded
@@ -29,9 +30,10 @@
 //
 // # Ordering guarantees
 //
-// State transitions and Inc share one mutex — that is what makes End a real
-// barrier rather than a hint — and Done publishes through an atomic counter.
-// Together they yield the two guarantees the bypass pattern relies on:
+// State transitions, pending work and completion notification share one mutex.
+// Done decrements the counter and closes the completion channel in the same
+// critical section, so a new Inc cannot invalidate an observed zero count.
+// This yields the two guarantees the bypass pattern relies on:
 //
 //   - Everything the owner does before Begin happens-before any Inc or Do that
 //     returns true. This is why standards/worker assigns the managed object
@@ -84,7 +86,6 @@ import (
 	"context"
 	"errors"
 	"sync"
-	"sync/atomic"
 )
 
 // ErrWaitNotEnded is returned when Wait is called before the submission scope
@@ -114,10 +115,9 @@ type ScopedWaitGroup struct {
 	mu    sync.Mutex
 	state waitState
 
-	// pending counts accepted work that has not finished. Inc must increment
-	// under mu or it races End; Done decrements outside it, since Done is on
-	// every bypass call's path.
-	pending atomic.Int64
+	// pending counts accepted work that has not finished. All reads and writes
+	// are protected by mu, together with state and drained.
+	pending int64
 
 	// drained is created by the first Wait that actually has to block, and
 	// closed by the Done that brings pending to zero.
@@ -161,7 +161,7 @@ func (w *ScopedWaitGroup) Inc() bool {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	if w.state == waitRun {
-		w.pending.Add(1)
+		w.pending++
 		return true
 	}
 	return false
@@ -171,34 +171,27 @@ func (w *ScopedWaitGroup) Inc() bool {
 //
 // It panics on an unpaired call, the same way sync.WaitGroup does.
 func (w *ScopedWaitGroup) Done() {
-	n := w.pending.Add(-1)
-	if n < 0 {
-		panic("syncx: negative ScopedWaitGroup counter")
-	}
-	if n > 0 {
-		return
-	}
-
-	// Hit zero: a Wait may be parked on drained. drained only exists after
-	// waitEnded, and pending only decreases from there, so reaching zero — and
-	// this close — happens at most once.
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	if w.drained != nil {
+
+	w.pending--
+	if w.pending < 0 {
+		panic("syncx: negative ScopedWaitGroup counter")
+	}
+	// A waiter only creates drained after End, when new work is rejected.
+	if w.pending == 0 && w.drained != nil {
 		close(w.drained)
 		w.drained = nil
 	}
 }
 
 // End closes the submission scope. After End returns, Inc and Do return false
-// and no new work is added.
+// and no new work is added, even if Begin has not been called yet.
 func (w *ScopedWaitGroup) End() {
 	w.mu.Lock()
 	defer w.mu.Unlock()
 
-	if w.state == waitRun {
-		w.state = waitEnded
-	}
+	w.state = waitEnded
 }
 
 // Wait blocks until all accepted work is done or ctx is canceled.
@@ -218,7 +211,7 @@ func (w *ScopedWaitGroup) Wait(ctx context.Context) error {
 		w.mu.Unlock()
 		return ErrWaitNotEnded
 	}
-	if w.pending.Load() == 0 {
+	if w.pending == 0 {
 		// Nothing outstanding: no channel to allocate, and ctx cannot lose
 		w.mu.Unlock()
 		return nil

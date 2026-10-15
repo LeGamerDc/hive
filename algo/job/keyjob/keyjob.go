@@ -17,6 +17,7 @@
 //
 // 调用约束：
 //
+//   - key 仅支持整数、string 及其命名类型，具体范围见 [Key]；非法类型在编译期被拒绝。
 //   - Dispatch 不会等待主队列腾位：队列满立刻返回 [ErrQueueFull]，调用方必须处理；
 //     仅与 Close 并发时可能短暂等待关闭临界区。
 //   - 串行性只在同一个 key 内成立，FIFO 以任务进入主队列的顺序为准。并发 Dispatch 同一个
@@ -46,14 +47,22 @@ var (
 	ErrTimeout = errors.New("wait close timeout")
 )
 
+// Key 是任务队列允许的键类型：有符号/无符号整数（含 uintptr）或 string。
+// ~ 同时允许以这些类型为底层类型的命名类型；byte、rune 作为别名也受支持。
+// 不接受浮点、接口、指针、bool 或复合类型，保证 key 可哈希、自反且装箱后不为 nil。
+type Key interface {
+	~int | ~int8 | ~int16 | ~int32 | ~int64 |
+		~uint | ~uint8 | ~uint16 | ~uint32 | ~uint64 | ~uintptr | ~string
+}
+
 // task 表示一个待执行的任务
-type task[K comparable] struct {
+type task[K Key] struct {
 	key K
 	fn  func()
 }
 
 // KeyJob 是基于键的串行任务队列
-type KeyJob[K comparable] struct {
+type KeyJob[K Key] struct {
 	config config
 
 	// 主任务通道
@@ -86,7 +95,7 @@ type KeyJob[K comparable] struct {
 //
 // 因此 KeyJob 必须显式 Close 或 WaitClose，否则调度器 goroutine 会一直存在。
 // maxWorkers <= 0 会被修正为 1，queueSize < 0 会被修正为 0。
-func New[K comparable](opts ...Option) *KeyJob[K] {
+func New[K Key](opts ...Option) *KeyJob[K] {
 	cfg := defaultConfig()
 	for _, opt := range opts {
 		opt(&cfg)

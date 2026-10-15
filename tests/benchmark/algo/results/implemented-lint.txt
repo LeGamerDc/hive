@@ -1,0 +1,14 @@
+
+$ GOFLAGS=-tags=algo_audit make lint p=algo/container/concurrenthashmap
+Running lint on directory: algo/container/concurrenthashmap
+golangci-lint run -c .golangci.yml --timeout=10m ./algo/container/concurrenthashmap/...
+make: golangci-lint: No such file or directory
+make: *** [lint] Error 1
+exit=2
+
+$ GOFLAGS=-tags=algo_audit make lint p=algo/cache/lru
+Running lint on directory: algo/cache/lru
+golangci-lint run -c .golangci.yml --timeout=10m ./algo/cache/lru/...
+make: golangci-lint: No such file or directory
+make: *** [lint] Error 1
+exit=2

@@ -50,8 +50,13 @@
 `Hash()` 只用来选桶，桶内仍按 `==` 查找，所以哈希冲突不会导致错误，只会让分布变差。
 预定义的整数 key（`Int64Key` / `Int32Key` / `UintKey`）都先过一遍雪崩混合函数
 （Thomas Wang / Bob Jenkins）再返回：路由是 `Hash() % bucketCount`，
-连续或定步长的 ID 直接取模会成片压在少数几个桶上。`StrKey` 用 FNV-1a，
-整个实现会被编译器内联、字符串转 `[]byte` 零拷贝，因此计算 hash 本身不产生堆分配。
+连续或定步长的 ID 直接取模会成片压在少数几个桶上。`StrKey` 使用 xxHash64 的低 32 位，
+通过仓库已有的 xxhash 依赖直接计算字符串，不产生堆分配。它改善了字符串低位的混合：
+旧 FNV-1a 在 64/256 桶下，会把仅字母大小写不同的同长度字符串集中到少数几个桶。
+
+`Hash() uint32` 的接口保持不变，但 StrKey 的具体 hash 值和桶归属发生变化；
+桶归属不是持久化协议，进程内的 map 在构建后使用相同实现路由。自定义 Key 和整数 Key
+的算法不变。此 hash 用于分片，不提供密码学或抗恶意输入保证。
 
 Key 契约比泛型约束里能表达的 `comparable` 更严格：
 
@@ -130,7 +135,9 @@ int、struct 等值类型只会修改副本，不会自动写回 map。要替换
 
 ## 7. 实测数据
 
-以下数字来自本包自带的基准（`go test -bench . -benchmem -benchtime=2s -cpu=8`，
+以下是引入字符串 xxHash 之前的历史基准；本轮字符串分布、实际实现的性能对照见
+[本轮实现与实测](../../../tests/benchmark/algo/IMPLEMENTATION.md)。
+历史数字来自本包自带的基准（`go test -bench . -benchmem -benchtime=2s -cpu=8`，
 Go 1.26.4 / darwin-arm64 / Apple M5 / GOMAXPROCS=8）。绝对值换台机器就会变，
 这里要看的是**相对关系**。
 
@@ -181,7 +188,7 @@ Go 1.26.4 / darwin-arm64 / Apple M5 / GOMAXPROCS=8）。绝对值换台机器就
 10 个 key 时 29.0，100 个 key 时 25.6。单 key 相当于退回一把全局 RWMutex，
 只慢 1.6 倍——因为争用发生在一个 bucket 内部，其余分片不受牵连。
 
-`StrKey`（FNV-1a）写入 34.1 ns/op、0 allocs，验证了 §2 说的「算 hash 本身不分配」。
+历史 `StrKey`（FNV-1a）写入 34.1 ns/op、0 allocs；当前 xxHash 实现的独立测量见本节开头链接。
 
 ### 7.4 不要引用的三个数字
 

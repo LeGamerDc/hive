@@ -1,0 +1,54 @@
+=== RUN   TestKeyJobIntegerStringAndNamedKeys
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/int
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/int8
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/int16
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/int32
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/int64
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/uint
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/uint8
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/uint16
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/uint32
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/uint64
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/uintptr
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/string
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/named-int
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/named-uint
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/named-string
+--- PASS: TestKeyJobIntegerStringAndNamedKeys (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/int (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/int8 (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/int16 (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/int32 (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/int64 (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/uint (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/uint8 (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/uint16 (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/uint32 (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/uint64 (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/uintptr (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/string (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/named-int (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/named-uint (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/named-string (0.00s)
+=== RUN   TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime
+=== RUN   TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/float32
+=== RUN   TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/float64
+=== RUN   TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/any
+=== RUN   TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/struct{_ID_int_}
+=== RUN   TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/*int
+=== RUN   TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/bool
+=== RUN   TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/[]int
+=== RUN   TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/map[string]int
+=== RUN   TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/[1]int
+--- PASS: TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime (0.53s)
+    --- PASS: TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/float32 (0.08s)
+    --- PASS: TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/float64 (0.05s)
+    --- PASS: TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/any (0.05s)
+    --- PASS: TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/struct{_ID_int_} (0.05s)
+    --- PASS: TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/*int (0.05s)
+    --- PASS: TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/bool (0.05s)
+    --- PASS: TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/[]int (0.06s)
+    --- PASS: TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/map[string]int (0.07s)
+    --- PASS: TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/[1]int (0.06s)
+PASS
+ok  	github.com/legamerdc/hive/algo/job/keyjob	1.019s

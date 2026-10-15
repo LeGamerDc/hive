@@ -1,0 +1,944 @@
+Running tests on directory: algo
+go test -v -race -cover -count=1 -timeout=180s ./algo/...
+=== RUN   TestAlgoAuditLRUModel
+=== RUN   TestAlgoAuditLRUModel/legacy-list/seed0
+=== RUN   TestAlgoAuditLRUModel/legacy-list/seed1
+=== RUN   TestAlgoAuditLRUModel/legacy-list/seed2
+=== RUN   TestAlgoAuditLRUModel/legacy-list/seed3
+=== RUN   TestAlgoAuditLRUModel/legacy-list/seed4
+=== RUN   TestAlgoAuditLRUModel/legacy-list/seed5
+=== RUN   TestAlgoAuditLRUModel/legacy-list/seed6
+=== RUN   TestAlgoAuditLRUModel/legacy-list/seed7
+=== RUN   TestAlgoAuditLRUModel/production/seed0
+=== RUN   TestAlgoAuditLRUModel/production/seed1
+=== RUN   TestAlgoAuditLRUModel/production/seed2
+=== RUN   TestAlgoAuditLRUModel/production/seed3
+=== RUN   TestAlgoAuditLRUModel/production/seed4
+=== RUN   TestAlgoAuditLRUModel/production/seed5
+=== RUN   TestAlgoAuditLRUModel/production/seed6
+=== RUN   TestAlgoAuditLRUModel/production/seed7
+=== RUN   TestAlgoAuditLRUModel/typed-prototype/seed0
+=== RUN   TestAlgoAuditLRUModel/typed-prototype/seed1
+=== RUN   TestAlgoAuditLRUModel/typed-prototype/seed2
+=== RUN   TestAlgoAuditLRUModel/typed-prototype/seed3
+=== RUN   TestAlgoAuditLRUModel/typed-prototype/seed4
+=== RUN   TestAlgoAuditLRUModel/typed-prototype/seed5
+=== RUN   TestAlgoAuditLRUModel/typed-prototype/seed6
+=== RUN   TestAlgoAuditLRUModel/typed-prototype/seed7
+--- PASS: TestAlgoAuditLRUModel (0.94s)
+    --- PASS: TestAlgoAuditLRUModel/legacy-list/seed0 (0.01s)
+    --- PASS: TestAlgoAuditLRUModel/legacy-list/seed1 (0.01s)
+    --- PASS: TestAlgoAuditLRUModel/legacy-list/seed2 (0.01s)
+    --- PASS: TestAlgoAuditLRUModel/legacy-list/seed3 (0.01s)
+    --- PASS: TestAlgoAuditLRUModel/legacy-list/seed4 (0.01s)
+    --- PASS: TestAlgoAuditLRUModel/legacy-list/seed5 (0.24s)
+    --- PASS: TestAlgoAuditLRUModel/legacy-list/seed6 (0.14s)
+    --- PASS: TestAlgoAuditLRUModel/legacy-list/seed7 (0.05s)
+    --- PASS: TestAlgoAuditLRUModel/production/seed0 (0.05s)
+    --- PASS: TestAlgoAuditLRUModel/production/seed1 (0.02s)
+    --- PASS: TestAlgoAuditLRUModel/production/seed2 (0.04s)
+    --- PASS: TestAlgoAuditLRUModel/production/seed3 (0.01s)
+    --- PASS: TestAlgoAuditLRUModel/production/seed4 (0.02s)
+    --- PASS: TestAlgoAuditLRUModel/production/seed5 (0.01s)
+    --- PASS: TestAlgoAuditLRUModel/production/seed6 (0.02s)
+    --- PASS: TestAlgoAuditLRUModel/production/seed7 (0.01s)
+    --- PASS: TestAlgoAuditLRUModel/typed-prototype/seed0 (0.13s)
+    --- PASS: TestAlgoAuditLRUModel/typed-prototype/seed1 (0.01s)
+    --- PASS: TestAlgoAuditLRUModel/typed-prototype/seed2 (0.02s)
+    --- PASS: TestAlgoAuditLRUModel/typed-prototype/seed3 (0.01s)
+    --- PASS: TestAlgoAuditLRUModel/typed-prototype/seed4 (0.01s)
+    --- PASS: TestAlgoAuditLRUModel/typed-prototype/seed5 (0.01s)
+    --- PASS: TestAlgoAuditLRUModel/typed-prototype/seed6 (0.03s)
+    --- PASS: TestAlgoAuditLRUModel/typed-prototype/seed7 (0.08s)
+=== RUN   TestAlgoAuditLRUPanicAndStructure
+--- PASS: TestAlgoAuditLRUPanicAndStructure (0.05s)
+=== RUN   TestAlgoAuditLRUMemory
+    algo_audit_test.go:272: node_sizes legacy_element=40 legacy_entry=24 production=40 prototype=40
+    algo_audit_test.go:305: variant=legacy-list entries=10000 retained_bytes=1160414 allocated_bytes=1597665 scan_bytes=1077740
+    algo_audit_test.go:305: variant=production entries=10000 retained_bytes=916696 allocated_bytes=1353627 scan_bytes=836584
+    algo_audit_test.go:305: variant=typed-prototype entries=10000 retained_bytes=916769 allocated_bytes=1353627 scan_bytes=836622
+--- PASS: TestAlgoAuditLRUMemory (0.70s)
+=== RUN   TestCache_BasicOperations
+--- PASS: TestCache_BasicOperations (0.00s)
+=== RUN   TestCache_Remove
+--- PASS: TestCache_Remove (0.00s)
+=== RUN   TestCache_Reset
+--- PASS: TestCache_Reset (0.00s)
+=== RUN   TestCache_EvictOrder
+--- PASS: TestCache_EvictOrder (0.00s)
+=== RUN   TestCache_EvictSingle
+--- PASS: TestCache_EvictSingle (0.00s)
+=== RUN   TestCache_EvictMultiple
+--- PASS: TestCache_EvictMultiple (0.00s)
+=== RUN   TestCache_EvictSelective
+--- PASS: TestCache_EvictSelective (0.00s)
+=== RUN   TestCache_EvictStopWithoutEvict
+--- PASS: TestCache_EvictStopWithoutEvict (0.00s)
+=== RUN   TestCache_EvictAll
+--- PASS: TestCache_EvictAll (0.00s)
+=== RUN   TestCache_EmptyCache
+--- PASS: TestCache_EmptyCache (0.00s)
+=== RUN   TestCache_EvictThenSet
+--- PASS: TestCache_EvictThenSet (0.00s)
+=== RUN   TestCache_ConcurrentReadWrite
+--- PASS: TestCache_ConcurrentReadWrite (0.08s)
+=== RUN   TestCache_ConcurrentEvict
+--- PASS: TestCache_ConcurrentEvict (0.00s)
+=== RUN   TestCache_ConcurrentEvictWithSetGet
+--- PASS: TestCache_ConcurrentEvictWithSetGet (0.01s)
+=== RUN   TestCache_ConcurrentAllOps
+--- PASS: TestCache_ConcurrentAllOps (0.03s)
+=== RUN   TestCache_EvictConsistency
+--- PASS: TestCache_EvictConsistency (0.00s)
+=== RUN   TestCache_EvictPreservesNonEvicted
+--- PASS: TestCache_EvictPreservesNonEvicted (0.00s)
+=== RUN   TestTypedCacheModel
+--- PASS: TestTypedCacheModel (0.20s)
+=== RUN   TestTypedCacheRemovalDetachesReferences
+--- PASS: TestTypedCacheRemovalDetachesReferences (0.00s)
+PASS
+coverage: 100.0% of statements
+ok  	github.com/legamerdc/hive/algo/cache/lru	3.409s	coverage: 100.0% of statements
+=== RUN   TestAlgoAuditMapModel
+=== RUN   TestAlgoAuditMapModel/b1/s0
+=== RUN   TestAlgoAuditMapModel/b1/s1
+=== RUN   TestAlgoAuditMapModel/b1/s2
+=== RUN   TestAlgoAuditMapModel/b1/s3
+=== RUN   TestAlgoAuditMapModel/b1/s4
+=== RUN   TestAlgoAuditMapModel/b1/s5
+=== RUN   TestAlgoAuditMapModel/b1/s6
+=== RUN   TestAlgoAuditMapModel/b1/s7
+=== RUN   TestAlgoAuditMapModel/b7/s0
+=== RUN   TestAlgoAuditMapModel/b7/s1
+=== RUN   TestAlgoAuditMapModel/b7/s2
+=== RUN   TestAlgoAuditMapModel/b7/s3
+=== RUN   TestAlgoAuditMapModel/b7/s4
+=== RUN   TestAlgoAuditMapModel/b7/s5
+=== RUN   TestAlgoAuditMapModel/b7/s6
+=== RUN   TestAlgoAuditMapModel/b7/s7
+=== RUN   TestAlgoAuditMapModel/b64/s0
+=== RUN   TestAlgoAuditMapModel/b64/s1
+=== RUN   TestAlgoAuditMapModel/b64/s2
+=== RUN   TestAlgoAuditMapModel/b64/s3
+=== RUN   TestAlgoAuditMapModel/b64/s4
+=== RUN   TestAlgoAuditMapModel/b64/s5
+=== RUN   TestAlgoAuditMapModel/b64/s6
+=== RUN   TestAlgoAuditMapModel/b64/s7
+--- PASS: TestAlgoAuditMapModel (2.33s)
+    --- PASS: TestAlgoAuditMapModel/b1/s0 (0.01s)
+    --- PASS: TestAlgoAuditMapModel/b1/s1 (0.01s)
+    --- PASS: TestAlgoAuditMapModel/b1/s2 (0.15s)
+    --- PASS: TestAlgoAuditMapModel/b1/s3 (0.06s)
+    --- PASS: TestAlgoAuditMapModel/b1/s4 (0.06s)
+    --- PASS: TestAlgoAuditMapModel/b1/s5 (0.01s)
+    --- PASS: TestAlgoAuditMapModel/b1/s6 (0.01s)
+    --- PASS: TestAlgoAuditMapModel/b1/s7 (0.15s)
+    --- PASS: TestAlgoAuditMapModel/b7/s0 (0.10s)
+    --- PASS: TestAlgoAuditMapModel/b7/s1 (0.09s)
+    --- PASS: TestAlgoAuditMapModel/b7/s2 (0.01s)
+    --- PASS: TestAlgoAuditMapModel/b7/s3 (0.01s)
+    --- PASS: TestAlgoAuditMapModel/b7/s4 (0.01s)
+    --- PASS: TestAlgoAuditMapModel/b7/s5 (0.01s)
+    --- PASS: TestAlgoAuditMapModel/b7/s6 (0.19s)
+    --- PASS: TestAlgoAuditMapModel/b7/s7 (0.03s)
+    --- PASS: TestAlgoAuditMapModel/b64/s0 (0.26s)
+    --- PASS: TestAlgoAuditMapModel/b64/s1 (0.18s)
+    --- PASS: TestAlgoAuditMapModel/b64/s2 (0.17s)
+    --- PASS: TestAlgoAuditMapModel/b64/s3 (0.19s)
+    --- PASS: TestAlgoAuditMapModel/b64/s4 (0.07s)
+    --- PASS: TestAlgoAuditMapModel/b64/s5 (0.10s)
+    --- PASS: TestAlgoAuditMapModel/b64/s6 (0.33s)
+    --- PASS: TestAlgoAuditMapModel/b64/s7 (0.11s)
+=== RUN   TestAlgoAuditMapAtomicOperations
+--- PASS: TestAlgoAuditMapAtomicOperations (0.10s)
+=== RUN   TestAlgoAuditMapCallbackPanicUnlocks
+=== RUN   TestAlgoAuditMapCallbackPanicUnlocks/getorset
+=== RUN   TestAlgoAuditMapCallbackPanicUnlocks/getanddo
+=== RUN   TestAlgoAuditMapCallbackPanicUnlocks/create
+=== RUN   TestAlgoAuditMapCallbackPanicUnlocks/do
+=== RUN   TestAlgoAuditMapCallbackPanicUnlocks/loaddeleteif
+=== RUN   TestAlgoAuditMapCallbackPanicUnlocks/iterate
+=== RUN   TestAlgoAuditMapCallbackPanicUnlocks/filter
+=== RUN   TestAlgoAuditMapCallbackPanicUnlocks/equal
+--- PASS: TestAlgoAuditMapCallbackPanicUnlocks (0.01s)
+    --- PASS: TestAlgoAuditMapCallbackPanicUnlocks/getorset (0.00s)
+    --- PASS: TestAlgoAuditMapCallbackPanicUnlocks/getanddo (0.00s)
+    --- PASS: TestAlgoAuditMapCallbackPanicUnlocks/create (0.00s)
+    --- PASS: TestAlgoAuditMapCallbackPanicUnlocks/do (0.00s)
+    --- PASS: TestAlgoAuditMapCallbackPanicUnlocks/loaddeleteif (0.00s)
+    --- PASS: TestAlgoAuditMapCallbackPanicUnlocks/iterate (0.00s)
+    --- PASS: TestAlgoAuditMapCallbackPanicUnlocks/filter (0.00s)
+    --- PASS: TestAlgoAuditMapCallbackPanicUnlocks/equal (0.00s)
+=== RUN   TestAlgoAuditMapHashDistribution
+    algo_audit_test.go:265: case_variants=16384 buckets=17 hash=legacy-fnv used=17 max_mean=1.05731 cv=0.03137
+    algo_audit_test.go:265: case_variants=16384 buckets=17 hash=fnv-mixed used=17 max_mean=1.03137 cv=0.02182
+    algo_audit_test.go:265: case_variants=16384 buckets=17 hash=production used=17 max_mean=1.07184 cv=0.02651
+    algo_audit_test.go:265: case_variants=16384 buckets=64 hash=legacy-fnv used=2 max_mean=32.00000 cv=5.56776
+    algo_audit_test.go:265: case_variants=16384 buckets=64 hash=fnv-mixed used=64 max_mean=1.14062 cv=0.06595
+    algo_audit_test.go:265: case_variants=16384 buckets=64 hash=production used=64 max_mean=1.14453 cv=0.06144
+    algo_audit_test.go:265: case_variants=16384 buckets=256 hash=legacy-fnv used=8 max_mean=32.00000 cv=5.56776
+    algo_audit_test.go:265: case_variants=16384 buckets=256 hash=fnv-mixed used=256 max_mean=1.43750 cv=0.13696
+    algo_audit_test.go:265: case_variants=16384 buckets=256 hash=production used=256 max_mean=1.35938 cv=0.12220
+    algo_audit_test.go:265: case_variants=16384 buckets=377 hash=legacy-fnv used=377 max_mean=1.42664 cv=0.13927
+    algo_audit_test.go:265: case_variants=16384 buckets=377 hash=fnv-mixed used=377 max_mean=1.56470 cv=0.14441
+    algo_audit_test.go:265: case_variants=16384 buckets=377 hash=production used=377 max_mean=1.44965 cv=0.15277
+--- PASS: TestAlgoAuditMapHashDistribution (0.37s)
+=== RUN   TestAlgoAuditMapDrainReleasesValues
+--- PASS: TestAlgoAuditMapDrainReleasesValues (0.00s)
+=== RUN   TestRunParallelOperationsCoversEveryIndexOnce
+--- PASS: TestRunParallelOperationsCoversEveryIndexOnce (0.01s)
+=== RUN   TestBasicGetSetDelete
+--- PASS: TestBasicGetSetDelete (0.00s)
+=== RUN   TestGetNonExistent
+--- PASS: TestGetNonExistent (0.00s)
+=== RUN   TestSetOverwrite
+--- PASS: TestSetOverwrite (0.00s)
+=== RUN   TestDeleteNonExistent
+--- PASS: TestDeleteNonExistent (0.00s)
+=== RUN   TestLoadAndDelete
+--- PASS: TestLoadAndDelete (0.00s)
+=== RUN   TestLoadAndDeleteNonExistent
+--- PASS: TestLoadAndDeleteNonExistent (0.00s)
+=== RUN   TestLoadAndDeleteIf_Match
+--- PASS: TestLoadAndDeleteIf_Match (0.00s)
+=== RUN   TestLoadAndDeleteIf_NoMatch
+--- PASS: TestLoadAndDeleteIf_NoMatch (0.00s)
+=== RUN   TestLoadAndDeleteAll
+--- PASS: TestLoadAndDeleteAll (0.00s)
+=== RUN   TestGetOrSet_Get
+--- PASS: TestGetOrSet_Get (0.00s)
+=== RUN   TestGetOrSet_Set
+--- PASS: TestGetOrSet_Set (0.00s)
+=== RUN   TestGetOrSet_DoubleCheck
+--- PASS: TestGetOrSet_DoubleCheck (0.00s)
+=== RUN   TestGetAndDo_Existing
+--- PASS: TestGetAndDo_Existing (0.00s)
+=== RUN   TestGetAndDo_NonExistent
+--- PASS: TestGetAndDo_NonExistent (0.00s)
+=== RUN   TestGetOrSetAndDo_Existing
+--- PASS: TestGetOrSetAndDo_Existing (0.00s)
+=== RUN   TestGetOrSetAndDo_Create
+--- PASS: TestGetOrSetAndDo_Create (0.00s)
+=== RUN   TestGetOrSetAndDo_CreateFail
+--- PASS: TestGetOrSetAndDo_CreateFail (0.00s)
+=== RUN   TestSwap_Existing
+--- PASS: TestSwap_Existing (0.00s)
+=== RUN   TestSwap_New
+--- PASS: TestSwap_New (0.00s)
+=== RUN   TestCompareAndSwap_Match
+--- PASS: TestCompareAndSwap_Match (0.00s)
+=== RUN   TestCompareAndSwap_NoMatch
+--- PASS: TestCompareAndSwap_NoMatch (0.00s)
+=== RUN   TestCompareAndSwap_NotExist
+--- PASS: TestCompareAndSwap_NotExist (0.00s)
+=== RUN   TestCompareAndSwap_NoEqualFunc
+--- PASS: TestCompareAndSwap_NoEqualFunc (0.00s)
+=== RUN   TestCompareAndDelete_Match
+--- PASS: TestCompareAndDelete_Match (0.00s)
+=== RUN   TestCompareAndDelete_NoMatch
+--- PASS: TestCompareAndDelete_NoMatch (0.00s)
+=== RUN   TestIterate
+--- PASS: TestIterate (0.00s)
+=== RUN   TestIterate_EarlyStop
+--- PASS: TestIterate_EarlyStop (0.00s)
+=== RUN   TestIterateBucket
+--- PASS: TestIterateBucket (0.00s)
+=== RUN   TestFilter_RemoveSome
+--- PASS: TestFilter_RemoveSome (0.00s)
+=== RUN   TestFilter_RemoveAll
+--- PASS: TestFilter_RemoveAll (0.00s)
+=== RUN   TestFilter_EarlyStop
+--- PASS: TestFilter_EarlyStop (0.00s)
+=== RUN   TestConcurrentReadWrite
+--- PASS: TestConcurrentReadWrite (0.21s)
+=== RUN   TestConcurrentGetOrSet
+--- PASS: TestConcurrentGetOrSet (0.00s)
+=== RUN   TestConcurrentSwap
+--- PASS: TestConcurrentSwap (0.00s)
+=== RUN   TestStrKey_Hash
+--- PASS: TestStrKey_Hash (0.00s)
+=== RUN   TestInt64Key_Hash
+--- PASS: TestInt64Key_Hash (0.00s)
+=== RUN   TestInt32Key_Hash
+--- PASS: TestInt32Key_Hash (0.00s)
+=== RUN   TestEmptyMap
+--- PASS: TestEmptyMap (0.00s)
+=== RUN   TestLargeDataset
+--- PASS: TestLargeDataset (0.33s)
+=== RUN   TestBucketCount
+--- PASS: TestBucketCount (0.00s)
+=== RUN   TestDefaultBucketCount
+--- PASS: TestDefaultBucketCount (0.00s)
+=== RUN   TestStrKeyCaseVariantsUseAllBuckets
+=== RUN   TestStrKeyCaseVariantsUseAllBuckets/prefix=""/buckets=64
+=== RUN   TestStrKeyCaseVariantsUseAllBuckets/prefix=""/buckets=256
+=== RUN   TestStrKeyCaseVariantsUseAllBuckets/prefix="game:"/buckets=64
+=== RUN   TestStrKeyCaseVariantsUseAllBuckets/prefix="game:"/buckets=256
+--- PASS: TestStrKeyCaseVariantsUseAllBuckets (0.24s)
+    --- PASS: TestStrKeyCaseVariantsUseAllBuckets/prefix=""/buckets=64 (0.05s)
+    --- PASS: TestStrKeyCaseVariantsUseAllBuckets/prefix=""/buckets=256 (0.06s)
+    --- PASS: TestStrKeyCaseVariantsUseAllBuckets/prefix="game:"/buckets=64 (0.06s)
+    --- PASS: TestStrKeyCaseVariantsUseAllBuckets/prefix="game:"/buckets=256 (0.06s)
+=== RUN   TestStrKeyHashNoAllocationAndBinaryKeys
+--- PASS: TestStrKeyHashNoAllocationAndBinaryKeys (0.00s)
+PASS
+coverage: 96.3% of statements
+ok  	github.com/legamerdc/hive/algo/container/concurrenthashmap	5.022s	coverage: 96.3% of statements
+=== RUN   TestNew
+--- PASS: TestNew (0.01s)
+=== RUN   TestGet
+--- PASS: TestGet (0.01s)
+=== RUN   TestGetConsistency
+--- PASS: TestGetConsistency (0.01s)
+=== RUN   TestGetDistribution
+--- PASS: TestGetDistribution (0.04s)
+=== RUN   TestGetEmpty
+--- PASS: TestGetEmpty (0.00s)
+=== RUN   TestGetSingleNode
+--- PASS: TestGetSingleNode (0.00s)
+=== RUN   TestWithReplicas
+--- PASS: TestWithReplicas (0.00s)
+=== RUN   TestWithReplicasInvalid
+=== RUN   TestWithReplicasInvalid/0
+=== RUN   TestWithReplicasInvalid/-1
+--- PASS: TestWithReplicasInvalid (0.00s)
+    --- PASS: TestWithReplicasInvalid/0 (0.00s)
+    --- PASS: TestWithReplicasInvalid/-1 (0.00s)
+=== RUN   TestWithHashFunc
+--- PASS: TestWithHashFunc (0.01s)
+=== RUN   TestWithHashFuncNil
+--- PASS: TestWithHashFuncNil (0.00s)
+=== RUN   TestDeterministic
+--- PASS: TestDeterministic (0.02s)
+=== RUN   TestPointerValues
+--- PASS: TestPointerValues (0.00s)
+=== RUN   TestDistributionUniformity
+
+=== HashRing Distribution Uniformity Test ===
+Nodes: 500, Keys: 100000
+
+--- Node Pattern: uuid, Key Pattern: user:N ---
+Replicas         Mean     StdDev         CV        Min        Max
+20             200.00      47.04     0.2352         93        345
+100            200.00      25.62     0.1281        123        313
+500            200.00      16.72     0.0836        151        264
+1000           200.00      15.12     0.0756        147        243
+
+--- Node Pattern: uuid, Key Pattern: order:N ---
+Replicas         Mean     StdDev         CV        Min        Max
+20             200.00      46.17     0.2308         92        344
+100            200.00      25.16     0.1258        135        294
+500            200.00      17.76     0.0888        154        261
+1000           200.00      15.19     0.0760        158        252
+
+--- Node Pattern: uuid, Key Pattern: cache:item:N ---
+Replicas         Mean     StdDev         CV        Min        Max
+20             200.00      47.91     0.2396         78        348
+100            200.00      24.46     0.1223        119        270
+500            200.00      16.85     0.0842        157        243
+1000           200.00      15.61     0.0780        159        260
+
+--- Node Pattern: uuid, Key Pattern: uuid ---
+Replicas         Mean     StdDev         CV        Min        Max
+20             200.00      45.79     0.2290         89        361
+100            200.00      24.43     0.1221        143        278
+500            200.00      17.14     0.0857        155        252
+1000           200.00      16.27     0.0814        155        269
+
+--- Node Pattern: node-N, Key Pattern: order:N ---
+Replicas         Mean     StdDev         CV        Min        Max
+20             200.00      44.79     0.2239         90        404
+100            200.00      24.57     0.1229        136        294
+500            200.00      16.97     0.0848        154        254
+1000           200.00      15.31     0.0765        158        249
+
+--- Node Pattern: node-N, Key Pattern: cache:item:N ---
+Replicas         Mean     StdDev         CV        Min        Max
+20             200.00      44.88     0.2244         87        361
+100            200.00      23.57     0.1179        123        286
+500            200.00      17.23     0.0861        154        265
+1000           200.00      15.58     0.0779        158        249
+
+--- Node Pattern: node-N, Key Pattern: uuid ---
+Replicas         Mean     StdDev         CV        Min        Max
+20             200.00      44.60     0.2230         91        384
+100            200.00      23.63     0.1181        129        291
+500            200.00      16.09     0.0805        158        245
+1000           200.00      15.25     0.0762        159        252
+
+--- Node Pattern: node-N, Key Pattern: user:N ---
+Replicas         Mean     StdDev         CV        Min        Max
+20             200.00      45.02     0.2251         77        370
+100            200.00      24.82     0.1241        136        284
+500            200.00      17.05     0.0853        143        259
+1000           200.00      14.98     0.0749        158        241
+
+--- Node Pattern: ip:port, Key Pattern: user:N ---
+Replicas         Mean     StdDev         CV        Min        Max
+20             200.00      45.37     0.2269         84        392
+100            200.00      25.05     0.1252        123        279
+500            200.00      16.94     0.0847        156        245
+1000           200.00      15.71     0.0785        159        250
+
+--- Node Pattern: ip:port, Key Pattern: order:N ---
+Replicas         Mean     StdDev         CV        Min        Max
+20             200.00      44.18     0.2209         99        389
+100            200.00      24.30     0.1215        135        273
+500            200.00      16.85     0.0843        149        254
+1000           200.00      15.64     0.0782        155        243
+
+--- Node Pattern: ip:port, Key Pattern: cache:item:N ---
+Replicas         Mean     StdDev         CV        Min        Max
+20             200.00      43.81     0.2190         85        362
+100            200.00      23.57     0.1179        125        285
+500            200.00      17.51     0.0875        153        255
+1000           200.00      16.37     0.0819        161        251
+
+--- Node Pattern: ip:port, Key Pattern: uuid ---
+Replicas         Mean     StdDev         CV        Min        Max
+20             200.00      44.06     0.2203         98        367
+100            200.00      24.18     0.1209        126        289
+500            200.00      16.96     0.0848        152        264
+1000           200.00      15.74     0.0787        143        246
+
+--- Node Pattern: domain, Key Pattern: uuid ---
+Replicas         Mean     StdDev         CV        Min        Max
+20             200.00      47.15     0.2358         67        447
+100            200.00      25.89     0.1295        130        293
+500            200.00      16.50     0.0825        153        251
+1000           200.00      16.52     0.0826        158        268
+
+--- Node Pattern: domain, Key Pattern: user:N ---
+Replicas         Mean     StdDev         CV        Min        Max
+20             200.00      45.90     0.2295         85        412
+100            200.00      24.91     0.1246        129        289
+500            200.00      16.59     0.0830        165        250
+1000           200.00      14.63     0.0732        160        245
+
+--- Node Pattern: domain, Key Pattern: order:N ---
+Replicas         Mean     StdDev         CV        Min        Max
+20             200.00      47.11     0.2355         72        416
+100            200.00      25.13     0.1257        125        281
+500            200.00      17.06     0.0853        154        253
+1000           200.00      14.90     0.0745        159        253
+
+--- Node Pattern: domain, Key Pattern: cache:item:N ---
+Replicas         Mean     StdDev         CV        Min        Max
+20             200.00      45.79     0.2290         81        388
+100            200.00      24.61     0.1230        132        277
+500            200.00      16.31     0.0816        154        245
+1000           200.00      15.40     0.0770        161        243
+
+--- PASS: TestDistributionUniformity (80.16s)
+=== RUN   TestV2MembershipAndWeightMonotonicity
+--- PASS: TestV2MembershipAndWeightMonotonicity (0.29s)
+=== RUN   TestV2ReplicaPrefixStable
+--- PASS: TestV2ReplicaPrefixStable (0.01s)
+=== RUN   TestV2ExactArcDistribution
+=== RUN   TestV2ExactArcDistribution/decimal
+    hashring_v2_test.go:123: replicas=512 points=51200 CV=0.045302 min/mean=0.880350 max/mean=1.150513 point_bytes=512000
+=== RUN   TestV2ExactArcDistribution/padded
+    hashring_v2_test.go:123: replicas=512 points=51200 CV=0.043922 min/mean=0.877506 max/mean=1.085820 point_bytes=512000
+=== RUN   TestV2ExactArcDistribution/ip
+    hashring_v2_test.go:123: replicas=512 points=51200 CV=0.040504 min/mean=0.906776 max/mean=1.111844 point_bytes=512000
+=== RUN   TestV2ExactArcDistribution/path
+    hashring_v2_test.go:123: replicas=512 points=51200 CV=0.041763 min/mean=0.893291 max/mean=1.096365 point_bytes=512000
+--- PASS: TestV2ExactArcDistribution (0.81s)
+    --- PASS: TestV2ExactArcDistribution/decimal (0.20s)
+    --- PASS: TestV2ExactArcDistribution/padded (0.20s)
+    --- PASS: TestV2ExactArcDistribution/ip (0.20s)
+    --- PASS: TestV2ExactArcDistribution/path (0.20s)
+=== RUN   TestV2WeightsAndDiagnostics
+--- PASS: TestV2WeightsAndDiagnostics (0.12s)
+=== RUN   TestV2RebindSnapshotIsolation
+--- PASS: TestV2RebindSnapshotIsolation (0.04s)
+=== RUN   TestV2DeterministicFingerprintAndMapping
+--- PASS: TestV2DeterministicFingerprintAndMapping (0.16s)
+=== RUN   TestV2LookupBoundariesAndCollisions
+--- PASS: TestV2LookupBoundariesAndCollisions (0.00s)
+=== RUN   TestV2InvalidWeightsAndOverflow
+=== RUN   TestV2InvalidWeightsAndOverflow/zero-weight
+=== RUN   TestV2InvalidWeightsAndOverflow/unknown-weight
+=== RUN   TestV2InvalidWeightsAndOverflow/point-overflow
+--- PASS: TestV2InvalidWeightsAndOverflow (0.00s)
+    --- PASS: TestV2InvalidWeightsAndOverflow/zero-weight (0.00s)
+    --- PASS: TestV2InvalidWeightsAndOverflow/unknown-weight (0.00s)
+    --- PASS: TestV2InvalidWeightsAndOverflow/point-overflow (0.00s)
+=== RUN   TestV2ConcurrentSnapshots
+--- PASS: TestV2ConcurrentSnapshots (0.50s)
+=== RUN   TestV2DefaultLookupZeroAllocs
+=== RUN   TestV2DefaultLookupZeroAllocs/0
+=== RUN   TestV2DefaultLookupZeroAllocs/12
+=== RUN   TestV2DefaultLookupZeroAllocs/36
+=== RUN   TestV2DefaultLookupZeroAllocs/128
+=== RUN   TestV2DefaultLookupZeroAllocs/4096
+--- PASS: TestV2DefaultLookupZeroAllocs (0.22s)
+    --- PASS: TestV2DefaultLookupZeroAllocs/0 (0.00s)
+    --- PASS: TestV2DefaultLookupZeroAllocs/12 (0.00s)
+    --- PASS: TestV2DefaultLookupZeroAllocs/36 (0.00s)
+    --- PASS: TestV2DefaultLookupZeroAllocs/128 (0.00s)
+    --- PASS: TestV2DefaultLookupZeroAllocs/4096 (0.00s)
+=== RUN   TestV2OwnerIndexWidthBoundary
+=== RUN   TestV2OwnerIndexWidthBoundary/65536
+=== RUN   TestV2OwnerIndexWidthBoundary/65537
+--- PASS: TestV2OwnerIndexWidthBoundary (1.38s)
+    --- PASS: TestV2OwnerIndexWidthBoundary/65536 (0.69s)
+    --- PASS: TestV2OwnerIndexWidthBoundary/65537 (0.69s)
+=== RUN   TestV2StreamingHashMatchesReference
+--- PASS: TestV2StreamingHashMatchesReference (0.04s)
+=== RUN   TestV2ProtocolGolden
+--- PASS: TestV2ProtocolGolden (0.01s)
+PASS
+coverage: 95.6% of statements
+ok  	github.com/legamerdc/hive/algo/container/hashring	85.588s	coverage: 95.6% of statements
+=== RUN   TestAlgoAuditRingModelAndClearing
+=== RUN   TestAlgoAuditRingModelAndClearing/cap1/seed0
+=== RUN   TestAlgoAuditRingModelAndClearing/cap1/seed1
+=== RUN   TestAlgoAuditRingModelAndClearing/cap1/seed2
+=== RUN   TestAlgoAuditRingModelAndClearing/cap1/seed3
+=== RUN   TestAlgoAuditRingModelAndClearing/cap1/seed4
+=== RUN   TestAlgoAuditRingModelAndClearing/cap1/seed5
+=== RUN   TestAlgoAuditRingModelAndClearing/cap1/seed6
+=== RUN   TestAlgoAuditRingModelAndClearing/cap1/seed7
+=== RUN   TestAlgoAuditRingModelAndClearing/cap2/seed0
+=== RUN   TestAlgoAuditRingModelAndClearing/cap2/seed1
+=== RUN   TestAlgoAuditRingModelAndClearing/cap2/seed2
+=== RUN   TestAlgoAuditRingModelAndClearing/cap2/seed3
+=== RUN   TestAlgoAuditRingModelAndClearing/cap2/seed4
+=== RUN   TestAlgoAuditRingModelAndClearing/cap2/seed5
+=== RUN   TestAlgoAuditRingModelAndClearing/cap2/seed6
+=== RUN   TestAlgoAuditRingModelAndClearing/cap2/seed7
+=== RUN   TestAlgoAuditRingModelAndClearing/cap3/seed0
+=== RUN   TestAlgoAuditRingModelAndClearing/cap3/seed1
+=== RUN   TestAlgoAuditRingModelAndClearing/cap3/seed2
+=== RUN   TestAlgoAuditRingModelAndClearing/cap3/seed3
+=== RUN   TestAlgoAuditRingModelAndClearing/cap3/seed4
+=== RUN   TestAlgoAuditRingModelAndClearing/cap3/seed5
+=== RUN   TestAlgoAuditRingModelAndClearing/cap3/seed6
+=== RUN   TestAlgoAuditRingModelAndClearing/cap3/seed7
+=== RUN   TestAlgoAuditRingModelAndClearing/cap7/seed0
+=== RUN   TestAlgoAuditRingModelAndClearing/cap7/seed1
+=== RUN   TestAlgoAuditRingModelAndClearing/cap7/seed2
+=== RUN   TestAlgoAuditRingModelAndClearing/cap7/seed3
+=== RUN   TestAlgoAuditRingModelAndClearing/cap7/seed4
+=== RUN   TestAlgoAuditRingModelAndClearing/cap7/seed5
+=== RUN   TestAlgoAuditRingModelAndClearing/cap7/seed6
+=== RUN   TestAlgoAuditRingModelAndClearing/cap7/seed7
+=== RUN   TestAlgoAuditRingModelAndClearing/cap16/seed0
+=== RUN   TestAlgoAuditRingModelAndClearing/cap16/seed1
+=== RUN   TestAlgoAuditRingModelAndClearing/cap16/seed2
+=== RUN   TestAlgoAuditRingModelAndClearing/cap16/seed3
+=== RUN   TestAlgoAuditRingModelAndClearing/cap16/seed4
+=== RUN   TestAlgoAuditRingModelAndClearing/cap16/seed5
+=== RUN   TestAlgoAuditRingModelAndClearing/cap16/seed6
+=== RUN   TestAlgoAuditRingModelAndClearing/cap16/seed7
+=== RUN   TestAlgoAuditRingModelAndClearing/cap31/seed0
+=== RUN   TestAlgoAuditRingModelAndClearing/cap31/seed1
+=== RUN   TestAlgoAuditRingModelAndClearing/cap31/seed2
+=== RUN   TestAlgoAuditRingModelAndClearing/cap31/seed3
+=== RUN   TestAlgoAuditRingModelAndClearing/cap31/seed4
+=== RUN   TestAlgoAuditRingModelAndClearing/cap31/seed5
+=== RUN   TestAlgoAuditRingModelAndClearing/cap31/seed6
+=== RUN   TestAlgoAuditRingModelAndClearing/cap31/seed7
+--- PASS: TestAlgoAuditRingModelAndClearing (1.28s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap1/seed0 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap1/seed1 (0.02s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap1/seed2 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap1/seed3 (0.02s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap1/seed4 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap1/seed5 (0.07s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap1/seed6 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap1/seed7 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap2/seed0 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap2/seed1 (0.02s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap2/seed2 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap2/seed3 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap2/seed4 (0.03s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap2/seed5 (0.06s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap2/seed6 (0.12s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap2/seed7 (0.02s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap3/seed0 (0.02s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap3/seed1 (0.08s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap3/seed2 (0.02s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap3/seed3 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap3/seed4 (0.02s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap3/seed5 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap3/seed6 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap3/seed7 (0.02s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap7/seed0 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap7/seed1 (0.04s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap7/seed2 (0.04s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap7/seed3 (0.04s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap7/seed4 (0.08s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap7/seed5 (0.13s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap7/seed6 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap7/seed7 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap16/seed0 (0.02s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap16/seed1 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap16/seed2 (0.02s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap16/seed3 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap16/seed4 (0.02s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap16/seed5 (0.03s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap16/seed6 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap16/seed7 (0.01s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap31/seed0 (0.02s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap31/seed1 (0.03s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap31/seed2 (0.02s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap31/seed3 (0.02s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap31/seed4 (0.03s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap31/seed5 (0.02s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap31/seed6 (0.02s)
+    --- PASS: TestAlgoAuditRingModelAndClearing/cap31/seed7 (0.02s)
+=== RUN   TestAlgoAuditRingConcurrentNoLossOrDuplicate
+--- PASS: TestAlgoAuditRingConcurrentNoLossOrDuplicate (0.03s)
+=== RUN   TestAlgoAuditRingCallbackPanicUnlocks
+--- PASS: TestAlgoAuditRingCallbackPanicUnlocks (0.00s)
+=== RUN   TestNew
+--- PASS: TestNew (0.00s)
+=== RUN   TestNew_ZeroCapacity
+--- PASS: TestNew_ZeroCapacity (0.00s)
+=== RUN   TestNew_NegativeCapacity
+--- PASS: TestNew_NegativeCapacity (0.00s)
+=== RUN   TestPush_NoOverflow
+--- PASS: TestPush_NoOverflow (0.00s)
+=== RUN   TestPush_WithOverflow
+--- PASS: TestPush_WithOverflow (0.00s)
+=== RUN   TestTryPush_NotFull
+--- PASS: TestTryPush_NotFull (0.00s)
+=== RUN   TestTryPush_Full
+--- PASS: TestTryPush_Full (0.00s)
+=== RUN   TestTake_Empty
+--- PASS: TestTake_Empty (0.00s)
+=== RUN   TestTake_Normal
+--- PASS: TestTake_Normal (0.00s)
+=== RUN   TestTake_AfterOverflow
+--- PASS: TestTake_AfterOverflow (0.00s)
+=== RUN   TestIter_Normal
+--- PASS: TestIter_Normal (0.00s)
+=== RUN   TestIter_StopEarly
+--- PASS: TestIter_StopEarly (0.00s)
+=== RUN   TestIter_Empty
+--- PASS: TestIter_Empty (0.00s)
+=== RUN   TestCommit_Normal
+--- PASS: TestCommit_Normal (0.00s)
+=== RUN   TestCommit_All
+--- PASS: TestCommit_All (0.00s)
+=== RUN   TestCommit_PastSeq
+--- PASS: TestCommit_PastSeq (0.00s)
+=== RUN   TestCommit_FutureSeq
+--- PASS: TestCommit_FutureSeq (0.00s)
+=== RUN   TestCommit_MaxUint64
+--- PASS: TestCommit_MaxUint64 (0.00s)
+=== RUN   TestCommit_Empty
+--- PASS: TestCommit_Empty (0.00s)
+=== RUN   TestIterAndCommit_Pattern
+--- PASS: TestIterAndCommit_Pattern (0.00s)
+=== RUN   TestCapacityOne
+--- PASS: TestCapacityOne (0.00s)
+=== RUN   TestConcurrent_Push
+--- PASS: TestConcurrent_Push (0.00s)
+=== RUN   TestConcurrent_PushAndTake
+    ringbuffer_test.go:435: pushed: 500, taken: 313
+--- PASS: TestConcurrent_PushAndTake (0.00s)
+=== RUN   TestConcurrent_IterAndCommit
+    ringbuffer_test.go:465: final len: 100
+--- PASS: TestConcurrent_IterAndCommit (0.00s)
+PASS
+coverage: 100.0% of statements
+ok  	github.com/legamerdc/hive/algo/container/ringbuffer	3.107s	coverage: 100.0% of statements
+=== RUN   TestAuditKeyJobBacklogExceedsIngressCapacity
+    audit_test.go:31: ingress_capacity=1 accepted_unfinished=100001 heap_growth=6419880 bytes (includes queue/runtime overhead, no payload)
+--- PASS: TestAuditKeyJobBacklogExceedsIngressCapacity (1.59s)
+=== RUN   TestKeyJobIntegerStringAndNamedKeys
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/int
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/int8
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/int16
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/int32
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/int64
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/uint
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/uint8
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/uint16
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/uint32
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/uint64
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/uintptr
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/string
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/named-int
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/named-uint
+=== RUN   TestKeyJobIntegerStringAndNamedKeys/named-string
+--- PASS: TestKeyJobIntegerStringAndNamedKeys (0.01s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/int (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/int8 (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/int16 (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/int32 (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/int64 (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/uint (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/uint8 (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/uint16 (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/uint32 (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/uint64 (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/uintptr (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/string (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/named-int (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/named-uint (0.00s)
+    --- PASS: TestKeyJobIntegerStringAndNamedKeys/named-string (0.00s)
+=== RUN   TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime
+=== RUN   TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/float32
+=== RUN   TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/float64
+=== RUN   TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/any
+=== RUN   TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/struct{_ID_int_}
+=== RUN   TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/*int
+=== RUN   TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/bool
+=== RUN   TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/[]int
+=== RUN   TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/map[string]int
+=== RUN   TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/[1]int
+--- PASS: TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime (0.63s)
+    --- PASS: TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/float32 (0.07s)
+    --- PASS: TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/float64 (0.09s)
+    --- PASS: TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/any (0.09s)
+    --- PASS: TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/struct{_ID_int_} (0.07s)
+    --- PASS: TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/*int (0.06s)
+    --- PASS: TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/bool (0.06s)
+    --- PASS: TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/[]int (0.06s)
+    --- PASS: TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/map[string]int (0.06s)
+    --- PASS: TestKeyJobRejectsUnsupportedKeyTypesAtCompileTime/[1]int (0.06s)
+=== RUN   TestKeyJob_BasicDispatch
+--- PASS: TestKeyJob_BasicDispatch (0.00s)
+=== RUN   TestKeyJob_DispatchAfterClose
+--- PASS: TestKeyJob_DispatchAfterClose (0.00s)
+=== RUN   TestKeyJob_CloseDrainsQueuedTasks
+--- PASS: TestKeyJob_CloseDrainsQueuedTasks (0.10s)
+=== RUN   TestKeyJob_DispatchConcurrentWithClose
+--- PASS: TestKeyJob_DispatchConcurrentWithClose (0.03s)
+=== RUN   TestKeyJob_CloseDrainsBacklog
+--- PASS: TestKeyJob_CloseDrainsBacklog (0.00s)
+=== RUN   TestKeyJob_DispatchQueueFull
+--- PASS: TestKeyJob_DispatchQueueFull (0.00s)
+=== RUN   TestKeyJob_WaitCloseTimeout
+--- PASS: TestKeyJob_WaitCloseTimeout (0.10s)
+=== RUN   TestKeyJob_WaitCloseAlreadySettledWithZeroTimeout
+--- PASS: TestKeyJob_WaitCloseAlreadySettledWithZeroTimeout (0.00s)
+=== RUN   TestKeyJob_WaitCloseTimeoutDoesNotLeaveWaiters
+--- PASS: TestKeyJob_WaitCloseTimeoutDoesNotLeaveWaiters (0.03s)
+=== RUN   TestKeyJob_SerialExecution
+--- PASS: TestKeyJob_SerialExecution (0.00s)
+=== RUN   TestKeyJob_MaxWorkers
+--- PASS: TestKeyJob_MaxWorkers (0.00s)
+=== RUN   TestKeyJob_MixedKeys
+--- PASS: TestKeyJob_MixedKeys (0.00s)
+=== RUN   TestKeyJob_PanicHandler
+--- PASS: TestKeyJob_PanicHandler (0.00s)
+=== RUN   TestKeyJob_PanicSilentRecovery
+--- PASS: TestKeyJob_PanicSilentRecovery (0.00s)
+=== RUN   TestKeyJob_OptionNormalization
+--- PASS: TestKeyJob_OptionNormalization (0.00s)
+=== RUN   TestKeyJob_NoGoroutineLeak
+--- PASS: TestKeyJob_NoGoroutineLeak (0.00s)
+PASS
+coverage: 96.7% of statements
+ok  	github.com/legamerdc/hive/algo/job/keyjob	4.017s	coverage: 96.7% of statements
+=== RUN   TestLast_BasicExecution
+--- PASS: TestLast_BasicExecution (0.00s)
+=== RUN   TestLast_ZeroValueUsable
+--- PASS: TestLast_ZeroValueUsable (0.00s)
+=== RUN   TestLast_LastSubmissionAlwaysRuns
+--- PASS: TestLast_LastSubmissionAlwaysRuns (0.00s)
+=== RUN   TestLast_NoOverlap
+    last_test.go:129: 1000 个并发提交去重后执行了 7 次
+--- PASS: TestLast_NoOverlap (0.00s)
+=== RUN   TestLast_WorkerExitsWhenIdle
+--- PASS: TestLast_WorkerExitsWhenIdle (0.00s)
+=== RUN   TestLast_NilFunction
+--- PASS: TestLast_NilFunction (0.00s)
+=== RUN   TestLast_PanicRecovery
+--- PASS: TestLast_PanicRecovery (0.00s)
+=== RUN   TestLast_PanicSilentRecovery
+--- PASS: TestLast_PanicSilentRecovery (0.00s)
+=== RUN   TestVipLast_BasicExecution
+--- PASS: TestVipLast_BasicExecution (0.00s)
+=== RUN   TestVipLast_ZeroValueUsable
+--- PASS: TestVipLast_ZeroValueUsable (0.00s)
+=== RUN   TestVipLast_VipDropsPendingNormal
+--- PASS: TestVipLast_VipDropsPendingNormal (0.00s)
+=== RUN   TestVipLast_NormalDoesNotTouchVip
+--- PASS: TestVipLast_NormalDoesNotTouchVip (0.00s)
+=== RUN   TestVipLast_VipPriority
+--- PASS: TestVipLast_VipPriority (0.00s)
+=== RUN   TestVipLast_NilFunction
+--- PASS: TestVipLast_NilFunction (0.00s)
+=== RUN   TestVipLast_PanicRecovery
+--- PASS: TestVipLast_PanicRecovery (0.00s)
+=== RUN   TestVipLast_NoOverlap
+    last_test.go:467: 1000 个并发提交去重后执行了 13 次
+--- PASS: TestVipLast_NoOverlap (0.00s)
+=== RUN   TestLastGoexitQueuedBeforeAndAfter
+=== RUN   TestLastGoexitQueuedBeforeAndAfter/last
+=== RUN   TestLastGoexitQueuedBeforeAndAfter/vip
+--- PASS: TestLastGoexitQueuedBeforeAndAfter (0.00s)
+    --- PASS: TestLastGoexitQueuedBeforeAndAfter/last (0.00s)
+    --- PASS: TestLastGoexitQueuedBeforeAndAfter/vip (0.00s)
+=== RUN   TestVipLastGoexitPreservesSlotPriority
+--- PASS: TestVipLastGoexitPreservesSlotPriority (0.00s)
+=== RUN   TestLastPanicHandlerGoexitDoesNotStrandWork
+--- PASS: TestLastPanicHandlerGoexitDoesNotStrandWork (0.00s)
+=== RUN   TestLastSubmissionRacesWorkerExit
+--- PASS: TestLastSubmissionRacesWorkerExit (0.02s)
+=== RUN   TestLastRepeatedGoexitRetiresWorkers
+--- PASS: TestLastRepeatedGoexitRetiresWorkers (0.00s)
+PASS
+coverage: 100.0% of statements
+ok  	github.com/legamerdc/hive/algo/job/last	1.581s	coverage: 100.0% of statements
+=== RUN   TestCheckChanClose_EmptyInput
+--- PASS: TestCheckChanClose_EmptyInput (0.00s)
+=== RUN   TestCheckChanClose_NilChannel
+--- PASS: TestCheckChanClose_NilChannel (0.00s)
+=== RUN   TestCheckChanClose_AllOpen
+--- PASS: TestCheckChanClose_AllOpen (0.00s)
+=== RUN   TestCheckChanClose_AllClosed
+--- PASS: TestCheckChanClose_AllClosed (0.00s)
+=== RUN   TestCheckChanClose_Mixed
+--- PASS: TestCheckChanClose_Mixed (0.00s)
+=== RUN   TestCheckChanClose_MixedWithNil
+--- PASS: TestCheckChanClose_MixedWithNil (0.00s)
+=== RUN   TestWaitChanClose_EmptyInput
+--- PASS: TestWaitChanClose_EmptyInput (0.00s)
+=== RUN   TestWaitChanClose_NilChannel
+--- PASS: TestWaitChanClose_NilChannel (0.00s)
+=== RUN   TestWaitChanClose_AllAlreadyClosed
+--- PASS: TestWaitChanClose_AllAlreadyClosed (0.00s)
+=== RUN   TestWaitChanClose_WaitForClose
+--- PASS: TestWaitChanClose_WaitForClose (0.01s)
+=== RUN   TestWaitChanClose_ContextCanceled
+--- PASS: TestWaitChanClose_ContextCanceled (0.01s)
+=== RUN   TestWaitChanClose_ContextTimeout
+--- PASS: TestWaitChanClose_ContextTimeout (0.05s)
+=== RUN   TestWaitChanClose_ContextCanceledWithSomeAlreadyClosed
+--- PASS: TestWaitChanClose_ContextCanceledWithSomeAlreadyClosed (0.01s)
+=== RUN   TestWaitChanClose_MixedWithNil
+--- PASS: TestWaitChanClose_MixedWithNil (0.00s)
+=== RUN   TestDrainChan_EmptyChannel
+--- PASS: TestDrainChan_EmptyChannel (0.00s)
+=== RUN   TestDrainChan_WithData
+--- PASS: TestDrainChan_WithData (0.00s)
+=== RUN   TestDrainChan_ClosedChannel
+--- PASS: TestDrainChan_ClosedChannel (0.00s)
+=== RUN   TestDrainChan_StringType
+--- PASS: TestDrainChan_StringType (0.00s)
+=== RUN   TestDrainChan_StructType
+--- PASS: TestDrainChan_StructType (0.00s)
+=== RUN   TestDrainChan_NonBlocking
+--- PASS: TestDrainChan_NonBlocking (0.00s)
+=== RUN   TestDrainChan_PartialDrain
+--- PASS: TestDrainChan_PartialDrain (0.00s)
+PASS
+coverage: 100.0% of statements
+ok  	github.com/legamerdc/hive/algo/utils/ch	1.626s	coverage: 100.0% of statements
+=== RUN   TestDo_NormalExecution
+--- PASS: TestDo_NormalExecution (0.00s)
+=== RUN   TestDo_Panic
+{"level":"error","ts":"2026-10-15T15:27:51.404+0800","caller":"panicwrap/panicwrap.go:46","msg":"panic","panic":"test panic","stack":"github.com/legamerdc/hive/algo/utils/panicwrap.Do.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:46\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo_Panic.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:30\ngithub.com/legamerdc/hive/algo/utils/panicwrap.Do\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:50\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo_Panic\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:29\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195","stacktrace":"github.com/legamerdc/hive/algo/utils/panicwrap.Do.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:46\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo_Panic.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:30\ngithub.com/legamerdc/hive/algo/utils/panicwrap.Do\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:50\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo_Panic\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:29\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195"}
+--- PASS: TestDo_Panic (0.00s)
+=== RUN   TestDo_PanicWithError
+{"level":"error","ts":"2026-10-15T15:27:51.404+0800","caller":"panicwrap/panicwrap.go:46","msg":"panic","panic":"error panic","stack":"github.com/legamerdc/hive/algo/utils/panicwrap.Do.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:46\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo_PanicWithError.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:42\ngithub.com/legamerdc/hive/algo/utils/panicwrap.Do\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:50\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo_PanicWithError\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:41\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195","stacktrace":"github.com/legamerdc/hive/algo/utils/panicwrap.Do.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:46\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo_PanicWithError.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:42\ngithub.com/legamerdc/hive/algo/utils/panicwrap.Do\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:50\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo_PanicWithError\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:41\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195"}
+--- PASS: TestDo_PanicWithError (0.00s)
+=== RUN   TestDo_PanicWithInt
+{"level":"error","ts":"2026-10-15T15:27:51.404+0800","caller":"panicwrap/panicwrap.go:46","msg":"panic","panic":42,"stack":"github.com/legamerdc/hive/algo/utils/panicwrap.Do.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:46\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo_PanicWithInt.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:54\ngithub.com/legamerdc/hive/algo/utils/panicwrap.Do\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:50\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo_PanicWithInt\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:53\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195","stacktrace":"github.com/legamerdc/hive/algo/utils/panicwrap.Do.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:46\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo_PanicWithInt.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:54\ngithub.com/legamerdc/hive/algo/utils/panicwrap.Do\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:50\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo_PanicWithInt\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:53\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195"}
+--- PASS: TestDo_PanicWithInt (0.00s)
+=== RUN   TestDo1_NormalExecution
+--- PASS: TestDo1_NormalExecution (0.00s)
+=== RUN   TestDo1_Panic
+{"level":"error","ts":"2026-10-15T15:27:51.404+0800","caller":"panicwrap/panicwrap.go:58","msg":"panic","panic":"test panic","stack":"github.com/legamerdc/hive/algo/utils/panicwrap.Do1[...].func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:58\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo1_Panic.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:83\ngithub.com/legamerdc/hive/algo/utils/panicwrap.Do1[...]\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:62\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo1_Panic\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:82\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195","stacktrace":"github.com/legamerdc/hive/algo/utils/panicwrap.Do1[...].func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:58\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo1_Panic.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:83\ngithub.com/legamerdc/hive/algo/utils/panicwrap.Do1[...]\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:62\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo1_Panic\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:82\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195"}
+--- PASS: TestDo1_Panic (0.00s)
+=== RUN   TestDo1_StringType
+--- PASS: TestDo1_StringType (0.00s)
+=== RUN   TestDo1_StructType
+--- PASS: TestDo1_StructType (0.00s)
+=== RUN   TestDo2_NormalExecution
+--- PASS: TestDo2_NormalExecution (0.00s)
+=== RUN   TestDo2_Panic
+{"level":"error","ts":"2026-10-15T15:27:51.405+0800","caller":"panicwrap/panicwrap.go:70","msg":"panic","panic":"test panic","stack":"github.com/legamerdc/hive/algo/utils/panicwrap.Do2[...].func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:70\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo2_Panic.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:138\ngithub.com/legamerdc/hive/algo/utils/panicwrap.Do2[...]\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:74\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo2_Panic\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:137\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195","stacktrace":"github.com/legamerdc/hive/algo/utils/panicwrap.Do2[...].func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:70\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo2_Panic.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:138\ngithub.com/legamerdc/hive/algo/utils/panicwrap.Do2[...]\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:74\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo2_Panic\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:137\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195"}
+--- PASS: TestDo2_Panic (0.00s)
+=== RUN   TestDo2_MixedTypes
+--- PASS: TestDo2_MixedTypes (0.00s)
+=== RUN   TestDo3_NormalExecution
+--- PASS: TestDo3_NormalExecution (0.00s)
+=== RUN   TestDo3_Panic
+{"level":"error","ts":"2026-10-15T15:27:51.405+0800","caller":"panicwrap/panicwrap.go:82","msg":"panic","panic":"test panic","stack":"github.com/legamerdc/hive/algo/utils/panicwrap.Do3[...].func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:82\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo3_Panic.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:177\ngithub.com/legamerdc/hive/algo/utils/panicwrap.Do3[...]\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:86\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo3_Panic\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:176\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195","stacktrace":"github.com/legamerdc/hive/algo/utils/panicwrap.Do3[...].func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:82\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo3_Panic.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:177\ngithub.com/legamerdc/hive/algo/utils/panicwrap.Do3[...]\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:86\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo3_Panic\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:176\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195"}
+--- PASS: TestDo3_Panic (0.00s)
+=== RUN   TestDo3_MixedTypes
+--- PASS: TestDo3_MixedTypes (0.00s)
+=== RUN   TestDoE1_NormalExecution_NoError
+--- PASS: TestDoE1_NormalExecution_NoError (0.00s)
+=== RUN   TestDoE1_NormalExecution_WithError
+--- PASS: TestDoE1_NormalExecution_WithError (0.00s)
+=== RUN   TestDoE1_Panic
+{"level":"error","ts":"2026-10-15T15:27:51.406+0800","caller":"panicwrap/panicwrap.go:94","msg":"panic","panic":"test panic","stack":"github.com/legamerdc/hive/algo/utils/panicwrap.DoE.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:94\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDoE1_Panic.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:225\ngithub.com/legamerdc/hive/algo/utils/panicwrap.DoE\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:98\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDoE1_Panic\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:224\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195","stacktrace":"github.com/legamerdc/hive/algo/utils/panicwrap.DoE.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:94\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDoE1_Panic.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:225\ngithub.com/legamerdc/hive/algo/utils/panicwrap.DoE\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:98\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDoE1_Panic\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:224\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195"}
+--- PASS: TestDoE1_Panic (0.00s)
+=== RUN   TestDo1E_NormalExecution_NoError
+--- PASS: TestDo1E_NormalExecution_NoError (0.00s)
+=== RUN   TestDo1E_NormalExecution_WithError
+--- PASS: TestDo1E_NormalExecution_WithError (0.00s)
+=== RUN   TestDo1E_Panic
+{"level":"error","ts":"2026-10-15T15:27:51.406+0800","caller":"panicwrap/panicwrap.go:106","msg":"panic","panic":"test panic","stack":"github.com/legamerdc/hive/algo/utils/panicwrap.Do1E[...].func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:106\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo1E_Panic.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:265\ngithub.com/legamerdc/hive/algo/utils/panicwrap.Do1E[...]\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:110\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo1E_Panic\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:264\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195","stacktrace":"github.com/legamerdc/hive/algo/utils/panicwrap.Do1E[...].func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:106\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo1E_Panic.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:265\ngithub.com/legamerdc/hive/algo/utils/panicwrap.Do1E[...]\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:110\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo1E_Panic\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:264\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195"}
+--- PASS: TestDo1E_Panic (0.00s)
+=== RUN   TestDo1E_StringType
+--- PASS: TestDo1E_StringType (0.00s)
+=== RUN   TestRetry_SuccessOnFirstAttempt
+--- PASS: TestRetry_SuccessOnFirstAttempt (0.00s)
+=== RUN   TestRetry_SuccessOnSecondAttempt
+--- PASS: TestRetry_SuccessOnSecondAttempt (0.01s)
+=== RUN   TestRetry_AllAttemptsFail
+--- PASS: TestRetry_AllAttemptsFail (0.02s)
+=== RUN   TestRetry_PanicRecovery
+{"level":"error","ts":"2026-10-15T15:27:51.438+0800","caller":"panicwrap/panicwrap.go:94","msg":"panic","panic":"temporary panic","stack":"github.com/legamerdc/hive/algo/utils/panicwrap.DoE.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:94\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestRetry_PanicRecovery.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:341\ngithub.com/legamerdc/hive/algo/utils/panicwrap.DoE\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:98\ngithub.com/legamerdc/hive/algo/utils/panicwrap.Retry\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:124\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestRetry_PanicRecovery\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:338\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195","stacktrace":"github.com/legamerdc/hive/algo/utils/panicwrap.DoE.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:94\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestRetry_PanicRecovery.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:341\ngithub.com/legamerdc/hive/algo/utils/panicwrap.DoE\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:98\ngithub.com/legamerdc/hive/algo/utils/panicwrap.Retry\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:124\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestRetry_PanicRecovery\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:338\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195"}
+--- PASS: TestRetry_PanicRecovery (0.01s)
+=== RUN   TestRetry_AllAttemptsPanic
+{"level":"error","ts":"2026-10-15T15:27:51.449+0800","caller":"panicwrap/panicwrap.go:94","msg":"panic","panic":"persistent panic","stack":"github.com/legamerdc/hive/algo/utils/panicwrap.DoE.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:94\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestRetry_AllAttemptsPanic.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:357\ngithub.com/legamerdc/hive/algo/utils/panicwrap.DoE\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:98\ngithub.com/legamerdc/hive/algo/utils/panicwrap.Retry\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:124\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestRetry_AllAttemptsPanic\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:355\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195","stacktrace":"github.com/legamerdc/hive/algo/utils/panicwrap.DoE.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:94\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestRetry_AllAttemptsPanic.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:357\ngithub.com/legamerdc/hive/algo/utils/panicwrap.DoE\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:98\ngithub.com/legamerdc/hive/algo/utils/panicwrap.Retry\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:124\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestRetry_AllAttemptsPanic\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:355\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195"}
+{"level":"error","ts":"2026-10-15T15:27:51.463+0800","caller":"panicwrap/panicwrap.go:94","msg":"panic","panic":"persistent panic","stack":"github.com/legamerdc/hive/algo/utils/panicwrap.DoE.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:94\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestRetry_AllAttemptsPanic.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:357\ngithub.com/legamerdc/hive/algo/utils/panicwrap.DoE\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:98\ngithub.com/legamerdc/hive/algo/utils/panicwrap.Retry\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:124\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestRetry_AllAttemptsPanic\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:355\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195","stacktrace":"github.com/legamerdc/hive/algo/utils/panicwrap.DoE.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:94\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestRetry_AllAttemptsPanic.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:357\ngithub.com/legamerdc/hive/algo/utils/panicwrap.DoE\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:98\ngithub.com/legamerdc/hive/algo/utils/panicwrap.Retry\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:124\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestRetry_AllAttemptsPanic\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:355\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195"}
+{"level":"error","ts":"2026-10-15T15:27:51.475+0800","caller":"panicwrap/panicwrap.go:94","msg":"panic","panic":"persistent panic","stack":"github.com/legamerdc/hive/algo/utils/panicwrap.DoE.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:94\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestRetry_AllAttemptsPanic.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:357\ngithub.com/legamerdc/hive/algo/utils/panicwrap.DoE\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:98\ngithub.com/legamerdc/hive/algo/utils/panicwrap.Retry\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:124\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestRetry_AllAttemptsPanic\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:355\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195","stacktrace":"github.com/legamerdc/hive/algo/utils/panicwrap.DoE.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:94\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestRetry_AllAttemptsPanic.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:357\ngithub.com/legamerdc/hive/algo/utils/panicwrap.DoE\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:98\ngithub.com/legamerdc/hive/algo/utils/panicwrap.Retry\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:124\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestRetry_AllAttemptsPanic\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:355\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195"}
+--- PASS: TestRetry_AllAttemptsPanic (0.03s)
+=== RUN   TestRetry_SingleAttempt
+--- PASS: TestRetry_SingleAttempt (0.00s)
+=== RUN   TestRetry_ZeroDelay
+--- PASS: TestRetry_ZeroDelay (0.00s)
+=== RUN   TestRetry_DelayBetweenAttempts
+--- PASS: TestRetry_DelayBetweenAttempts (0.10s)
+=== RUN   TestDo_NilFunction
+{"level":"error","ts":"2026-10-15T15:27:51.577+0800","caller":"panicwrap/panicwrap.go:46","msg":"panic","panic":"runtime error: invalid memory address or nil pointer dereference","stack":"github.com/legamerdc/hive/algo/utils/panicwrap.Do.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:46\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\nruntime.panicmem\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:336\nruntime.sigpanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/signal_unix.go:931\ngithub.com/legamerdc/hive/algo/utils/panicwrap.Do\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:50\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo_NilFunction\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:431\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195","stacktrace":"github.com/legamerdc/hive/algo/utils/panicwrap.Do.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:46\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\nruntime.panicmem\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:336\nruntime.sigpanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/signal_unix.go:931\ngithub.com/legamerdc/hive/algo/utils/panicwrap.Do\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:50\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDo_NilFunction\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:431\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195"}
+--- PASS: TestDo_NilFunction (0.00s)
+=== RUN   TestDoE1_NilFunction
+{"level":"error","ts":"2026-10-15T15:27:51.577+0800","caller":"panicwrap/panicwrap.go:94","msg":"panic","panic":"runtime error: invalid memory address or nil pointer dereference","stack":"github.com/legamerdc/hive/algo/utils/panicwrap.DoE.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:94\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\nruntime.panicmem\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:336\nruntime.sigpanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/signal_unix.go:931\ngithub.com/legamerdc/hive/algo/utils/panicwrap.DoE\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:98\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDoE1_NilFunction\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:438\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195","stacktrace":"github.com/legamerdc/hive/algo/utils/panicwrap.DoE.func1\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:94\nruntime.gopanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:859\nruntime.panicmem\n\t/Users/dc/Library/Go/1.27.2/src/runtime/panic.go:336\nruntime.sigpanic\n\t/Users/dc/Library/Go/1.27.2/src/runtime/signal_unix.go:931\ngithub.com/legamerdc/hive/algo/utils/panicwrap.DoE\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap.go:98\ngithub.com/legamerdc/hive/algo/utils/panicwrap.TestDoE1_NilFunction\n\t/Users/dc/Project/legamerdc/hive/algo/utils/panicwrap/panicwrap_test.go:438\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195"}
+--- PASS: TestDoE1_NilFunction (0.00s)
+=== RUN   TestRetry_ZeroAttempts
+--- PASS: TestRetry_ZeroAttempts (0.00s)
+PASS
+coverage: 100.0% of statements
+ok  	github.com/legamerdc/hive/algo/utils/panicwrap	1.743s	coverage: 100.0% of statements
+=== RUN   TestScopedWaitGroupDoneRacingNewAcceptedWork
+--- PASS: TestScopedWaitGroupDoneRacingNewAcceptedWork (0.01s)
+=== RUN   TestScopedWaitGroupEndBeforeBeginIsTerminal
+--- PASS: TestScopedWaitGroupEndBeforeBeginIsTerminal (0.00s)
+=== RUN   TestScopedWaitGroupPublishesAllAcceptedWrites
+--- PASS: TestScopedWaitGroupPublishesAllAcceptedWrites (0.00s)
+=== RUN   TestScopedWaitGroupConcurrentIncWait
+--- PASS: TestScopedWaitGroupConcurrentIncWait (0.00s)
+=== RUN   TestScopedWaitGroupDo
+--- PASS: TestScopedWaitGroupDo (0.00s)
+=== RUN   TestScopedWaitGroupRejectsWorkOutsideScopeAndDoesNotReuse
+--- PASS: TestScopedWaitGroupRejectsWorkOutsideScopeAndDoesNotReuse (0.00s)
+=== RUN   TestScopedWaitGroupWaitBeforeEnd
+--- PASS: TestScopedWaitGroupWaitBeforeEnd (0.00s)
+=== RUN   TestScopedWaitGroupWaitContextCanceled
+--- PASS: TestScopedWaitGroupWaitContextCanceled (0.00s)
+=== RUN   TestScopedWaitGroupWaitLeavesNoGoroutine
+--- PASS: TestScopedWaitGroupWaitLeavesNoGoroutine (0.00s)
+=== RUN   TestScopedWaitGroupConcurrentWait
+--- PASS: TestScopedWaitGroupConcurrentWait (0.00s)
+=== RUN   TestScopedWaitGroupDoPanicReleasesCounter
+--- PASS: TestScopedWaitGroupDoPanicReleasesCounter (0.00s)
+=== RUN   TestScopedWaitGroupUnpairedDonePanics
+--- PASS: TestScopedWaitGroupUnpairedDonePanics (0.00s)
+=== RUN   TestScopedWaitGroupWaitBlocksUntilWorkDone
+--- PASS: TestScopedWaitGroupWaitBlocksUntilWorkDone (0.05s)
+PASS
+coverage: 97.6% of statements
+ok  	github.com/legamerdc/hive/algo/utils/syncx	1.446s	coverage: 97.6% of statements

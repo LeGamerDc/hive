@@ -1,0 +1,48 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/legamerdc/hive/algo/utils/syncx
+cpu: Apple M2
+BenchmarkLifecycleScoped/legacy-atomic/serial-zero-4         	 5995171	        38.14 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLifecycleScoped/legacy-atomic/serial-zero-4         	 7172832	        33.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLifecycleScoped/legacy-atomic/serial-zero-4         	 7208270	        33.27 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLifecycleScoped/legacy-atomic/parallel-inflight-4   	 2211720	       109.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLifecycleScoped/legacy-atomic/parallel-inflight-4   	 2170749	       108.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLifecycleScoped/legacy-atomic/parallel-inflight-4   	 2194786	       109.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLifecycleScoped/production-mutex/serial-zero-4      	 9903645	        24.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLifecycleScoped/production-mutex/serial-zero-4      	 9931906	        24.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLifecycleScoped/production-mutex/serial-zero-4      	 9261015	        24.59 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLifecycleScoped/production-mutex/parallel-inflight-4         	 1000000	       201.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLifecycleScoped/production-mutex/parallel-inflight-4         	 1294662	       222.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLifecycleScoped/production-mutex/parallel-inflight-4         	 1000000	       214.5 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/legamerdc/hive/algo/utils/syncx	4.005s
+goos: darwin
+goarch: arm64
+pkg: github.com/legamerdc/hive/algo/job/last
+cpu: Apple M2
+BenchmarkLifecycleLast/last/legacy/busy-submit-4         	17731516	        13.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLifecycleLast/last/legacy/busy-submit-4         	20432631	        11.81 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLifecycleLast/last/legacy/busy-submit-4         	20428138	        11.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLifecycleLast/last/legacy/completed-idle-cycle-4         	  773049	       350.7 ns/op	      16 B/op	       1 allocs/op
+BenchmarkLifecycleLast/last/legacy/completed-idle-cycle-4         	  674061	       352.3 ns/op	      16 B/op	       1 allocs/op
+BenchmarkLifecycleLast/last/legacy/completed-idle-cycle-4         	  700762	       350.4 ns/op	      16 B/op	       1 allocs/op
+BenchmarkLifecycleLast/last/production/busy-submit-4              	20490345	        11.86 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLifecycleLast/last/production/busy-submit-4              	20496615	        11.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLifecycleLast/last/production/busy-submit-4              	20413082	        11.88 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLifecycleLast/last/production/completed-idle-cycle-4     	  650017	       360.8 ns/op	      16 B/op	       1 allocs/op
+BenchmarkLifecycleLast/last/production/completed-idle-cycle-4     	  656866	       360.5 ns/op	      16 B/op	       1 allocs/op
+BenchmarkLifecycleLast/last/production/completed-idle-cycle-4     	  634123	       358.8 ns/op	      16 B/op	       1 allocs/op
+BenchmarkLifecycleLast/vip/legacy/busy-submit-4                   	20531319	        16.90 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLifecycleLast/vip/legacy/busy-submit-4                   	20250031	        11.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLifecycleLast/vip/legacy/busy-submit-4                   	20145284	        11.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLifecycleLast/vip/legacy/completed-idle-cycle-4          	  674496	       352.5 ns/op	      16 B/op	       1 allocs/op
+BenchmarkLifecycleLast/vip/legacy/completed-idle-cycle-4          	  714178	       355.3 ns/op	      16 B/op	       1 allocs/op
+BenchmarkLifecycleLast/vip/legacy/completed-idle-cycle-4          	  671539	       356.9 ns/op	      16 B/op	       1 allocs/op
+BenchmarkLifecycleLast/vip/production/busy-submit-4               	20329291	        11.79 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLifecycleLast/vip/production/busy-submit-4               	20259502	        11.89 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLifecycleLast/vip/production/busy-submit-4               	20441188	        12.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkLifecycleLast/vip/production/completed-idle-cycle-4      	  643093	       360.3 ns/op	      16 B/op	       1 allocs/op
+BenchmarkLifecycleLast/vip/production/completed-idle-cycle-4      	  647984	       357.9 ns/op	      16 B/op	       1 allocs/op
+BenchmarkLifecycleLast/vip/production/completed-idle-cycle-4      	  668150	       359.5 ns/op	      16 B/op	       1 allocs/op
+PASS
+ok  	github.com/legamerdc/hive/algo/job/last	6.092s

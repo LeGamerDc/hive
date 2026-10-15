@@ -1,0 +1,99 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/legamerdc/hive/algo/container/concurrenthashmap
+cpu: Apple M2
+BenchmarkAlgoAuditMapHash/bytes0/legacy-fnv-4         	99835291	         2.187 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes0/legacy-fnv-4         	127255610	         1.885 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes0/legacy-fnv-4         	127091380	         1.888 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes0/production-4         	92291434	         2.610 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes0/production-4         	92579198	         2.600 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes0/production-4         	92747636	         2.600 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes4/legacy-fnv-4         	64211899	         3.925 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes4/legacy-fnv-4         	60548080	         3.791 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes4/legacy-fnv-4         	64279969	         3.774 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes4/production-4         	96670272	         2.337 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes4/production-4         	100000000	         2.516 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes4/production-4         	92095164	         2.545 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes8/legacy-fnv-4         	50614662	         4.889 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes8/legacy-fnv-4         	49254764	         4.685 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes8/legacy-fnv-4         	52218378	         4.681 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes8/production-4         	100000000	         2.334 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes8/production-4         	100000000	         2.324 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes8/production-4         	100000000	         2.337 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes16/legacy-fnv-4        	34665594	         7.093 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes16/legacy-fnv-4        	32281024	         7.367 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes16/legacy-fnv-4        	32016187	         7.719 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes16/production-4        	79836998	         2.803 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes16/production-4        	92620892	         2.610 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes16/production-4        	92601523	         2.664 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes36/legacy-fnv-4        	10950234	        21.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes36/legacy-fnv-4        	11775288	        20.42 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes36/legacy-fnv-4        	11807391	        19.89 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes36/production-4        	43388527	         5.103 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes36/production-4        	44360241	         5.277 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes36/production-4        	31306962	        11.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes128/legacy-fnv-4       	 1960363	       122.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes128/legacy-fnv-4       	 2045241	       119.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes128/legacy-fnv-4       	 1962436	       117.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes128/production-4       	25964074	         9.260 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes128/production-4       	25955415	         9.611 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes128/production-4       	23937663	         9.388 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes512/legacy-fnv-4       	  428641	       581.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes512/legacy-fnv-4       	  397552	       682.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes512/legacy-fnv-4       	  383754	       701.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes512/production-4       	 6282763	        35.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes512/production-4       	 7396782	        35.98 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes512/production-4       	 7449838	        33.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapCaseVariants/b64/legacy-fnv-4    	 3633117	        70.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapCaseVariants/b64/legacy-fnv-4    	 3165991	        82.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapCaseVariants/b64/legacy-fnv-4    	 2911407	        85.86 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapCaseVariants/b64/production-4    	 9390788	        23.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapCaseVariants/b64/production-4    	10218690	        24.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapCaseVariants/b64/production-4    	10362302	        23.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapCaseVariants/b377/legacy-fnv-4   	16079234	        14.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapCaseVariants/b377/legacy-fnv-4   	16374520	        14.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapCaseVariants/b377/legacy-fnv-4   	15465038	        16.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapCaseVariants/b377/production-4   	15253872	        14.09 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapCaseVariants/b377/production-4   	15013058	        13.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapCaseVariants/b377/production-4   	15212860	        13.95 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapSequential/b64/legacy-fnv-4      	 9712108	        23.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapSequential/b64/legacy-fnv-4      	 9544008	        25.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapSequential/b64/legacy-fnv-4      	10125673	        23.30 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapSequential/b64/production-4      	10251499	        23.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapSequential/b64/production-4      	10130340	        23.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapSequential/b64/production-4      	10091452	        24.10 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/legamerdc/hive/algo/container/concurrenthashmap	15.718s
+goos: darwin
+goarch: arm64
+pkg: github.com/legamerdc/hive/algo/cache/lru
+cpu: Apple M2
+BenchmarkAlgoAuditLRU/legacy-list/hit-4         	12252830	        18.59 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditLRU/legacy-list/hit-4         	14275411	        16.81 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditLRU/legacy-list/hit-4         	14564616	        16.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditLRU/legacy-list/hot-hit-4     	16524894	        14.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditLRU/legacy-list/hot-hit-4     	16576969	        14.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditLRU/legacy-list/hot-hit-4     	16661025	        14.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditLRU/legacy-list/churn-4       	 3265414	        73.84 ns/op	      64 B/op	       2 allocs/op
+BenchmarkAlgoAuditLRU/legacy-list/churn-4       	 3311658	        72.74 ns/op	      64 B/op	       2 allocs/op
+BenchmarkAlgoAuditLRU/legacy-list/churn-4       	 3268299	        73.79 ns/op	      64 B/op	       2 allocs/op
+BenchmarkAlgoAuditLRU/production/hit-4          	15125533	        16.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditLRU/production/hit-4          	15069459	        16.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditLRU/production/hit-4          	15194680	        22.07 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditLRU/production/hot-hit-4      	16690233	        14.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditLRU/production/hot-hit-4      	16602054	        14.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditLRU/production/hot-hit-4      	16533907	        14.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditLRU/production/churn-4        	 3851324	        81.29 ns/op	      32 B/op	       1 allocs/op
+BenchmarkAlgoAuditLRU/production/churn-4        	 3767688	        62.18 ns/op	      32 B/op	       1 allocs/op
+BenchmarkAlgoAuditLRU/production/churn-4        	 3814839	        63.21 ns/op	      32 B/op	       1 allocs/op
+BenchmarkAlgoAuditLRU/typed-prototype/hit-4     	15296894	        15.80 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditLRU/typed-prototype/hit-4     	15280864	        16.27 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditLRU/typed-prototype/hit-4     	15122554	        16.01 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditLRU/typed-prototype/hot-hit-4 	16410115	        14.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditLRU/typed-prototype/hot-hit-4 	16223523	        14.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditLRU/typed-prototype/hot-hit-4 	16259702	        14.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditLRU/typed-prototype/churn-4   	 3768636	        63.39 ns/op	      32 B/op	       1 allocs/op
+BenchmarkAlgoAuditLRU/typed-prototype/churn-4   	 3881638	        62.16 ns/op	      32 B/op	       1 allocs/op
+BenchmarkAlgoAuditLRU/typed-prototype/churn-4   	 3809790	        62.82 ns/op	      32 B/op	       1 allocs/op
+PASS
+ok  	github.com/legamerdc/hive/algo/cache/lru	6.905s

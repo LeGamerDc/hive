@@ -1,0 +1,54 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/legamerdc/hive/algo/container/concurrenthashmap
+cpu: Apple M2
+BenchmarkAlgoAuditMapHash/bytes36/fnv-4         	12377680	        19.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes36/fnv-4         	13193125	        18.20 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes36/fnv-4         	13140303	        18.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes36/xxhash-4      	48227071	         4.879 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes36/xxhash-4      	49479434	         4.891 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes36/xxhash-4      	49510056	         4.912 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes128/fnv-4        	 2270371	       105.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes128/fnv-4        	 2283918	       105.2 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes128/fnv-4        	 2012275	       113.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes128/xxhash-4     	25719794	         9.282 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes128/xxhash-4     	25882987	         9.262 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes128/xxhash-4     	25751992	         9.242 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes512/fnv-4        	  434526	       551.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes512/fnv-4        	  440282	       554.4 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes512/fnv-4        	  436710	       549.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes512/xxhash-4     	 7488415	        32.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes512/xxhash-4     	 7393117	        32.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapHash/bytes512/xxhash-4     	 7445332	        32.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapCaseVariants/b64/fnv-4     	 3600514	        66.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapCaseVariants/b64/fnv-4     	 3599376	        66.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapCaseVariants/b64/fnv-4     	 3563074	        66.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapCaseVariants/b64/xxhash-4  	 9840837	        24.04 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapCaseVariants/b64/xxhash-4  	10431645	        22.75 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapCaseVariants/b64/xxhash-4  	 9772018	        23.01 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapCaseVariants/b377/fnv-4    	15972800	        14.95 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapCaseVariants/b377/fnv-4    	15957138	        15.15 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapCaseVariants/b377/fnv-4    	16027826	        15.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapCaseVariants/b377/xxhash-4 	16678440	        14.53 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapCaseVariants/b377/xxhash-4 	14837941	        15.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditMapCaseVariants/b377/xxhash-4 	16988143	        14.32 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	github.com/legamerdc/hive/algo/container/concurrenthashmap	8.183s
+goos: darwin
+goarch: arm64
+pkg: github.com/legamerdc/hive/algo/cache/lru
+cpu: Apple M2
+BenchmarkAlgoAuditLRU/production/hit-4         	12554982	        18.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditLRU/production/hit-4         	14579178	        16.59 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditLRU/production/hit-4         	14327359	        16.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditLRU/production/churn-4       	 3288909	        72.66 ns/op	      64 B/op	       2 allocs/op
+BenchmarkAlgoAuditLRU/production/churn-4       	 3255835	        73.72 ns/op	      64 B/op	       2 allocs/op
+BenchmarkAlgoAuditLRU/production/churn-4       	 3200397	        74.72 ns/op	      64 B/op	       2 allocs/op
+BenchmarkAlgoAuditLRU/typed-prototype/hit-4    	15188991	        15.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditLRU/typed-prototype/hit-4    	15121364	        15.80 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditLRU/typed-prototype/hit-4    	15249270	        15.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAlgoAuditLRU/typed-prototype/churn-4  	 3851440	        62.22 ns/op	      32 B/op	       1 allocs/op
+BenchmarkAlgoAuditLRU/typed-prototype/churn-4  	 3850755	        62.08 ns/op	      32 B/op	       1 allocs/op
+BenchmarkAlgoAuditLRU/typed-prototype/churn-4  	 3832314	        66.89 ns/op	      32 B/op	       1 allocs/op
+PASS
+ok  	github.com/legamerdc/hive/algo/cache/lru	3.081s

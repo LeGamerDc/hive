@@ -1,0 +1,12 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/legamerdc/hive/algo/job/keyjob
+cpu: Apple M2
+BenchmarkAuditKeyJobCompletedBatch/keys=1-4         	     100	   2243137 ns/op	      4096 jobs/op	  690265 B/op	   16400 allocs/op
+BenchmarkAuditKeyJobCompletedBatch/keys=1-4         	     100	   2292989 ns/op	      4096 jobs/op	  689272 B/op	   16398 allocs/op
+BenchmarkAuditKeyJobCompletedBatch/keys=1-4         	     100	   2275147 ns/op	      4096 jobs/op	  689232 B/op	   16398 allocs/op
+BenchmarkAuditKeyJobCompletedBatch/keys=100-4       	     100	   2035190 ns/op	      4096 jobs/op	  704106 B/op	   16622 allocs/op
+BenchmarkAuditKeyJobCompletedBatch/keys=100-4       	     100	   2042059 ns/op	      4096 jobs/op	  703997 B/op	   16621 allocs/op
+BenchmarkAuditKeyJobCompletedBatch/keys=100-4       	     100	   2042812 ns/op	      4096 jobs/op	  703494 B/op	   16611 allocs/op
+PASS
+ok  	github.com/legamerdc/hive/algo/job/keyjob	1.958s

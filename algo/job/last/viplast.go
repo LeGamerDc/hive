@@ -70,6 +70,8 @@ func (l *VipLast) DoVip(f func()) {
 }
 
 func (l *VipLast) work() {
+	defer l.workerExited()
+
 	for {
 		l.mu.Lock()
 		var job func()
@@ -81,12 +83,23 @@ func (l *VipLast) work() {
 			job = l.normal
 			l.normal = nil
 		default:
-			l.worker = false
 			l.mu.Unlock()
 			return
 		}
 		l.mu.Unlock()
 
 		runTask(job, l.opts.panicHandler)
+	}
+}
+
+// 与 Last 相同，正常退出和 Goexit 都通过同一临界区交还 worker 所有权。
+func (l *VipLast) workerExited() {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+
+	l.worker = false
+	if l.vip != nil || l.normal != nil {
+		l.worker = true
+		go l.work()
 	}
 }

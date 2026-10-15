@@ -27,6 +27,7 @@
 //     也不是「立刻执行」。中间提交被丢弃时没有任何通知。
 //   - 任务不可长期阻塞：worker 只有一个，阻塞会让后续提交一直排在后面。
 //   - 任务里的 panic 由 [WithPanicHandler] 接管，之后 worker 继续处理下一个任务。
+//   - 任务调用 runtime.Goexit 时不重试该任务，退出清理会恢复后续待执行任务的调度。
 package last
 
 import (
@@ -76,25 +77,38 @@ func (l *Last) Do(f func()) {
 }
 
 func (l *Last) work() {
+	defer l.workerExited()
+
 	for {
 		l.mu.Lock()
 		job := l.job
-		if job == nil {
-			l.worker = false
-			l.mu.Unlock()
-			return
-		}
 		l.job = nil
 		l.mu.Unlock()
+		if job == nil {
+			return
+		}
 
 		runTask(job, l.opts.panicHandler)
 	}
 }
 
+// worker 所有权只在这里交还，包含正常空闲退出和 Goexit。
+// 检查 pending 与更新 worker 必须同锁，避免与并发 Do 丢唤醒或启动两个执行者。
+func (l *Last) workerExited() {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+
+	l.worker = false
+	if l.job != nil {
+		l.worker = true
+		go l.work()
+	}
+}
+
 // runTask 在锁外执行 f，并把 panic 交给 h（h 为 nil 时静默恢复）。
 //
-// 兜住 panic 是必需的：panic 逃逸会带走 worker goroutine，而 worker 标志仍是 true，
-// 这个去重器从此再也不会执行任何任务。
+// 恢复普通 panic 后可继续复用当前 worker；Goexit 不会被 recover 捕获，
+// 由 work 的退出清理安排后续任务。
 func runTask(f func(), h func(any)) {
 	defer func() {
 		if r := recover(); r != nil && h != nil {

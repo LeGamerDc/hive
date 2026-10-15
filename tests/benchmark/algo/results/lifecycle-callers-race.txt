@@ -1,0 +1,4 @@
+ok  	github.com/legamerdc/hive/standards/worker	6.950s
+ok  	github.com/legamerdc/hive/balancer	1.620s
+ok  	github.com/legamerdc/hive/hashring	2.266s
+ok  	github.com/legamerdc/hive/standards/naming	91.808s

@@ -1,0 +1,203 @@
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+--- FAIL: TestAuditScopedWaitGroupWaitsForLatestWork (0.00s)
+    audit_test.go:44: Wait returned nil with 1 accepted task still unfinished
+FAIL
+FAIL	github.com/legamerdc/hive/algo/utils/syncx	0.452s
+FAIL

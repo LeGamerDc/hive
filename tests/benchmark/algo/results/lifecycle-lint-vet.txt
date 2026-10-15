@@ -1,0 +1,13 @@
+
+$ GOFLAGS=-tags=algo_audit make lint p=algo
+Running lint on directory: algo
+golangci-lint run -c .golangci.yml --timeout=10m ./algo/...
+make: golangci-lint: No such file or directory
+make: *** [lint] Error 1
+exit=2
+
+$ GOFLAGS=-tags=algo_audit go vet ./algo/... ./standards/worker ./balancer ./hashring ./standards/naming
+exit=0
+
+$ GOFLAGS=-tags=algo_audit git diff --check
+exit=0

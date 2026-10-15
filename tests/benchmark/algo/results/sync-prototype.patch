@@ -1,0 +1,10 @@
+--- a/algo/utils/syncx/waitgroup.go
++++ b/algo/utils/syncx/waitgroup.go
+@@ -187 +187 @@
+-	if w.drained != nil {
++	if w.pending.Load() == 0 && w.drained != nil {
+@@ -199,3 +199 @@
+-	if w.state == waitRun {
+-		w.state = waitEnded
+-	}
++	w.state = waitEnded

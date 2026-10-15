@@ -1,0 +1,8 @@
+Expected failure: run the new regression against the historical implementation.
+=== RUN   TestScopedWaitGroupDoneRacingNewAcceptedWork
+    lifecycle_regression_test.go:70: iteration 0: Wait returned <nil> with second task unfinished
+--- FAIL: TestScopedWaitGroupDoneRacingNewAcceptedWork (0.00s)
+FAIL
+FAIL	github.com/legamerdc/hive/algo/utils/syncx	0.808s
+FAIL
+exit=1
