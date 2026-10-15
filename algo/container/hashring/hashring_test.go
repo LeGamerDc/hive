@@ -128,21 +128,15 @@ func TestWithReplicas(t *testing.T) {
 }
 
 func TestWithReplicasInvalid(t *testing.T) {
-	nodes := map[string]string{
-		"node-1": "server1",
-	}
-
-	// 无效值应被忽略，使用默认值
-	ring := New(nodes, WithReplicas(0))
-	_, ok := ring.Get("test-key")
-	if !ok {
-		t.Error("Get() returned false")
-	}
-
-	ring = New(nodes, WithReplicas(-1))
-	_, ok = ring.Get("test-key")
-	if !ok {
-		t.Error("Get() returned false")
+	for _, replicas := range []int{0, -1} {
+		t.Run(strconv.Itoa(replicas), func(t *testing.T) {
+			defer func() {
+				if recover() == nil {
+					t.Fatal("invalid replicas must panic")
+				}
+			}()
+			New(map[string]string{"node-1": "server1"}, WithReplicas(replicas))
+		})
 	}
 }
 

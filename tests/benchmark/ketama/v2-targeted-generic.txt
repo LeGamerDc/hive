@@ -1,0 +1,56 @@
+=== RUN   TestV2MembershipAndWeightMonotonicity
+--- PASS: TestV2MembershipAndWeightMonotonicity (0.03s)
+=== RUN   TestV2ReplicaPrefixStable
+--- PASS: TestV2ReplicaPrefixStable (0.00s)
+=== RUN   TestV2ExactArcDistribution
+=== RUN   TestV2ExactArcDistribution/decimal
+    hashring_v2_test.go:123: replicas=512 points=51200 CV=0.045302 min/mean=0.880350 max/mean=1.150513 point_bytes=512000
+=== RUN   TestV2ExactArcDistribution/padded
+    hashring_v2_test.go:123: replicas=512 points=51200 CV=0.043922 min/mean=0.877506 max/mean=1.085820 point_bytes=512000
+=== RUN   TestV2ExactArcDistribution/ip
+    hashring_v2_test.go:123: replicas=512 points=51200 CV=0.040504 min/mean=0.906776 max/mean=1.111844 point_bytes=512000
+=== RUN   TestV2ExactArcDistribution/path
+    hashring_v2_test.go:123: replicas=512 points=51200 CV=0.041763 min/mean=0.893291 max/mean=1.096365 point_bytes=512000
+--- PASS: TestV2ExactArcDistribution (0.03s)
+    --- PASS: TestV2ExactArcDistribution/decimal (0.01s)
+    --- PASS: TestV2ExactArcDistribution/padded (0.01s)
+    --- PASS: TestV2ExactArcDistribution/ip (0.01s)
+    --- PASS: TestV2ExactArcDistribution/path (0.01s)
+=== RUN   TestV2WeightsAndDiagnostics
+--- PASS: TestV2WeightsAndDiagnostics (0.00s)
+=== RUN   TestV2RebindSnapshotIsolation
+--- PASS: TestV2RebindSnapshotIsolation (0.00s)
+=== RUN   TestV2DeterministicFingerprintAndMapping
+--- PASS: TestV2DeterministicFingerprintAndMapping (0.00s)
+=== RUN   TestV2LookupBoundariesAndCollisions
+--- PASS: TestV2LookupBoundariesAndCollisions (0.00s)
+=== RUN   TestV2InvalidWeightsAndOverflow
+=== RUN   TestV2InvalidWeightsAndOverflow/zero-weight
+=== RUN   TestV2InvalidWeightsAndOverflow/unknown-weight
+=== RUN   TestV2InvalidWeightsAndOverflow/point-overflow
+--- PASS: TestV2InvalidWeightsAndOverflow (0.00s)
+    --- PASS: TestV2InvalidWeightsAndOverflow/zero-weight (0.00s)
+    --- PASS: TestV2InvalidWeightsAndOverflow/unknown-weight (0.00s)
+    --- PASS: TestV2InvalidWeightsAndOverflow/point-overflow (0.00s)
+=== RUN   TestV2ConcurrentSnapshots
+--- PASS: TestV2ConcurrentSnapshots (0.03s)
+=== RUN   TestV2DefaultLookupZeroAllocs
+=== RUN   TestV2DefaultLookupZeroAllocs/0
+=== RUN   TestV2DefaultLookupZeroAllocs/12
+=== RUN   TestV2DefaultLookupZeroAllocs/36
+=== RUN   TestV2DefaultLookupZeroAllocs/128
+=== RUN   TestV2DefaultLookupZeroAllocs/4096
+--- PASS: TestV2DefaultLookupZeroAllocs (0.01s)
+    --- PASS: TestV2DefaultLookupZeroAllocs/0 (0.00s)
+    --- PASS: TestV2DefaultLookupZeroAllocs/12 (0.00s)
+    --- PASS: TestV2DefaultLookupZeroAllocs/36 (0.00s)
+    --- PASS: TestV2DefaultLookupZeroAllocs/128 (0.00s)
+    --- PASS: TestV2DefaultLookupZeroAllocs/4096 (0.00s)
+=== RUN   TestV2OwnerIndexWidthBoundary
+=== RUN   TestV2OwnerIndexWidthBoundary/65536
+=== RUN   TestV2OwnerIndexWidthBoundary/65537
+--- PASS: TestV2OwnerIndexWidthBoundary (0.06s)
+    --- PASS: TestV2OwnerIndexWidthBoundary/65536 (0.03s)
+    --- PASS: TestV2OwnerIndexWidthBoundary/65537 (0.03s)
+PASS
+ok  	github.com/legamerdc/hive/algo/container/hashring	0.579s

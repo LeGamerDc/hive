@@ -43,6 +43,23 @@ type NodeIDI interface {
 	ID() string
 }
 
+// NodeWeightI optionally advertises relative hash-ring capacity. A missing
+// implementation or zero weight means one. Publish a fresh discovery snapshot
+// when changing weight; all clients and servers must see the same value.
+type NodeWeightI interface {
+	HashWeight() uint32
+}
+
+// NodeWeight returns normalized capacity for a discovered node.
+func NodeWeight(node NodeEntryI) uint32 {
+	if weighted, ok := node.(NodeWeightI); ok {
+		if weight := weighted.HashWeight(); weight != 0 {
+			return weight
+		}
+	}
+	return 1
+}
+
 // NodeDiscoveryI 节点发现接口
 // 用于监听集群中节点的变化
 // 接口设计与 naming.DiscoveryI[NodeEntryI] 对齐

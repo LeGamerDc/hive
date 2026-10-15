@@ -12,33 +12,39 @@
 集群里每个节点、以及每个客户端的 balancer，都各自独立地构建这个环。只要有一处算出不同的结果，
 请求就会永远送到会返回 `ErrWrongNode` 的节点上。因此环的构建必须是**输入相同则输出逐位相同**的纯函数。
 
-`NewConsistentHash` 里有一处容易被当成整洁性优化、实际是正确性必需的操作：
-**先把 `dataMap` 的 key 排序再建环**。
+框架现直接复用 [algo/container/hashring](../algo/container/hashring/README.md)，协议标识为
+`xxhash64-framed-v2`。默认每单位权重 **512 个虚拟节点**，查询二分找第一个 `>= hash`
+的位置并在环尾回绕。节点身份始终取 `RegisterKey`。
 
+```text
+vnode = xxHash64("hive/hashring/v2/node\x00" || LE64(len(key)) || key || LE64(i))
+query = xxHash64("hive/hashring/v2/key\x00" || routeKey)
+i in [0, 512 * weight)
 ```
-for each node key k (in sorted order):
-    for i in [0, replica):
-        hash = fnv32(Salt + k + itoa(i*replica))
-        if hash not already in ring:      <-- collision: first writer wins
-            ring[hash] = node
-```
 
-冲突处理是"先到先得"。Go 的 map 遍历顺序是随机的，**不排序 + 先到先得 = 同一份节点列表
-在两台机器上可能生成两个不同的环**。排序把"先到"变成确定的，冲突才成为无害的。
-冲突本身直接跳过而不做二次探测：代价是极少数虚拟节点缺失（fnv-32 空间下，
-数十个节点量级的期望冲突数不到 1），换来的是实现里没有任何依赖顺序的状态。
+长度和序号使用固定 8 字节小端编码，节点名称不会与副本序号拼接混淆。序号不乘副本总数，
+提高副本数或单个节点权重时，已存在的点位置保持稳定。节点名按字典序排序；hash 相同时
+字典序最小的节点获胜，从而不受 map 遍历顺序影响。64 位 hash 大幅降低偶然碰撞概率，
+`Diagnostics()` 仍报告丢弃点和每节点实际份额，不能把碰撞视为绝对不可能。
 
-其余确定性要素：`Salt = "lg*@10ums"`、`DefaultReplicas = 1000`、查询侧
-`hash = fnv32(Salt + key + Salt)` 后二分找第一个 `>= hash` 的虚拟节点、越界回绕到 0。
-虚拟节点数取 1000 是均匀性与构建成本的折中——N 个节点意味着每次环重建要排序 N×1000 个整数。
+存储采用 `[]uint64` hash 与节点下标数组，最多 65536 个节点时每点 10 字节，
+更大规模使用 32 位下标、每点 12 字节。节点值集中存储，点数组不含指针。
+长 routeKey 查询也不分配临时字符串；单节点查询直接返回唯一值。
 
-> 仓库里另有一个通用实现 [algo/container/hashring](../algo/container/hashring/README.md)。
-> 框架核心没有改用它，因为两者的虚拟节点命名（`k#i` vs `Salt+k+itoa(i*replica)`）与哈希函数
-> （fnv32a vs fnv32）不同，环的布局不兼容。滚动升级期间新旧版本会同时在线，
-> 换算法等于让集群短时间内持有两个互不相同的环。
+服务端和两种 Ketama picker 都读取可选的 `provider.NodeWeightI`。未实现该接口或返回零
+均按权重 1 处理；`standards/node.Node.Weight` 的 JSON 字段会随发现同步。
+已发布的权重应视为不可变，更新时通过新快照发布。客户端和服务端必须使用相同的成员、权重
+和副本配置，见 [balancer/README.md](../balancer/README.md) §7。
 
-**环上的 key 是 `RegisterKey`**，客户端 balancer 必须使用同一个 key、同样的 replica 与 salt，
-见 [balancer/README.md](../balancer/README.md) §7。
+同一成员及权重下，`Rebind` 只创建新的值表，复用只读拓扑。服务端节点元数据更新、客户端
+SubConn 状态变化因此不再重新生成和排序虚拟点；旧 Picker 的值表仍保持独立。
+`Diagnostics()` 返回算法、指纹、名义/实际点数、点存储字节数与各节点的权重/点数/弧长份额。
+框架每次实际构建拓扑后，通过全局 logger 打印一行 Info 级别的 `hashring built` 日志，
+包含算法、环指纹、节点数、副本数、名义/实际点数、碰撞数、点存储字节数和构建耗时。
+`Rebind` 只复用拓扑，不打印构建日志；hashring 不单独注册 Prometheus 指标。
+
+本次协议变更按**全量停服更新**部署：新旧环映射不同，所有服务端和客户端应一起更新，
+没有保留双环兼容路径。完整实测见 [优化结果](../tests/benchmark/ketama/IMPLEMENTATION.md)。
 
 ---
 

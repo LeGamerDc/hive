@@ -95,13 +95,15 @@ func newRing(me provider.NodeEntryI, hosts []provider.NodeEntryI, or *ring) *rin
 		myhost: me,
 	}
 
-	hostMap := make(map[string]provider.NodeEntryI)
-	ringMap := make(map[string]any)
+	hostMap := make(map[string]provider.NodeEntryI, len(hosts)+1)
+	ringMap := make(map[string]any, len(hosts)+1)
+	weights := make(map[string]uint32, len(hosts)+1)
 
 	for _, h := range hosts {
 		hostMap[h.RegisterKey()] = h
 		if !h.IsMigrating() {
 			ringMap[h.RegisterKey()] = h
+			weights[h.RegisterKey()] = provider.NodeWeight(h)
 		}
 	}
 
@@ -110,10 +112,19 @@ func newRing(me provider.NodeEntryI, hosts []provider.NodeEntryI, or *ring) *rin
 		hostMap[me.RegisterKey()] = me
 		if !me.IsMigrating() {
 			ringMap[me.RegisterKey()] = me
+			weights[me.RegisterKey()] = provider.NodeWeight(me)
+		} else {
+			delete(ringMap, me.RegisterKey())
+			delete(weights, me.RegisterKey())
 		}
 	}
 
-	r.hashr = NewConsistentHash(ringMap, DefaultReplicas)
+	if or != nil {
+		r.hashr, _ = or.hashr.Rebind(ringMap, weights)
+	}
+	if r.hashr == nil {
+		r.hashr = NewWeightedConsistentHash(ringMap, weights, DefaultReplicas)
+	}
 	r.hostMap = hostMap
 
 	// Handle sudden death protection

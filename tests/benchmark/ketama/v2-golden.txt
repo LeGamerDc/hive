@@ -1,0 +1,4 @@
+=== RUN   TestV2ProtocolGolden
+--- PASS: TestV2ProtocolGolden (0.00s)
+PASS
+ok  	github.com/legamerdc/hive/algo/container/hashring	0.422s

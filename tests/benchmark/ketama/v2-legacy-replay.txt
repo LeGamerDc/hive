@@ -1,0 +1,19 @@
+=== RUN   TestAuditEncodingAndPrefixCollision
+    ketama_audit_test.go:321: AUDIT {"kind":"ambiguous_encoding","data":{"arc":{"CV":0.04193790256977081,"MinMean":0.9580620974302292,"MaxMean":1.0419379025697708},"dropped":99,"input":"lg*@10umsnode-111000","points":1901}}
+    ketama_audit_test.go:340: AUDIT {"kind":"prefix_collision","data":{"a":"node-5c86afad986d62dc","attempts":98950,"b":"node-39b7b8246b5223f9","hash":3268378551,"points":1000,"shares":[0,4294967296]}}
+--- PASS: TestAuditEncodingAndPrefixCollision (0.03s)
+=== RUN   TestAuditEncodingCounts
+    ketama_audit_test.go:358: AUDIT {"kind":"collision_causes","data":{"distinct_input_hash_collisions":0,"identical_inputs":8019,"nodes":100}}
+    ketama_audit_test.go:358: AUDIT {"kind":"collision_causes","data":{"distinct_input_hash_collisions":8,"identical_inputs":88938,"nodes":1000}}
+--- PASS: TestAuditEncodingCounts (0.36s)
+=== RUN   TestAuditCompatibility
+    ketama_audit_test.go:393: AUDIT {"kind":"compatibility","data":{"checked":9857184,"differences":0}}
+--- PASS: TestAuditCompatibility (2.31s)
+=== RUN   TestAuditGeneric
+    ketama_audit_test.go:530: AUDIT {"kind":"generic","data":{"nodes":100,"replicas":100,"samples":1000000,"stats":{"CV":0.3084826422993683,"MinMean":0.4606,"MaxMean":2.1103}}}
+    ketama_audit_test.go:530: AUDIT {"kind":"generic","data":{"nodes":100,"replicas":1000,"samples":1000000,"stats":{"CV":0.10460393682840051,"MinMean":0.747,"MaxMean":1.312}}}
+    ketama_audit_test.go:534: AUDIT {"kind":"invalid_replicas","data":{"pick":null,"points":0,"replicas":-1}}
+    ketama_audit_test.go:534: AUDIT {"kind":"invalid_replicas","data":{"pick":null,"points":0,"replicas":0}}
+--- PASS: TestAuditGeneric (0.21s)
+PASS
+ok  	github.com/legamerdc/hive/hashring	3.193s

@@ -15,7 +15,8 @@
 **1）Picker 之间需要共享状态。** `base.PickerBuilder` 每次状态变化都被重新 `Build`，
 Picker 是一次性的。但 Hive 的对象→节点缓存必须**跨 Picker 存活**（否则每次节点抖动都清空缓存）。
 解法是多引入一层 `PickerBuilderInit`：`Init()` 在每条 ClientConn 构造 balancer 时调用一次，返回的 `PickerBuilder`
-持有长期状态（`statefulKetamaPickerBuilder.pickerCache`），后续每次 `Build` 只重建路由视图。
+持有长期状态（`statefulKetamaPickerBuilder.pickerCache` 和 `lastRing`），后续每次 `Build`
+创建独立的连接值表。成员身份和权重不变时通过 `Rebind` 复用只读环拓扑，不修改旧 Picker。
 对应地，`xBalancer.Close()` 会探测 `PickerBuilder` 是否实现了 `Close()` 并调用它，
 让缓存的后台清理 goroutine 随连接一起退出。
 
@@ -47,7 +48,8 @@ BalancerAttributes**，base balancer 因此看不到"只有属性变了"这类�
 ## 2. VipLast：哪些更新可以被合并掉
 
 Picker 重建走 `last.VipLast`（[algo/job/last](../algo/job/last/README.md)）而不是直接调用，
-因为节点批量变更时 `UpdateSubConnState` 会连珠炮式触发，每次都重建环（N×1000 个虚拟节点）没有意义。
+因为节点批量变更时 `UpdateSubConnState` 会连珠炮式触发，每次都重建视图没有意义。
+真正需要改变拓扑时，每单位权重默认生成 512 个虚拟节点；只有连接状态或节点值变化时则复用拓扑。
 
 区分 VIP 与普通的依据是**这次更新有没有带回调**：
 
@@ -148,8 +150,9 @@ ctx 没给 objectKey 时才退化为 `objectKey = routeKey`。
 
 ## 7. 与服务端环必须算出同一个结果
 
-客户端 Picker 和服务端 `hashring` 用的是**同一个** `hashring.NewConsistentHash`、
-同一个 `DefaultReplicas`、同一个 `Salt`，并且都以 `RegisterKey` 作为环上的 key、
+客户端 Picker 和服务端 `hashring` 用的是**同一个** `hashring.NewWeightedConsistentHash`、
+同一个 `DefaultReplicas = 512`、同一个 `xxhash64-framed-v2` 协议，
+通过 `provider.NodeWeight` 读取相同权重，并且都以 `RegisterKey` 作为环上的 key、
 都排除 `IsMigrating()` 的节点。任何一侧偏离，客户端就会持续把请求送到会返回 `ErrWrongNode` 的节点上。
 
 细节见 [hashring/README.md](../hashring/README.md)。无状态的路由策略（随机、轮询、指定）

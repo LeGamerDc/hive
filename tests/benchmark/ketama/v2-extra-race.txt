@@ -1,0 +1,12 @@
+=== RUN   TestV2StreamingHashMatchesReference
+--- PASS: TestV2StreamingHashMatchesReference (0.13s)
+PASS
+ok  	github.com/legamerdc/hive/algo/container/hashring	1.554s
+=== RUN   TestNodeWeightNormalization
+--- PASS: TestNodeWeightNormalization (0.00s)
+PASS
+ok  	github.com/legamerdc/hive/provider	1.466s
+=== RUN   TestHashWeightSurvivesDiscoveryAndClone
+--- PASS: TestHashWeightSurvivesDiscoveryAndClone (0.00s)
+PASS
+ok  	github.com/legamerdc/hive/standards/node	1.444s

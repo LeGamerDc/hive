@@ -4,6 +4,7 @@ import (
 	"github.com/legamerdc/hive/balancer"
 	sctx "github.com/legamerdc/hive/context"
 	"github.com/legamerdc/hive/hashring"
+	"github.com/legamerdc/hive/provider"
 	grpcbalancer "google.golang.org/grpc/balancer"
 	"google.golang.org/grpc/balancer/base"
 )
@@ -22,15 +23,17 @@ func (k *ketamaPickerBuilderInit) Init() balancer.PickerBuilder {
 	return &ketamaPickerBuilder{}
 }
 
-type ketamaPickerBuilder struct{}
+type ketamaPickerBuilder struct{ lastRing *hashring.ConsistentHash }
 
 func (k *ketamaPickerBuilder) Build(info balancer.PickerBuildInfo) grpcbalancer.Picker {
 	if len(info.SCs) == 0 {
+		k.lastRing = nil
 		return base.NewErrPicker(grpcbalancer.ErrNoSubConnAvailable)
 	}
 
-	hashMap := make(map[string]any)
-	hostIDs := make(hostIDPicker)
+	hashMap := make(map[string]any, len(info.SCs))
+	weights := make(map[string]uint32, len(info.SCs))
+	hostIDs := make(hostIDPicker, len(info.SCs))
 
 	for subConn, connInfo := range info.SCs {
 		//nolint:staticcheck // resolver.Address.BalancerAttributes 已废弃，gRPC 暂无等价替代
@@ -48,14 +51,21 @@ func (k *ketamaPickerBuilder) Build(info balancer.PickerBuildInfo) grpcbalancer.
 		}
 		hostIDs.add(hc)
 		hashMap[host.RegisterKey()] = hc
+		weights[host.RegisterKey()] = provider.NodeWeight(host)
 	}
 
 	if len(hashMap) == 0 {
+		k.lastRing = nil
 		return base.NewErrPicker(balancer.ErrNoValidConn)
 	}
 
+	ring, reused := k.lastRing.Rebind(hashMap, weights)
+	if !reused {
+		ring = hashring.NewWeightedConsistentHash(hashMap, weights, hashring.DefaultReplicas)
+	}
+	k.lastRing = ring
 	return &ketamaPicker{
-		ring:    hashring.NewConsistentHash(hashMap, hashring.DefaultReplicas),
+		ring:    ring,
 		hostIDs: hostIDs,
 	}
 }

@@ -29,6 +29,7 @@ func (s statefulKetamaPickerBuilderInit) Init() PickerBuilder {
 
 type statefulKetamaPickerBuilder struct {
 	pickerCache *Cache
+	lastRing    *hashring.ConsistentHash
 }
 
 // Close stops the picker builder's background goroutine
@@ -40,14 +41,16 @@ func (k *statefulKetamaPickerBuilder) Close() {
 
 func (k *statefulKetamaPickerBuilder) Build(info PickerBuildInfo) balancer.Picker {
 	if len(info.SCs) == 0 {
+		k.lastRing = nil
 		return base.NewErrPicker(balancer.ErrNoSubConnAvailable)
 	}
 
-	hashMap := make(map[string]any)
-	hostIDs := make(map[string]*hostConn)
+	hashMap := make(map[string]any, len(info.SCs))
+	weights := make(map[string]uint32, len(info.SCs))
+	hostIDs := make(map[string]*hostConn, len(info.SCs))
 	// hostMap remains keyed by RegisterKey because cache entries persist that
 	// stable registration identity across picker rebuilds.
-	hostMap := make(map[string]*hostConn)
+	hostMap := make(map[string]*hostConn, len(info.SCs))
 
 	for subConn, connInfo := range info.SCs {
 		//nolint:staticcheck // resolver.Address.BalancerAttributes 已废弃，gRPC 暂无等价替代
@@ -67,10 +70,15 @@ func (k *statefulKetamaPickerBuilder) Build(info PickerBuildInfo) balancer.Picke
 		if !host.IsMigrating() {
 			hostIDs[statefulHostID(host)] = hc
 			hashMap[host.RegisterKey()] = hc
+			weights[host.RegisterKey()] = provider.NodeWeight(host)
 		}
 	}
 
-	ch := hashring.NewConsistentHash(hashMap, hashring.DefaultReplicas)
+	ch, reused := k.lastRing.Rebind(hashMap, weights)
+	if !reused {
+		ch = hashring.NewWeightedConsistentHash(hashMap, weights, hashring.DefaultReplicas)
+	}
+	k.lastRing = ch
 
 	return &statefulKetamaPicker{
 		ch:          ch,

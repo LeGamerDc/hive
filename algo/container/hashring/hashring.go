@@ -1,80 +1,70 @@
-// Package hashring 提供一个不可变的一致性哈希环，把 key 稳定地映射到一组节点中的一个。
-//
-// 用法：
-//
-//	nodes := map[string]*Server{"10.0.0.1:8080": s1, "10.0.0.2:8080": s2}
-//	ring := hashring.New(nodes)
-//	srv, ok := ring.Get("user:12345") // ok == false 仅当环为空
-//
-// map 的 key 只用于计算节点在环上的位置，value 是查询返回的东西，两者可以毫不相关。
-//
-// Ring 一经 New 就完全只读，没有 Add/Remove 也没有锁，可被任意多个 goroutine 并发读取
-// （自定义 HashFunc 时还取决于该函数是否满足 HashFunc 契约）。
-// 成员变化的处理方式是重建整个环再原子换掉指针：
-//
-//	var cur atomic.Pointer[hashring.Ring[*Server]]
-//	cur.Store(hashring.New(nodes)) // 成员变化时重新构建并 Store
-//	srv, ok := cur.Load().Get("user:12345")
-//
-// 默认哈希是 fnv32a；需要更均匀的分布、或需要多套互不相关的环时用 WithHashFunc。
+// Package hashring provides immutable, weighted consistent hash rings.
+// Values are separate from the compact topology, so metadata-only updates can
+// share point storage while retaining independent snapshots.
 package hashring
 
 import (
-	"hash/fnv"
+	"cmp"
+	"encoding/binary"
+	"fmt"
 	"slices"
 	"sort"
-	"strconv"
+
+	"github.com/cespare/xxhash/v2"
 )
 
-// HashFunc 定义哈希函数签名，输出即环上位置，空间为 [0, 2^32)。
-//
-// 契约：对同一输入稳定、不修改 data、不依赖可变共享状态、无副作用、可并发重入，
-// 且有足够熵和低碰撞率——碰撞的虚拟节点会被直接跳过，低熵函数可能让部分真实节点完全不可达。
-// New 不会验证这些条件。
+// DefaultReplicas gives approximately 4.4% relative standard deviation for
+// equal-weight nodes under the independent, uniform hash model.
+const DefaultReplicas = 512
+
+// Algorithm identifies the routing protocol. All participants must agree on
+// algorithm, replicas, node identities and weights.
+const Algorithm = "xxhash64-framed-v2"
+
+const (
+	nodeDomain = "hive/hashring/v2/node\x00"
+	keyDomain  = "hive/hashring/v2/key\x00"
+)
+
+// HashFunc is the original 32-bit customization API. Results are promoted to
+// the high 32 bits of the ring. Prefer Hash64Func for new implementations.
 type HashFunc func(data []byte) uint32
 
-// Ring 是一个一致性哈希环。构造完成后完全只读，可被多个 goroutine 并发使用而无需加锁
-// （自定义 HashFunc 时该函数也必须并发安全）。零值不可用，必须通过 New 创建。
-type Ring[V any] struct {
-	keys     []uint32     // 升序的虚拟节点哈希值
-	ring     map[uint32]V // 哈希值 -> 节点映射
-	nodeLen  int          // 真实节点数
-	hashFunc HashFunc
-}
+// Hash64Func must be deterministic, concurrency safe and side-effect free.
+// It must not modify or retain data; construction reuses the input buffer.
+// Poor hashes can leave nodes with zero ownership. Default xxHash is not
+// cryptographic; custom hashes are responsible for their security properties.
+type Hash64Func func(data []byte) uint64
 
 type config struct {
 	replicas int
-	hashFunc HashFunc
+	weights  map[string]uint32
+	hashFunc Hash64Func
 }
 
-// Option 是 New 的配置选项。
 type Option func(*config)
 
-// WithReplicas 设置每个真实节点的虚拟节点数，默认 100；n <= 0 时忽略本选项。
-//
-// 调大能改善分布均匀性，但收益递减，而内存与构建耗时线性增长（实测数据见 README）。
-func WithReplicas(n int) Option {
+// WithReplicas sets points per unit of weight. Nonpositive values panic in New.
+func WithReplicas(n int) Option { return func(c *config) { c.replicas = n } }
+
+// WithWeights sets relative integer capacity. Omitted nodes have weight 1.
+// Explicit zero weights and unknown node names panic in New. Remove a node from
+// the input map to exclude it. Changing one weight only adds/removes its points.
+func WithWeights(weights map[string]uint32) Option {
+	return func(c *config) { c.weights = weights }
+}
+
+// WithHashFunc sets a custom 32-bit hash; nil leaves the current option unchanged.
+func WithHashFunc(fn HashFunc) Option {
 	return func(c *config) {
-		if n > 0 {
-			c.replicas = n
+		if fn != nil {
+			c.hashFunc = func(data []byte) uint64 { return uint64(fn(data)) << 32 }
 		}
 	}
 }
 
-// WithHashFunc 设置自定义哈希函数，默认 fnv32a；fn 为 nil 时忽略本选项。
-// fn 必须满足 HashFunc 契约。
-//
-// fn 同时用于虚拟节点定位和 Get 的 key 定位，换掉它会让整个环重新洗牌，只能在构造时决定。
-// 常见用途是换更好的散列，或者加盐得到互不相关的多套环：
-//
-//	salt := []byte("my-salt")
-//	hashring.WithHashFunc(func(data []byte) uint32 {
-//	    h := fnv.New32a()
-//	    h.Write(salt)
-//	    h.Write(data)
-//	    return h.Sum32()
-//	})
-func WithHashFunc(fn HashFunc) Option {
+// WithHash64Func sets a custom 64-bit hash; nil leaves the current option unchanged.
+func WithHash64Func(fn Hash64Func) Option {
 	return func(c *config) {
 		if fn != nil {
 			c.hashFunc = fn
@@ -82,91 +72,285 @@ func WithHashFunc(fn HashFunc) Option {
 	}
 }
 
-func defaultHashFunc(data []byte) uint32 {
-	h := fnv.New32a()
-	_, _ = h.Write(data) // hash.Hash.Write 契约上恒返回 nil error
-	return h.Sum32()
+type member struct {
+	key    string
+	weight uint32
 }
 
-// New 构建一致性哈希环。
-//
-// nodes 是 "节点标识 -> 节点值" 的映射：标识（通常是 addr、registerKey 之类的稳定字符串）
-// 只用于计算它在环上的位置，值是 Get 命中时返回的东西。nodes 为空（含 nil）时得到一个
-// 合法但永远返回 false 的空环。New 不持有 nodes，返回后调用方可以随意改动它。
-//
-// 相同的 nodes 与选项必定得到相同的环，与 map 的遍历顺序无关。
-//
-// 复杂度 O(N log N)、空间 O(N)，N = len(nodes) * replicas。
+type topology struct {
+	nodes       []member
+	hashes      []uint64
+	owners16    []uint16
+	owners32    []uint32
+	replicas    int
+	requested   int
+	algorithm   string
+	fingerprint uint64
+	stats       []NodeStats
+}
+
+func (t *topology) owner(i int) int {
+	if t.owners16 != nil {
+		return int(t.owners16[i])
+	}
+	return int(t.owners32[i])
+}
+
+// Ring is safe for concurrent reads. New and Rebind never retain the input map.
+// Values themselves remain caller-owned. A zero Ring behaves as an empty ring.
+type Ring[V any] struct {
+	topology *topology
+	values   []V
+	hashFunc Hash64Func // nil selects the allocation-free default string path
+}
+
+type point struct {
+	hash  uint64
+	owner uint32
+}
+
+// New builds a ring in O(P log P) time, P = replicas * sum(weights).
+// Invalid replicas/weights and size overflow panic before allocating points.
+// Ties go to the lexicographically smallest identity, independent of map order.
+// Vnode encoding is domain || uint64(len(name)) || name || uint64(index), with
+// little endian integers. Index is independent of the replica count.
 func New[V any](nodes map[string]V, opts ...Option) *Ring[V] {
-	cfg := &config{
-		replicas: 100,
-		hashFunc: defaultHashFunc,
-	}
+	cfg := config{replicas: DefaultReplicas}
 	for _, opt := range opts {
-		opt(cfg)
+		opt(&cfg)
 	}
-
-	r := &Ring[V]{
-		keys:     make([]uint32, 0, len(nodes)*cfg.replicas),
-		ring:     make(map[uint32]V),
-		nodeLen:  len(nodes),
-		hashFunc: cfg.hashFunc,
+	if cfg.replicas <= 0 {
+		panic("hashring: replicas must be positive")
 	}
-
-	if len(nodes) == 0 {
-		return r
+	if uint64(len(nodes)) > uint64(1)<<32 {
+		panic("hashring: too many nodes")
 	}
-
-	// 排序后再插入，保证相同输入产生完全相同的环（map 遍历顺序随机，冲突时先来的赢）
-	nodeKeys := make([]string, 0, len(nodes))
-	for k := range nodes {
-		nodeKeys = append(nodeKeys, k)
-	}
-	sort.Strings(nodeKeys)
-
-	for _, nodeKey := range nodeKeys {
-		node := nodes[nodeKey]
-		for i := 0; i < cfg.replicas; i++ {
-			virtualKey := nodeKey + "#" + strconv.Itoa(i)
-			hash := cfg.hashFunc([]byte(virtualKey))
-			// 哈希冲突时跳过，不做开放寻址
-			if _, exists := r.ring[hash]; !exists {
-				r.keys = append(r.keys, hash)
-				r.ring[hash] = node
-			}
+	for key, weight := range cfg.weights {
+		if _, ok := nodes[key]; !ok {
+			panic("hashring: weight for unknown node " + key)
+		}
+		if weight == 0 {
+			panic("hashring: weight must be positive")
 		}
 	}
-
-	slices.Sort(r.keys)
-
+	t := &topology{replicas: cfg.replicas, algorithm: Algorithm, nodes: make([]member, 0, len(nodes))}
+	if cfg.hashFunc != nil {
+		t.algorithm = "custom-framed-v2"
+	}
+	// The temporary point array occupies 16 bytes per point.
+	maxPoints := int(^uint(0)>>1) / 16
+	for key := range nodes {
+		weight := uint32(1)
+		if w, ok := cfg.weights[key]; ok {
+			weight = w
+		}
+		if uint64(weight) > uint64((maxPoints-t.requested)/cfg.replicas) {
+			panic("hashring: virtual node count overflows allocation size")
+		}
+		t.requested += int(weight) * cfg.replicas
+		t.nodes = append(t.nodes, member{key, weight})
+	}
+	slices.SortFunc(t.nodes, func(a, b member) int { return cmp.Compare(a.key, b.key) })
+	r := &Ring[V]{topology: t, values: make([]V, len(nodes)), hashFunc: cfg.hashFunc}
+	points := make([]point, 0, t.requested)
+	var number [8]byte
+	var input []byte
+	for owner, node := range t.nodes {
+		r.values[owner] = nodes[node.key]
+		var prefix xxhash.Digest
+		prefix.Reset()
+		binary.LittleEndian.PutUint64(number[:], uint64(len(node.key)))
+		_, _ = prefix.WriteString(nodeDomain)
+		_, _ = prefix.Write(number[:])
+		_, _ = prefix.WriteString(node.key)
+		if cfg.hashFunc != nil {
+			input = append(input[:0], nodeDomain...)
+			input = append(input, number[:]...)
+			input = append(input, node.key...)
+			input = append(input, number[:]...)
+		}
+		for i := range int(node.weight) * cfg.replicas {
+			binary.LittleEndian.PutUint64(number[:], uint64(i))
+			var hash uint64
+			if cfg.hashFunc == nil {
+				d := prefix
+				_, _ = d.Write(number[:])
+				hash = d.Sum64()
+			} else {
+				copy(input[len(input)-8:], number[:])
+				hash = cfg.hashFunc(input)
+			}
+			points = append(points, point{hash, uint32(owner)})
+		}
+	}
+	slices.SortFunc(points, func(a, b point) int {
+		if order := cmp.Compare(a.hash, b.hash); order != 0 {
+			return order
+		}
+		return cmp.Compare(a.owner, b.owner)
+	})
+	unique := points[:0]
+	for _, p := range points {
+		if len(unique) == 0 || unique[len(unique)-1].hash != p.hash {
+			unique = append(unique, p)
+		}
+	}
+	t.hashes = make([]uint64, len(unique))
+	if len(nodes) <= 1<<16 {
+		t.owners16 = make([]uint16, len(unique))
+	} else {
+		t.owners32 = make([]uint32, len(unique))
+	}
+	t.stats = make([]NodeStats, len(nodes))
+	var fingerprint xxhash.Digest
+	fingerprint.Reset()
+	_, _ = fingerprint.WriteString(t.algorithm)
+	binary.LittleEndian.PutUint64(number[:], uint64(t.replicas))
+	_, _ = fingerprint.Write(number[:])
+	for i, node := range t.nodes {
+		t.stats[i] = NodeStats{Key: node.key, Weight: node.weight}
+		binary.LittleEndian.PutUint64(number[:], uint64(len(node.key)))
+		_, _ = fingerprint.Write(number[:])
+		_, _ = fingerprint.WriteString(node.key)
+		binary.LittleEndian.PutUint64(number[:], uint64(node.weight))
+		_, _ = fingerprint.Write(number[:])
+	}
+	var encoded [12]byte
+	for i, p := range unique {
+		t.hashes[i] = p.hash
+		if t.owners16 != nil {
+			t.owners16[i] = uint16(p.owner)
+		} else {
+			t.owners32[i] = p.owner
+		}
+		t.stats[p.owner].Points++
+		prev := unique[(i+len(unique)-1)%len(unique)].hash
+		t.stats[p.owner].Share += float64(p.hash-prev) / 18446744073709551616.0
+		binary.LittleEndian.PutUint64(encoded[:8], p.hash)
+		binary.LittleEndian.PutUint32(encoded[8:], p.owner)
+		_, _ = fingerprint.Write(encoded[:])
+	}
+	if len(unique) == 1 {
+		t.stats[unique[0].owner].Share = 1
+	}
+	t.fingerprint = fingerprint.Sum64()
 	return r
 }
 
-// Get 返回 key 顺时针方向遇到的第一个节点，复杂度 O(log N)，N = 虚拟节点总数。
-//
-// ok 为 false 只代表环上没有任何节点：只要环非空就一定命中，所以它不能用来判断节点是否健康。
-// 健康检查要在外层做，或重建一个不含故障节点的新环。
-func (r *Ring[V]) Get(key string) (V, bool) {
-	var zero V
-	if len(r.keys) == 0 {
-		return zero, false
+func (r *Ring[V]) keyHash(key string) uint64 {
+	if r.hashFunc != nil {
+		return r.hashFunc([]byte(keyDomain + key))
 	}
-
-	hash := r.hashFunc([]byte(key))
-
-	idx := sort.Search(len(r.keys), func(i int) bool {
-		return r.keys[i] >= hash
-	})
-
-	// 越过环尾则回绕
-	if idx == len(r.keys) {
-		idx = 0
-	}
-
-	return r.ring[r.keys[idx]], true
+	var d xxhash.Digest
+	d.Reset()
+	_, _ = d.WriteString(keyDomain)
+	_, _ = d.WriteString(key)
+	return d.Sum64()
 }
 
-// Len 返回构造时传入的真实节点数，不是虚拟节点数，也不受哈希冲突丢弃的影响。
+// Get returns the first clockwise owner, allocating nothing with the default
+// hash even for long keys. Single-node lookups bypass hashing and binary search.
+func (r *Ring[V]) Get(key string) (V, bool) {
+	var zero V
+	if r == nil || len(r.values) == 0 {
+		return zero, false
+	}
+	if len(r.values) == 1 {
+		return r.values[0], true
+	}
+	hash := r.keyHash(key)
+	t := r.topology
+	i := sort.Search(len(t.hashes), func(i int) bool { return t.hashes[i] >= hash })
+	if i == len(t.hashes) {
+		i = 0
+	}
+	return r.values[t.owner(i)], true
+}
+
+// Rebind replaces values while sharing topology. A different identity set
+// returns false. Rebuild with New when weights or configuration change.
+func (r *Ring[V]) Rebind(nodes map[string]V) (*Ring[V], bool) {
+	if r == nil || r.topology == nil || len(nodes) != len(r.values) {
+		return nil, false
+	}
+	for _, node := range r.topology.nodes {
+		if _, ok := nodes[node.key]; !ok {
+			return nil, false
+		}
+	}
+	values := make([]V, len(nodes))
+	for i, node := range r.topology.nodes {
+		values[i] = nodes[node.key]
+	}
+	return &Ring[V]{topology: r.topology, values: values, hashFunc: r.hashFunc}, true
+}
+
+// MatchesWeights compares normalized weights without retaining the supplied map.
+func (r *Ring[V]) MatchesWeights(weights map[string]uint32) bool {
+	if r == nil || r.topology == nil || len(weights) > len(r.values) {
+		return false
+	}
+	matched := 0
+	for _, node := range r.topology.nodes {
+		w, ok := weights[node.key]
+		if ok {
+			matched++
+		} else {
+			w = 1
+		}
+		if w != node.weight {
+			return false
+		}
+	}
+	return matched == len(weights)
+}
+
+// SharesTopology reports whether snapshots share point storage.
+func (r *Ring[V]) SharesTopology(other *Ring[V]) bool {
+	return r != nil && other != nil && r.topology != nil && r.topology == other.topology
+}
+
+// Len returns real node count, including any hidden by custom hash collisions.
 func (r *Ring[V]) Len() int {
-	return r.nodeLen
+	if r == nil {
+		return 0
+	}
+	return len(r.values)
+}
+
+// VirtualNodes returns the actual point count after collision removal.
+func (r *Ring[V]) VirtualNodes() int {
+	if r == nil || r.topology == nil {
+		return 0
+	}
+	return len(r.topology.hashes)
+}
+
+// NodeStats describes uniform hash-space ownership, not observed request load.
+type NodeStats struct {
+	Key    string
+	Weight uint32
+	Points int
+	Share  float64
+}
+
+// Diagnostics is a detached snapshot. Fingerprint includes canonical membership,
+// weights, configuration and actual sorted points; it excludes values.
+// PointBytes excludes metadata, values and temporary construction buffers.
+type Diagnostics struct {
+	Algorithm                                                        string
+	Fingerprint                                                      string
+	Nodes, Replicas, RequestedPoints, Points, Collisions, PointBytes int
+	Owners                                                           []NodeStats
+}
+
+func (r *Ring[V]) Diagnostics() Diagnostics {
+	if r == nil || r.topology == nil {
+		return Diagnostics{}
+	}
+	t := r.topology
+	return Diagnostics{Algorithm: t.algorithm, Fingerprint: fmt.Sprintf("%016x", t.fingerprint),
+		Nodes: len(t.nodes), Replicas: t.replicas, RequestedPoints: t.requested, Points: len(t.hashes),
+		Collisions: t.requested - len(t.hashes), PointBytes: 8*len(t.hashes) + 2*len(t.owners16) + 4*len(t.owners32),
+		Owners: slices.Clone(t.stats)}
 }

@@ -52,9 +52,11 @@
   host 还在集合里、只是连接不 Ready 时，Pick 继续返回它并给出 `ErrRetry` —— **不会换节点**。
   换句话说 sticky 应对的是"节点没了"，不是"节点抖了一下"。
 
-Ketama 的环用 `hashring.NewConsistentHash`，key 取 `RegisterKey()`，
-虚拟节点数 `hashring.DefaultReplicas = 1000`；这和有状态侧的环参数一致，
-但两者是各自独立构建的，**不保证与服务端 hashring 选出同一个节点**——无状态场景也不需要。
+Ketama 使用 `hashring.NewWeightedConsistentHash`，key 取 `RegisterKey()`，
+每单位权重的虚拟节点数 `hashring.DefaultReplicas = 512`，协议为 `xxhash64-framed-v2`。
+权重经 `provider.NodeWeight` 归一化，缺失或零为 1。相同成员和权重会与有状态侧、服务端得到
+相同映射；节点发现的不同步仍可能使当时的成员视图不同。成员及权重未变时，Builder 通过
+`Rebind` 复用点数组，只生成包含最新连接状态的值表，旧 Picker 保持独立。
 
 ---
 

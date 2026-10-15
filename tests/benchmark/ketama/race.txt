@@ -1,0 +1,4 @@
+ok  	github.com/legamerdc/hive/hashring	1.621s
+ok  	github.com/legamerdc/hive/balancer	1.561s
+ok  	github.com/legamerdc/hive/standards/picker	1.454s
+ok  	github.com/legamerdc/hive/algo/container/hashring	25.047s

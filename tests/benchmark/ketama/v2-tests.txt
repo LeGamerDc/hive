@@ -1,0 +1,7 @@
+ok  	github.com/legamerdc/hive/algo/container/hashring	3.437s
+ok  	github.com/legamerdc/hive/hashring	0.523s
+ok  	github.com/legamerdc/hive/balancer	0.806s
+ok  	github.com/legamerdc/hive/standards/picker	0.705s
+?   	github.com/legamerdc/hive/provider	[no test files]
+?   	github.com/legamerdc/hive/standards/node	[no test files]
+?   	github.com/legamerdc/hive/internal/metrics	[no test files]

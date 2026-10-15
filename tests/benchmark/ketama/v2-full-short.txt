@@ -1,0 +1,124 @@
+?       github.com/legamerdc/hive       [no test files]
+ok      github.com/legamerdc/hive/algo/cache/lru        0.397s
+ok      github.com/legamerdc/hive/algo/container/concurrenthashmap      0.416s
+ok      github.com/legamerdc/hive/algo/container/hashring       0.669s
+ok      github.com/legamerdc/hive/algo/container/ringbuffer     0.428s
+ok      github.com/legamerdc/hive/algo/job/keyjob       0.679s
+ok      github.com/legamerdc/hive/algo/job/last 0.427s
+ok      github.com/legamerdc/hive/algo/utils/ch 0.469s
+ok      github.com/legamerdc/hive/algo/utils/panicwrap  0.570s
+ok      github.com/legamerdc/hive/algo/utils/syncx      0.419s
+ok      github.com/legamerdc/hive/balancer      0.360s
+ok      github.com/legamerdc/hive/context       0.392s
+ok      github.com/legamerdc/hive/core  0.405s
+ok      github.com/legamerdc/hive/dispatcher    2.361s
+ok      github.com/legamerdc/hive/hashring      0.589s
+ok      github.com/legamerdc/hive/internal/evictor      0.575s
+ok      github.com/legamerdc/hive/internal/keylock      0.562s
+?       github.com/legamerdc/hive/internal/metrics      [no test files]
+ok      github.com/legamerdc/hive/internal/ticker       0.686s
+ok      github.com/legamerdc/hive/logger        0.438s
+ok      github.com/legamerdc/hive/middleware/client     0.455s
+ok      github.com/legamerdc/hive/middleware/server     0.589s
+ok      github.com/legamerdc/hive/provider      0.419s
+?       github.com/legamerdc/hive/resolver      [no test files]
+?       github.com/legamerdc/hive/standards     [no test files]
+ok      github.com/legamerdc/hive/standards/hostmgr     1.944s
+ok      github.com/legamerdc/hive/standards/lock        0.460s
+ok      github.com/legamerdc/hive/standards/naming      90.751s
+ok      github.com/legamerdc/hive/standards/node        0.471s
+ok      github.com/legamerdc/hive/standards/picker      0.496s
+ok      github.com/legamerdc/hive/standards/streammgr   2.872s
+ok      github.com/legamerdc/hive/standards/sweep_lock  0.826s
+ok      github.com/legamerdc/hive/standards/worker      5.227s
+--- FAIL: TestConnect_SendBeforeConfirm_Discarded (0.00s)
+    connect_test.go:117:
+                Error Trace:    /Users/dc/Project/legamerdc/hive/stream/connect_test.go:93
+                                                        /Users/dc/Project/legamerdc/hive/stream/connect_test.go:117
+                Error:          Received unexpected error:
+                                listen tcp 127.0.0.1:0: bind: operation not permitted
+                Test:           TestConnect_SendBeforeConfirm_Discarded
+--- FAIL: TestConnect_Failure (0.00s)
+    connect_test.go:139:
+                Error Trace:    /Users/dc/Project/legamerdc/hive/stream/connect_test.go:93
+                                                        /Users/dc/Project/legamerdc/hive/stream/connect_test.go:139
+                Error:          Received unexpected error:
+                                listen tcp 127.0.0.1:0: bind: operation not permitted
+                Test:           TestConnect_Failure
+--- FAIL: TestConnect_WithMetadata (0.00s)
+    connect_test.go:157:
+                Error Trace:    /Users/dc/Project/legamerdc/hive/stream/connect_test.go:93
+                                                        /Users/dc/Project/legamerdc/hive/stream/connect_test.go:157
+                Error:          Received unexpected error:
+                                listen tcp 127.0.0.1:0: bind: operation not permitted
+                Test:           TestConnect_WithMetadata
+--- FAIL: TestConnect_Echo (0.00s)
+    connect_test.go:175:
+                Error Trace:    /Users/dc/Project/legamerdc/hive/stream/connect_test.go:93
+                                                        /Users/dc/Project/legamerdc/hive/stream/connect_test.go:175
+                Error:          Received unexpected error:
+                                listen tcp 127.0.0.1:0: bind: operation not permitted
+                Test:           TestConnect_Echo
+--- FAIL: TestServerStream_RecvDoneClosedOnClientCloseSend (0.00s)
+    connect_test.go:196:
+                Error Trace:    /Users/dc/Project/legamerdc/hive/stream/connect_test.go:93
+                                                        /Users/dc/Project/legamerdc/hive/stream/connect_test.go:196
+                Error:          Received unexpected error:
+                                listen tcp 127.0.0.1:0: bind: operation not permitted
+                Test:           TestServerStream_RecvDoneClosedOnClientCloseSend
+FAIL
+FAIL    github.com/legamerdc/hive/stream        0.757s
+?       github.com/legamerdc/hive/stream/proto  [no test files]
+ok      github.com/legamerdc/hive/svclife       1.403s
+--- FAIL: TestHealthCheckLivenessReadiness (0.00s)
+    healthcheck_test.go:59: listen: listen tcp 127.0.0.1:0: bind: operation not permitted
+--- FAIL: TestHealthCheckDrainBeforeDependencyStop (0.00s)
+    healthcheck_test.go:105: listen: listen tcp 127.0.0.1:0: bind: operation not permitted
+--- FAIL: TestHealthCheckCustomPaths (0.00s)
+    healthcheck_test.go:171: listen: listen tcp 127.0.0.1:0: bind: operation not permitted
+{"level":"info","ts":"2026-10-15T11:07:58.939+0800","caller":"svclife/log.go:29","msg":"[svclife] component init executing","app":"svclife","component":"health"}
+{"level":"error","ts":"2026-10-15T11:07:58.940+0800","caller":"svclife/log.go:43","msg":"[svclife] component init failed","app":"svclife","component":"health","error":"healthcheck: addr or listener is required","stacktrace":"github.com/legamerdc/hive/svclife.logComponentInitFailed\n\t/Users/dc/Project/legamerdc/hive/svclife/log.go:43\ngithub.com/legamerdc/hive/svclife.New\n\t/Users/dc/Project/legamerdc/hive/svclife/app.go:103\ngithub.com/legamerdc/hive/svclife/examples_test.TestHealthCheckConfigValidation.func1\n\t/Users/dc/Project/legamerdc/hive/svclife/examples/healthcheck_test.go:212\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195"}
+{"level":"info","ts":"2026-10-15T11:07:58.940+0800","caller":"svclife/log.go:29","msg":"[svclife] component init executing","app":"svclife","component":"health"}
+{"level":"error","ts":"2026-10-15T11:07:58.940+0800","caller":"svclife/log.go:43","msg":"[svclife] component init failed","app":"svclife","component":"health","error":"healthcheck: liveness path \"health\" must start with '/'","stacktrace":"github.com/legamerdc/hive/svclife.logComponentInitFailed\n\t/Users/dc/Project/legamerdc/hive/svclife/log.go:43\ngithub.com/legamerdc/hive/svclife.New\n\t/Users/dc/Project/legamerdc/hive/svclife/app.go:103\ngithub.com/legamerdc/hive/svclife/examples_test.TestHealthCheckConfigValidation.func1\n\t/Users/dc/Project/legamerdc/hive/svclife/examples/healthcheck_test.go:212\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195"}
+{"level":"info","ts":"2026-10-15T11:07:58.940+0800","caller":"svclife/log.go:29","msg":"[svclife] component init executing","app":"svclife","component":"health"}
+{"level":"error","ts":"2026-10-15T11:07:58.940+0800","caller":"svclife/log.go:43","msg":"[svclife] component init failed","app":"svclife","component":"health","error":"healthcheck: readiness path must not be empty","stacktrace":"github.com/legamerdc/hive/svclife.logComponentInitFailed\n\t/Users/dc/Project/legamerdc/hive/svclife/log.go:43\ngithub.com/legamerdc/hive/svclife.New\n\t/Users/dc/Project/legamerdc/hive/svclife/app.go:103\ngithub.com/legamerdc/hive/svclife/examples_test.TestHealthCheckConfigValidation.func1\n\t/Users/dc/Project/legamerdc/hive/svclife/examples/healthcheck_test.go:212\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195"}
+{"level":"info","ts":"2026-10-15T11:07:58.940+0800","caller":"svclife/log.go:29","msg":"[svclife] component init executing","app":"svclife","component":"health"}
+{"level":"error","ts":"2026-10-15T11:07:58.940+0800","caller":"svclife/log.go:43","msg":"[svclife] component init failed","app":"svclife","component":"health","error":"healthcheck: liveness and readiness path must differ (both \"/x\")","stacktrace":"github.com/legamerdc/hive/svclife.logComponentInitFailed\n\t/Users/dc/Project/legamerdc/hive/svclife/log.go:43\ngithub.com/legamerdc/hive/svclife.New\n\t/Users/dc/Project/legamerdc/hive/svclife/app.go:103\ngithub.com/legamerdc/hive/svclife/examples_test.TestHealthCheckConfigValidation.func1\n\t/Users/dc/Project/legamerdc/hive/svclife/examples/healthcheck_test.go:212\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195"}
+{"level":"info","ts":"2026-10-15T11:07:58.940+0800","caller":"svclife/log.go:29","msg":"[svclife] component init executing","app":"svclife","component":"health"}
+{"level":"error","ts":"2026-10-15T11:07:58.940+0800","caller":"svclife/log.go:43","msg":"[svclife] component init failed","app":"svclife","component":"health","error":"healthcheck: nil checker","stacktrace":"github.com/legamerdc/hive/svclife.logComponentInitFailed\n\t/Users/dc/Project/legamerdc/hive/svclife/log.go:43\ngithub.com/legamerdc/hive/svclife.New\n\t/Users/dc/Project/legamerdc/hive/svclife/app.go:103\ngithub.com/legamerdc/hive/svclife/examples_test.TestHealthCheckConfigValidation.func1\n\t/Users/dc/Project/legamerdc/hive/svclife/examples/healthcheck_test.go:212\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195"}
+--- FAIL: TestObservabilityMetrics (0.00s)
+    observability_test.go:14: listen: listen tcp 127.0.0.1:0: bind: operation not permitted
+--- FAIL: TestObservabilityPprof (0.00s)
+    observability_test.go:47: listen: listen tcp 127.0.0.1:0: bind: operation not permitted
+{"level":"info","ts":"2026-10-15T11:07:58.940+0800","caller":"svclife/log.go:29","msg":"[svclife] component init executing","app":"svclife","component":"observability"}
+{"level":"error","ts":"2026-10-15T11:07:58.940+0800","caller":"svclife/log.go:43","msg":"[svclife] component init failed","app":"svclife","component":"observability","error":"observability: at least one of metrics/pprof must be configured","stacktrace":"github.com/legamerdc/hive/svclife.logComponentInitFailed\n\t/Users/dc/Project/legamerdc/hive/svclife/log.go:43\ngithub.com/legamerdc/hive/svclife.New\n\t/Users/dc/Project/legamerdc/hive/svclife/app.go:103\ngithub.com/legamerdc/hive/svclife/examples_test.TestObservabilityRequiresEndpoint\n\t/Users/dc/Project/legamerdc/hive/svclife/examples/observability_test.go:75\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195"}
+--- FAIL: TestObservabilitySharedTarget (0.00s)
+    observability_test.go:89: listen: listen tcp 127.0.0.1:0: bind: operation not permitted
+--- FAIL: TestObservabilityHalfStartCleanup (0.00s)
+    observability_test.go:123: listen: listen tcp 127.0.0.1:0: bind: operation not permitted
+{"level":"info","ts":"2026-10-15T11:07:58.940+0800","caller":"svclife/log.go:29","msg":"[svclife] component init executing","app":"svclife","component":"registry"}
+{"level":"info","ts":"2026-10-15T11:07:58.940+0800","caller":"svclife/app.go:170","msg":"[svclife] app starting","app":"svclife"}
+{"level":"info","ts":"2026-10-15T11:07:58.940+0800","caller":"svclife/log.go:47","msg":"[svclife] phase executing","app":"svclife","component":"registry","phase":"start","hook_timeout":3}
+{"level":"info","ts":"2026-10-15T11:07:58.940+0800","caller":"svclife/log.go:55","msg":"[svclife] phase completed","app":"svclife","component":"registry","phase":"start","runtime":0.000035375}
+{"level":"info","ts":"2026-10-15T11:07:58.940+0800","caller":"svclife/app.go:249","msg":"[svclife] app started","app":"svclife","components":1}
+{"level":"info","ts":"2026-10-15T11:07:58.950+0800","caller":"svclife/shutdown.go:218","msg":"[svclife] app shutdown requested","app":"svclife","shutdown_source":"shutdowner","requested_mode":"quit","mode_before":"unset","mode_after":"quit"}
+{"level":"info","ts":"2026-10-15T11:07:58.950+0800","caller":"svclife/app.go:271","msg":"[svclife] app stopping","app":"svclife"}
+{"level":"info","ts":"2026-10-15T11:07:58.950+0800","caller":"svclife/log.go:47","msg":"[svclife] phase executing","app":"svclife","component":"registry","phase":"before_stop","hook_timeout":3}
+{"level":"info","ts":"2026-10-15T11:07:58.950+0800","caller":"svclife/log.go:55","msg":"[svclife] phase completed","app":"svclife","component":"registry","phase":"before_stop","runtime":0.000007208}
+{"level":"info","ts":"2026-10-15T11:07:58.950+0800","caller":"svclife/log.go:47","msg":"[svclife] phase executing","app":"svclife","component":"registry","phase":"after_stop","hook_timeout":1}
+{"level":"info","ts":"2026-10-15T11:07:58.950+0800","caller":"svclife/log.go:55","msg":"[svclife] phase completed","app":"svclife","component":"registry","phase":"after_stop","runtime":0.000004875}
+{"level":"info","ts":"2026-10-15T11:07:58.950+0800","caller":"svclife/app.go:288","msg":"[svclife] app stopped","app":"svclife"}
+{"level":"info","ts":"2026-10-15T11:07:58.950+0800","caller":"svclife/log.go:29","msg":"[svclife] component init executing","app":"svclife","component":"registry"}
+{"level":"info","ts":"2026-10-15T11:07:58.950+0800","caller":"svclife/app.go:170","msg":"[svclife] app starting","app":"svclife"}
+{"level":"info","ts":"2026-10-15T11:07:58.950+0800","caller":"svclife/log.go:47","msg":"[svclife] phase executing","app":"svclife","component":"registry","phase":"start","hook_timeout":3}
+{"level":"error","ts":"2026-10-15T11:07:58.950+0800","caller":"svclife/log.go:63","msg":"[svclife] phase failed","app":"svclife","component":"registry","phase":"start","runtime":0.000007208,"error_kind":"user","error":"svclife: phase \"start\" of component \"registry\" failed after 7.208µs: etcd: connection refused","stacktrace":"github.com/legamerdc/hive/svclife.logPhaseFailed\n\t/Users/dc/Project/legamerdc/hive/svclife/log.go:63\ngithub.com/legamerdc/hive/svclife.(*App).runPhase\n\t/Users/dc/Project/legamerdc/hive/svclife/phase_runner.go:74\ngithub.com/legamerdc/hive/svclife.(*App).start\n\t/Users/dc/Project/legamerdc/hive/svclife/app.go:226\ngithub.com/legamerdc/hive/svclife.(*App).Run\n\t/Users/dc/Project/legamerdc/hive/svclife/app.go:139\ngithub.com/legamerdc/hive/svclife/examples_test.TestRegistryStartFailureRollsBack\n\t/Users/dc/Project/legamerdc/hive/svclife/examples/registry_test.go:168\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195"}
+{"level":"info","ts":"2026-10-15T11:07:58.950+0800","caller":"svclife/app.go:420","msg":"[svclife] app rolling back","app":"svclife","started":0,"before_stop_timeout":15,"stop_timeout":15,"after_stop_timeout":15,"maintain_timeout":5400}
+{"level":"info","ts":"2026-10-15T11:07:58.950+0800","caller":"svclife/app.go:432","msg":"[svclife] rollback completed cleanly","app":"svclife"}
+{"level":"error","ts":"2026-10-15T11:07:58.950+0800","caller":"svclife/app.go:195","msg":"[svclife] app start failed","app":"svclife","error":"svclife: start failed: svclife: phase \"start\" of component \"registry\" failed after 7.208µs: etcd: connection refused","stacktrace":"github.com/legamerdc/hive/svclife.(*App).start.func1\n\t/Users/dc/Project/legamerdc/hive/svclife/app.go:195\ngithub.com/legamerdc/hive/svclife.(*App).start\n\t/Users/dc/Project/legamerdc/hive/svclife/app.go:231\ngithub.com/legamerdc/hive/svclife.(*App).Run\n\t/Users/dc/Project/legamerdc/hive/svclife/app.go:139\ngithub.com/legamerdc/hive/svclife/examples_test.TestRegistryStartFailureRollsBack\n\t/Users/dc/Project/legamerdc/hive/svclife/examples/registry_test.go:168\ntesting.tRunner\n\t/Users/dc/Library/Go/1.27.2/src/testing/testing.go:2195"}
+FAIL
+FAIL    github.com/legamerdc/hive/svclife/examples      0.659s
+?       github.com/legamerdc/hive/tests [no test files]
+ok      github.com/legamerdc/hive/tests/benchmark       0.538s
+ok      github.com/legamerdc/hive/tests/integration     2.728s
+?       github.com/legamerdc/hive/tests/testpb  [no test files]
+FAIL

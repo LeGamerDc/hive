@@ -15,6 +15,9 @@ type Node struct {
 	Addr      string `json:"addr"`
 	Migrating int32  `json:"migrating"` // 0 = not migrating, 1 = migrating
 	Timestamp int64  `json:"timestamp"`
+	// Weight is relative ring capacity; zero defaults to one. Treat it as
+	// immutable after publishing, and update discovery with a new node snapshot.
+	Weight uint32 `json:"weight,omitempty"`
 }
 
 // New creates a new Node
@@ -29,6 +32,14 @@ func New(key, addr string) *Node {
 // RegisterKey implements provider.NodeEntryI
 func (n *Node) RegisterKey() string {
 	return n.Key
+}
+
+// HashWeight implements provider.NodeWeightI.
+func (n *Node) HashWeight() uint32 {
+	if n.Weight == 0 {
+		return 1
+	}
+	return n.Weight
 }
 
 // RegisterValue implements provider.NodeEntryI
@@ -68,6 +79,7 @@ func (n *Node) Clone() provider.NodeEntryI {
 		Addr:      n.Addr,
 		Migrating: atomic.LoadInt32(&n.Migrating),
 		Timestamp: n.Timestamp,
+		Weight:    n.Weight,
 	}
 }
 

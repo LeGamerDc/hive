@@ -1,0 +1,9 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/legamerdc/hive/balancer
+cpu: Apple M2
+BenchmarkKetamaV2PickerStateRebuild 	   18009	     16206 ns/op	   22216 B/op	     219 allocs/op
+BenchmarkKetamaV2PickerStateRebuild 	   19177	     15680 ns/op	   22216 B/op	     219 allocs/op
+BenchmarkKetamaV2PickerStateRebuild 	   19362	     15580 ns/op	   22216 B/op	     219 allocs/op
+PASS
+ok  	github.com/legamerdc/hive/balancer	1.671s
