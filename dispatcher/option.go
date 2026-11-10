@@ -21,13 +21,14 @@ type Options struct {
 
 	// HoldFlagExpire is the distributed lock TTL. The refresh interval is
 	// derived as HoldFlagExpire/4; it is not separately configurable.
+	// The default and the zero-value fallback are both 8 hours.
 	HoldFlagExpire time.Duration
 }
 
 // DefaultOptions returns the default options
 func DefaultOptions() *Options {
 	return &Options{
-		HoldFlagExpire: 24 * time.Hour,
+		HoldFlagExpire: defaultHoldFlagExpire,
 	}
 }
 

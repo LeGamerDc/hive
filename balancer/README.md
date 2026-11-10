@@ -58,9 +58,12 @@ Picker 重建走 `last.VipLast`（[algo/job/last](../algo/job/last/README.md)）
 | SubConn 状态变化（`regeneratePicker(nil)`） | `Do` | 普通更新，只覆盖待处理的普通更新 |
 | resolver 地址更新且注册了回调（`cb != nil`） | `DoVip` | VIP，覆盖 VIP 槽并**清空**待处理的普通项 |
 
-回调由 `resolver.RegisterWithCallback` 注入，语义是"balancer 已经吸收完这批节点列表"。
-它必须**恰好执行一次且不能被丢**，所以走 VIP 槽；而它清掉的那些普通更新本来就只是更旧的状态快照，
-丢掉不损失信息。反过来，普通更新不清 VIP 槽，保证回调不会被后到的状态变化吞掉。
+回调由 `resolver.RegisterWithCallback` 注入，表示该任务对应的节点快照已用于发布 Picker，
+是允许合并中间更新的快照通知，不是完整的发现事件记录。**新的 VIP 会覆盖尚未执行的旧 VIP，
+因此旧快照的回调可能不执行**；已开始执行的任务不被替换。
+
+VIP 清掉的普通任务只表示更旧的状态快照。反过来，普通 SubConn 更新不清 VIP 槽，
+不会吞掉待执行的最新快照回调。回调必须快速返回，避免阻塞后续 Picker 更新。
 
 ---
 

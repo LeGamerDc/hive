@@ -2,6 +2,7 @@ package client
 
 import (
 	"context"
+	"errors"
 	"testing"
 
 	"github.com/legamerdc/hive/core"
@@ -85,7 +86,7 @@ func TestNodeErrRetryUnaryInterceptorRequiresRetryDetail(t *testing.T) {
 			interceptor := NodeErrRetryUnaryInterceptor(RetryOption{MaxAttempts: 1})
 
 			err := interceptor(context.Background(), "/test.Service/Method", nil, nil, nil, invoker)
-			if tt.wantAttempts == 1 && err != tt.firstErr {
+			if tt.wantAttempts == 1 && !errors.Is(err, tt.firstErr) {
 				t.Fatalf("interceptor error = %v, want %v", err, tt.firstErr)
 			}
 			if tt.wantAttempts > 1 && err != nil {

@@ -25,8 +25,8 @@
 //   - Build calls discovery.Copy(), so every ClientConn gets its own watch and
 //     closing one connection does not stop the others.
 //   - The callback passed to NewBuilderWithCallback / RegisterWithCallback runs
-//     after each node update and MUST be non-blocking; it is invoked from the
-//     balancer's update path.
+//     after a node snapshot is published by the balancer and MUST be non-blocking.
+//     Intermediate snapshots and their callbacks may be coalesced.
 package resolver
 
 import (
@@ -62,7 +62,9 @@ func NewBuilder(discovery provider.NodeDiscoveryI) *Builder {
 }
 
 // NewBuilderWithCallback creates a new resolver Builder with a callback
-// that is called after each host update. The callback must be non-blocking.
+// that runs after the balancer publishes a snapshot. Intermediate updates may
+// be coalesced; this is not an event log. The callback must be non-blocking and
+// must not modify the supplied nodes.
 func NewBuilderWithCallback(discovery provider.NodeDiscoveryI, cb func([]provider.NodeEntryI)) *Builder {
 	return &Builder{
 		discovery:    discovery,

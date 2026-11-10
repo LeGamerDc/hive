@@ -242,7 +242,8 @@ Dispatcher 初始化完成后调用它并把自己作为 factory 传入。
 
 ### 4.3 RPC 可靠性
 
-依赖 client 重试机制保障请求正确投递。对象迁移、瞬时网络错误会触发重新路由和重试。
+客户端默认只对框架显式标记的可重试错误重新路由和重试，例如对象迁移、尚未建立连接。
+普通传输层 `Unavailable` 不默认重试：服务端可能已经执行了请求，只是响应未送达，重复调用可能产生副作用。
 
 **无法保证**：对象无法在超时范围内准备就绪可能导致 RPC 失败；队列满会导致请求被拒绝。
 
@@ -277,9 +278,13 @@ Dispatcher 初始化完成后调用它并把自己作为 factory 传入。
 
 ## 5. 错误约定
 
-框架用 gRPC status code 表达可重试性：**`codes.Unavailable` 一律可重试**
-（`core.IsRetryableError` 即以此判定），客户端 `NodeErrRetryUnaryInterceptor` 会自动重试并标记
-`WithRetry` 让 balancer 绕过缓存重新选点。
+框架默认的可重试标记是 **`codes.Unavailable` 加 `errdetails.RetryInfo` detail**，
+`core.IsRetryableError` 同时检查两者，不根据错误文案判断。只有 `Unavailable` 状态码而没有 RetryInfo，
+或在其他状态码上携带 RetryInfo，都不满足这个框架标记。客户端 `NodeErrRetryUnaryInterceptor` 对标记错误重试，
+并设置 `WithRetry` 让 balancer 绕过缓存重新选点。
+
+调用方可通过 `RetryStatusCodes` 显式增加要重试的状态码；这会放宽默认规则，调用方应确保相应业务
+可以安全重复执行。下表描述默认策略。
 
 | 错误 | gRPC Code | 含义 | 客户端行为 |
 |------|-----------|------|------------|

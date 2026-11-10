@@ -86,6 +86,12 @@ if !node.IsMigrating() { ringMap[k] = node }   // ring excludes migrating
 
 **Migrating 节点消失不触发保护**：它是优雅下线，锁已经在 Destroy 里释放了，没有等待的理由。
 
+**已接受的观察边界：** 上述判断依据实际建成的相邻两份环。Discovery 快照和本包的建环任务都可能
+合并中间状态：遗漏 migrating 可能把正常下线误判为异常消失；遗漏节点出现或同 key 实例替换，
+也可能漏记保护。前者主要影响残留锁的接管等待，后者还受创建时间等接管条件限制，但不等于无风险。
+当前接受这一取舍，不增加逐事件跟踪、节点克隆或额外观察状态；只保证最终成员视图收敛，
+不保证变化历史完整。Discovery 的批次合并和重同步边界见 [naming 设计](../standards/naming/README.md)。
+
 ### 与 `checkHostDown` 的配合
 
 `dispatcher/object_manager.go` 的 `Occupy` 想接管别人的锁时，要同时满足两个条件：
@@ -165,11 +171,12 @@ discovery updates ──▶ watch()  ──▶ doLast.Do(rebuild)  ──▶ upd
 
 三个选择互相咬合：
 
-**`last.Last` 合并**：节点批量变更时 `updates` 会连续来若干次，而中间态的环没有任何价值。
-`Do` 覆盖尚未执行的任务，只保留最后一次重建。
+**`last.Last` 合并**：节点批量变更时 `updates` 会连续来若干次，`Do` 覆盖尚未执行的任务，
+只保留最后一次重建。它保证最终拓扑收敛，但可能丢失 sudden-death 判断所需的中间状态，见 §3。
 
 **阻塞发送而非丢弃**：`select` 加 `default` 的丢弃语义在这里恰好是反的——被丢掉的是**最新**的环，
-留在 channel 里的是旧的。阻塞发送保证消费者取到的永远是"截至取用时刻的最新环"。
+留在 channel 里的是旧的。阻塞发送保证消费者恢复读取后最终收到最新环；期间仍可能先收到旧环，
+并不保证每次读取都已经是最新状态。
 
 **阻塞发生在 doLast 的 worker goroutine 里，不在 `watch()` 里**，因此它不会反压 discovery 的
 updates channel。阻塞期间新到的更新照样被 doLast 合并成一个待执行任务，不会堆积。

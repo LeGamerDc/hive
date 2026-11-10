@@ -112,12 +112,9 @@ CAS 会失败并回落到 `ErrWrongFlag`，而不是覆盖别人的锁。
 这样设计是为了消除一类配置错误——刷新间隔一旦被配得比 TTL 长，锁会周期性失效；
 由 TTL 推导则永远落在安全区内，且留出 3 个周期的余量容忍抖动或漏掉一次。
 
-**默认 TTL 是 24 小时，刷新间隔 6 小时。** 24h 来自 `DefaultOptions()`，
-而 `NewDispatcher` 总是以它为起点，因此走公开构造路径时这就是实际生效值。
-
-> ⚠️ `object_manager.go` 里还有一个 `defaultHoldFlagExpire = 8h`，容易被误读成默认值。
-> 它只是 `config.HoldFlagExpire == 0` 时的兜底，仅在直接构造 `Options`（如单元测试）时才会命中；
-> 而且框架**没有**提供 `WithHoldFlagExpire`，所以正常接入根本改不到这个字段。
+**默认 TTL 是 8 小时，刷新间隔 2 小时。** `DefaultOptions()` 与
+`config.HoldFlagExpire == 0` 的兜底均引用同一个 `defaultHoldFlagExpire` 常量，
+公开构造路径和零值配置不会得到不同的默认行为。
 
 **Refresh 用 CAS**：`pass=false` 表示锁已经不属于自己（被抢走或已过期消失）。
 这时只记录指标和日志，不做补救——真正的处理由后续请求的 Occupy 或对象迁移完成。
