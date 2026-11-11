@@ -105,10 +105,16 @@ type DiscoveryRetryPolicy struct {
 }
 
 // DefaultDiscoveryBackoff 默认退避策略：指数退避，封顶 10 秒。
+// attempt <= 1 时返回 1 秒。
 func DefaultDiscoveryBackoff(attempt int) time.Duration {
-	d := time.Second * time.Duration(1<<uint(attempt-1))
-	d = min(d, 10*time.Second)
-	return d
+	if attempt <= 1 {
+		return time.Second
+	}
+	// 在指数计算前封顶，避免持续重试导致 time.Duration 溢出。
+	if attempt >= 5 {
+		return 10 * time.Second
+	}
+	return time.Second * time.Duration(1<<uint(attempt-1))
 }
 
 // DiscoveryOptions Discovery 配置选项

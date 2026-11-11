@@ -114,8 +114,16 @@ type RegisterRetryPolicy struct {
 }
 
 // DefaultRegisterBackoff 默认退避策略：指数退避，封顶 30 秒。
+// attempt <= 1 时返回 1 秒。
 func DefaultRegisterBackoff(attempt int) time.Duration {
-	return min(time.Second*time.Duration(1<<uint(attempt-1)), 30*time.Second)
+	if attempt <= 1 {
+		return time.Second
+	}
+	// 在指数计算前封顶，避免持续重试导致 time.Duration 溢出。
+	if attempt >= 6 {
+		return 30 * time.Second
+	}
+	return time.Second * time.Duration(1<<uint(attempt-1))
 }
 
 // RegisterOptions 是 Register 的配置，用 RegisterOption 修改。
