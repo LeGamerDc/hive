@@ -26,7 +26,7 @@
 | 归属 | 内容 | 特征 |
 |------|------|------|
 | `algo/` | `container/concurrenthashmap`、`container/hashring`、`container/ringbuffer`、`cache/lru`、`utils/panicwrap`、`utils/ch`、`utils/syncx`、`job/*` | 通用数据结构与算法，接口按通用场景设计，各有独立 README 与基准测试 |
-| `internal/` | `evictor`、`ticker`、`keylock`、`metrics` | 只服务框架自身语义，接口按唯一调用方裁剪，改动无需考虑外部兼容 |
+| `internal/` | `evictor`、`ticker`、`keylock`、`metrics`、`fifo` | 只服务框架自身语义，接口按唯一调用方裁剪，改动无需考虑外部兼容 |
 
 容易混淆的例子：`internal/evictor` 和 `algo/cache/lru` 都是 LRU，但前者不存 value、也不执行
 淘汰，只回答"现在该踢谁"，是 WorkerManager 的策略助手而非缓存。新增工具时先按上表自问一次，
@@ -37,9 +37,10 @@
 | 子包 | 谁在用 | 职责 |
 |------|--------|------|
 | `evictor` | `standards/worker`、`standards/streammgr` | 按数量 / 空闲时间给出淘汰候选清单 |
-| `ticker` | `dispatcher`（锁刷新）、`standards/worker`（对象 Tick） | 分片 tick 生成器，把周期性工作摊平到时间轴上 |
+| `ticker` | `dispatcher`（锁刷新）、`standards/worker`（对象 Tick）、`standards/worker3`（对象 Tick、卡死探测） | 分片 tick 生成器，把周期性工作摊平到时间轴上 |
 | `keylock` | `standards/sweep_lock` | 引用计数的 keyed mutex，同 key 互斥、异 key 不竞争 |
 | `metrics` | `dispatcher`、`stream` | 框架核心 Prometheus 指标的集中定义 |
+| `fifo` | `standards/worker3` | 按需增长、有长度上限、排空时释放大数组的环形 FIFO（每对象邮箱） |
 
 ---
 
@@ -120,3 +121,19 @@ goroutine A (holder)            goroutine B (waiter)
 需要定位单个对象时应该看日志和 trace，而不是指标。
 
 指标全表与告警建议见根 [README.md](../README.md) §6。
+
+## 7. fifo：为「大多数很浅、少数很深」的队列而设计
+
+`standards/worker3` 给每个对象一个任务队列。对象可达百万级，绝大多数队列里只有零到几个任务，少数热点对象会短暂积压上千个。
+固定容量的 channel 要么按峰值预分配（1024 槽约 9KiB，百万对象约 9GB），要么容量太小导致热点对象频繁 `ErrObjectBusy`。
+
+`Queue[T]` 的取舍：
+
+- **首次 Push 才分配**，之后按倍数增长，上限是 `limit`。容量与长度上限分离：上限决定背压，容量只反映实际用量。
+  worker3 把 `limit` 设得很大，背压由它自己对业务任务的计数执行（`QueueSize` 只限制业务任务，续锁等维护任务不因队列满被拒）。
+- **排空时释放超过 `retain` 的底层数组**。突发之后长期空闲的对象不再常驻峰值大小的数组；稳定浅流量的对象保留一个小数组，
+  不会每个任务都重新分配。没有基于计时器的缩容，策略只在 Pop 把队列清空的那一刻判断一次。
+- **出队把槽位置零**，队列不会钉住已执行任务的闭包。
+- 不加锁：调用方（worker 的 mailbox）本来就要在同一把锁里同时检查封口状态与容量。
+  `algo/container/ringbuffer` 是固定容量、满时覆盖的语义，不适合需要背压的邮箱。
+

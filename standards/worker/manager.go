@@ -335,10 +335,10 @@ func (m *Manager) Kill(key core.ObjectKey) {
 }
 
 // CheckAndKickObjects implements WorkerManagerI
-func (m *Manager) CheckAndKickObjects(isMe func(routeKey string) bool) {
+func (m *Manager) CheckAndKickObjects(isMe func(key core.ObjectKey) bool) {
 	batch := m.config.DestroyBatch
 	shouldClose := func(w *Worker) bool {
-		return !isMe(w.key.RouteKey)
+		return !isMe(w.key)
 	}
 
 	logger.Info("check and kick objects start", zap.Int("batch", batch))
@@ -561,7 +561,7 @@ func (m *Manager) Count() int64 {
 // IterateShard implements WorkerManagerI
 // dispatch 仅向 worker 的 taskCh 发送任务（不读 managed）；对象的访问放在 task 内、
 // 由 worker goroutine 串行执行。
-func (m *Manager) IterateShard(shard int, fn func(dispatch func(core.Task) error) bool) {
+func (m *Manager) IterateShard(shard int, fn func(key core.ObjectKey, dispatch func(core.Task) error) bool) {
 	m.workers.IterateBucket(shard, func(key concurrenthashmap.StrKey, w *Worker) bool {
 		dispatch := func(task core.Task) error {
 			if !w.dispatch(task) {
@@ -569,7 +569,7 @@ func (m *Manager) IterateShard(shard int, fn func(dispatch func(core.Task) error
 			}
 			return nil
 		}
-		return fn(dispatch)
+		return fn(w.key, dispatch)
 	})
 }
 

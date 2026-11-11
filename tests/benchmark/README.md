@@ -50,7 +50,10 @@ Go benchmark 默认只报 ns/op 和 B/op，不足以描述"每对象成本"。
 make bench                       # 全部，benchtime=2s
 BENCH=BenchmarkRPC make bench     # 只跑 RPC 组
 BENCHTIME=10s make bench          # 更稳定的结果
+HIVE_TEST_WORKER=worker3 make bench   # 改用 standards/worker3（默认是 standards/worker）
 ```
+
+不经过 gRPC 与 dispatcher、只比较 WorkerManager 实现的基准在 `standards/worker3/bench_test.go`。
 
 ⚠️ **`-benchtime` 不要用默认值。** 环境初始化（gRPC 连接、resolver、balancer 就绪）
 需要几十毫秒，短 benchtime 会让这部分开销污染结果——

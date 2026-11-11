@@ -72,7 +72,7 @@ Occupy(key)
   │       │ pass=true
   │       ▼
   │   InitObject()
-  │       │ err ──▶ rollback: Release(me) ──────────────▶ init error
+  │       │ err / nil object ──▶ Release(me) ───────────▶ init error
   │       ▼
   └────────────────────────────────────────────────────────▶ object
 ```
@@ -92,6 +92,9 @@ CAS 会失败并回落到 `ErrWrongFlag`，而不是覆盖别人的锁。
 **且** 其 timestamp 已超过 15 秒；`!IsSuddenDeath` 要求它不在哈希环记录的突然死亡宽限期内。
 前者防止刚注册尚未同步的节点被误判，后者留出窗口让崩溃节点的锁自然过期或让它自己重启回来。
 详见 [hashring/README.md](../hashring/README.md)。
+
+初始化成功必须得到非空的业务对象。工厂返回空对象或失败时不能保留锁；初始化中的关闭标记
+也按失败处理，成功关闭标记在这里没有可用的对象生命周期，因此转为前置条件失败。
 
 ### 自愈：锁属于自己
 
@@ -138,13 +141,13 @@ CAS 会失败并回落到 `ErrWrongFlag`，而不是覆盖别人的锁。
         │                             │  halting = true          │
         │                             │  (reject new RPC/stream) │
         │                             │                          │
-        │                             │  2. ss.Halting() on all  │
+        │  ◀── done chan immediately  │                          │
+        │                             │  2. async HALTING sends  │
         │                             │─────────────────────────▶│
         │                             │                          │
         │                             │        3. stop sending, CloseSend()
         │                             │◀─────────────────────────│
-        │  ◀── done chan              │                          │
-        │  (closed when every stream's RecvDone fires, or ctx timeout)
+        │  done closes when every stream's RecvDone fires, or ctx expires
         │                             │                          │
         │  4. keep draining taskCh    │                          │
         │     while halting           │                          │
@@ -159,6 +162,15 @@ CAS 会失败并回落到 `ErrWrongFlag`，而不是覆盖别人的锁。
 （client `CloseSend` 后 server `Recv` 返回 EOF），而不是 `Disconnect` 回调执行完毕。
 理由：接收循环退出即代表"不会再有新消息进入队列"，这正是安全销毁所需的条件；
 而 Disconnect 是用户回调，等它可能被业务逻辑无限拖住。
+
+**发送与等待彼此独立。** BeginDestroy 只取 stream 快照并启动后台工作，立即交还执行权。
+每条 stream 的 HALTING 各由一个后台 goroutine 发送、各自保护 panic，一条被对端流控阻塞的发送
+不会推迟其他 stream 收到 HALTING；另一个 goroutine 等待全部 RecvDone 或 ctx 结束。发送阻塞或 panic 都不能拖住 done。
+只有期限到达才记为 halting 超时；ctx 被主动取消（Kill）不算。超时后的 Destroy 关闭 stream，
+让其 RPC 结束，从而解除受 gRPC 流控阻塞的发送。
+
+**销毁各步骤独立保护。** 先关闭所有 stream，再调用业务 Destroy，最后释放锁；其中任一步
+panic 都不会跳过后一步。业务 Destroy 返回错误时记录 key、reason 和错误，不重试。
 
 **超时是可配置的 trade-off。** 超过 `BeginDestroyTimeout`（`standards/worker` 默认 3s）
 仍未等到 RecvDone 就强制进入 Destroy，避免一条卡死的 stream 让对象永远无法销毁、锁永远无法释放。
@@ -179,20 +191,23 @@ CAS 会失败并回落到 `ErrWrongFlag`，而不是覆盖别人的锁。
 - 已建立的 stream → 收到 HALTING 消息，后续 `Send` 返回 `ErrHalting`
 
 检查逻辑集中在 `WrapTaskWithHaltingCheck` 一个地方，而不是散落在每个调用点——
-它把 task 包一层，发现对象 halting 就用 `ErrHalting` 替代真实执行。
+它只包装在 worker 上排队执行的任务，发现对象 halting 就用 `ErrHalting` 替代真实执行。
+bypass 只依赖 WorkerManager 的准入，不读取这里的 halting 标志；已准入的请求照常完成。
 
 ---
 
-## 6. 无锁模型
+## 6. 并发边界与诊断
 
-`ManagedObject` 的 `streams []core.ServerStream` 和 `halting bool` **没有任何锁保护**。
-这不是疏漏，而是串行执行不变量的直接结果：所有对它们的读写
-（`RegisterStream` / `UnregisterStream` / `BeginDestroy` / `IsHalting` / `Destroy`）
-都发生在该对象的 worker goroutine 内。
+排队任务与 halting 状态仍由 worker 串行执行。但 Kill 可以在其他 goroutine 上销毁对象，
+被卡住的 Connect 或 Disconnect 任务随后还可能继续执行框架尾声，因此 stream 元数据必须自行同步。
 
-维持这个不变量的方式是：**所有 stream 操作都通过 Dispatch/TryDispatch 派发**，
-而不是直接调用。这也是为什么 `Connect` 用 `Process`、`Handle` 用 `TryDispatch`、
-`Disconnect` 用 `TryProcess`。
+ManagedObject 的小锁只保护 stream 列表与 destroyed 标志。Destroy 在锁内标记销毁并摘走列表，
+出锁后才调用 stream Close、业务 Destroy 和释放分布式锁。迟到的登记会直接关闭 stream，
+迟到的注销为空操作。锁内不调用任何 stream 方法或业务回调，避免自定义 Close 回调注销时重入死锁。
+
+业务对象引用在 Init 后保持不变，Destroy 也不清空它，以容纳 Kill 时仍在途的 bypass。
+关闭请求用原子量保存首个原因；活动标签用原子量供诊断读取，记录 RPC 方法或 stream 回调种类。
+标签允许读到不精确的组合，不参与生命周期判断，也不要求调用方取锁。
 
 `streams` 用 slice 而非 map：单个对象的连接数通常很小，slice 省掉 map 的分配开销，
 `slices.Index` 的线性查找在这个量级上更快。
@@ -209,6 +224,15 @@ CAS 会失败并回落到 `ErrWrongFlag`，而不是覆盖别人的锁。
 
 `Disconnect` 的超时挂在 dispatcher 的 ctx 上（而非 `context.Background()`），
 这样节点关闭时不会白等 5 秒。
+
+Connect 任务在业务 OnConnect 返回后同步确认 CONNECTED，再检查连接仍有效才登记 stream。
+因此 BeginDestroy 可见的连接已完成确认阶段，HALTING 不会先于 CONNECTED；stream server
+随后无需自动发送确认，也就不会占住 RPC goroutine、妨碍 Destroy 关闭连接后的退出。
+业务自行确认时必须在 OnConnect 返回前完成。当前 stream 实现对重复确认返回错误但不发送，
+dispatcher 与原自动确认路径一样忽略发送返回值，以 stream context 判断是否继续登记。
+
+连接 token 绑定创建它的 ManagedObject 身份。即使同 key 对象已经重建，旧连接迟到的 Handle
+和 Disconnect 也不会在新实例上执行旧 handler。
 
 ---
 
@@ -251,3 +275,9 @@ ctx 取消后，ObjectManager 事件循环把哈希环换成 `FakeRing`——一
 
 bypass 的安全性由 `standards/worker` 的 `ScopedWaitGroup` 保证：cleanup 会先关闭
 bypass 窗口并等待在途调用结束，再执行 Destroy。
+Kill 是例外：只关闭准入，不等待在途 bypass，所以业务 Destroy 与 bypass 的并发安全由业务保证。
+
+普通 RPC、cast 和 bypass 返回的关闭标记会先登记到本次执行的对象实例，再还原本次结果；
+Tick 由 ManagedObject 完成同样的工作，非空结果记 Warn。即使请求方已经超时，关闭意图仍保留。
+没有对象的直接调用与派发失败只还原结果。实际关闭由 WorkerManager 消费请求驱动；v1 不消费此请求。
+显式的 Dispatcher.Destroy 继续走 Kick，以 Requested 区分业务关闭与强制 Kill。

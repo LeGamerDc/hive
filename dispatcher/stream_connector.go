@@ -19,9 +19,17 @@ const disconnectTimeout = 5 * time.Second
 
 var _ core.StreamConnector = (*Dispatcher)(nil)
 
+// Stable strings referenced by activity labels; never modify them.
+var (
+	connectActivity    = "connect"
+	handleActivity     = "handle"
+	disconnectActivity = "disconnect"
+)
+
 type streamToken struct {
 	d   *Dispatcher
 	key core.ObjectKey
+	mo  *ManagedObject
 	oh  core.ObjectStreamHandler
 }
 
@@ -38,6 +46,7 @@ func (d *Dispatcher) Connect(ss core.ServerStream) (h core.StreamHandler, e erro
 	}
 
 	var oh core.ObjectStreamHandler
+	var managed *ManagedObject
 	var connectErr error
 	if pe := d.Process(ss.Context(), key, func(obj core.WrapObject, err error) {
 		if err != nil {
@@ -45,6 +54,8 @@ func (d *Dispatcher) Connect(ss core.ServerStream) (h core.StreamHandler, e erro
 			return
 		}
 		if mo, ok := obj.(*ManagedObject); ok {
+			mo.SetActivity(core.ActivityStream, &connectActivity, 0)
+			defer mo.ClearActivity()
 			if mo.IsHalting() {
 				connectErr = core.ErrHalting
 				return
@@ -55,7 +66,16 @@ func (d *Dispatcher) Connect(ss core.ServerStream) (h core.StreamHandler, e erro
 				connectErr = pe
 				return
 			}
-			mo.RegisterStream(ss)
+			// Finish CONNECTED before exposing this stream to BeginDestroy.
+			// If OnConnect already confirmed, this sends nothing (the current
+			// stream implementation returns an "already called" error).
+			// As with the stream server's automatic confirmation, connection
+			// validity is checked through its context below.
+			_ = ss.ConfirmConnected(nil)
+			managed = mo
+			if ss.Context().Err() == nil {
+				mo.RegisterStream(ss)
+			}
 			return
 		}
 		connectErr = core.ErrNotStateful
@@ -65,7 +85,7 @@ func (d *Dispatcher) Connect(ss core.ServerStream) (h core.StreamHandler, e erro
 	if connectErr != nil {
 		return nil, connectErr
 	}
-	return &streamToken{d: d, key: key, oh: oh}, nil
+	return &streamToken{d: d, key: key, mo: managed, oh: oh}, nil
 }
 
 func (t *streamToken) Handle(ctx context.Context, api int32, data []byte) {
@@ -76,7 +96,15 @@ func (t *streamToken) Handle(ctx context.Context, api int32, data []byte) {
 		if err != nil {
 			return
 		}
-		t.oh.Handle(ctx, api, data)
+		mo, ok := obj.(*ManagedObject)
+		if !ok || mo != t.mo {
+			return
+		}
+		mo.SetActivity(core.ActivityStream, &handleActivity, api)
+		defer mo.ClearActivity()
+		if t.oh != nil {
+			t.oh.Handle(ctx, api, data)
+		}
 	}); e != nil {
 		logger.Warn("dispatch stream message failed", zap.Error(e),
 			zap.String("key", t.key.String()))
@@ -95,8 +123,16 @@ func (t *streamToken) Disconnect(ss core.ServerStream) {
 		if err != nil {
 			return
 		}
-		obj.(*ManagedObject).UnregisterStream(ss)
-		t.oh.Disconnect()
+		mo, ok := obj.(*ManagedObject)
+		if !ok || mo != t.mo {
+			return
+		}
+		mo.SetActivity(core.ActivityStream, &disconnectActivity, 0)
+		defer mo.ClearActivity()
+		mo.UnregisterStream(ss)
+		if t.oh != nil {
+			t.oh.Disconnect()
+		}
 	})
 	// object 已销毁（worker 不存在）是正常终态：object 的 Destroy 会整体清理
 	// 所有 stream，此时 UnregisterStream/Disconnect 不执行也没有影响，无需告警。

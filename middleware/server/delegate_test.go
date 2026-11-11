@@ -30,7 +30,7 @@ func (m *mockObject) Destroy(ns, objectKey string, reason core.CloseReason) erro
 	return nil
 }
 
-func (m *mockObject) Tick(tickCount int64, nowMilli int64) {}
+func (m *mockObject) Tick(tickCount int64, nowMilli int64) error { return nil }
 
 func (m *mockObject) OnConnect(ss core.ServerStream) core.ObjectStreamHandler {
 	return nil
@@ -166,7 +166,7 @@ func (m *mockWorkerManager) Kill(key core.ObjectKey) {
 	delete(m.objects, key.WorkerKey())
 }
 
-func (m *mockWorkerManager) CheckAndKickObjects(isMe func(routeKey string) bool) {}
+func (m *mockWorkerManager) CheckAndKickObjects(isMe func(key core.ObjectKey) bool) {}
 
 func (m *mockWorkerManager) Stop() {
 	if m.stopped.CompareAndSwap(false, true) {
@@ -193,7 +193,7 @@ func (m *mockWorkerManager) Count() int64 {
 	return int64(len(m.objects))
 }
 
-func (m *mockWorkerManager) IterateShard(shard int, fn func(dispatch func(core.Task) error) bool) {
+func (m *mockWorkerManager) IterateShard(shard int, fn func(key core.ObjectKey, dispatch func(core.Task) error) bool) {
 }
 
 func (m *mockWorkerManager) addObject(key core.ObjectKey, obj core.ManagedObjectI) {
@@ -644,7 +644,7 @@ func TestDispatchRequestCast_FireAndForget(t *testing.T) {
 	// Make dispatch async
 	wm.dispatchSync = false
 
-	err := dispatchRequestCast(d, key, "request", handler)
+	err := dispatchRequestCast(d, key, "request", handler, nil)
 
 	assert.NoError(t, err)
 

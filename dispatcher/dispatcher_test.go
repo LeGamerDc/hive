@@ -448,6 +448,9 @@ func TestDestroy_ObjectExists(t *testing.T) {
 	if !result {
 		t.Error("Destroy should return true when object exists")
 	}
+	if reason := mo.Object().(*mockObject).destroyReason; reason != core.Requested {
+		t.Errorf("Destroy reason = %v, want Requested", reason)
+	}
 }
 
 func TestDestroy_ObjectNotExists(t *testing.T) {

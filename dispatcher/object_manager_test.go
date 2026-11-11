@@ -862,8 +862,8 @@ func TestOccupy_NilObjectInit(t *testing.T) {
 	}
 
 	obj, err := om.Occupy(key)
-	if err != nil {
-		t.Fatalf("Occupy should succeed with nil objectInit, got: %v", err)
+	if err == nil {
+		t.Fatal("Occupy should reject nil objectInit")
 	}
 	if obj != nil {
 		t.Error("Object should be nil when objectInit is nil")

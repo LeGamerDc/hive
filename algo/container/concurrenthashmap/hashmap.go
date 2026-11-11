@@ -48,7 +48,9 @@
 // 所有接受回调的方法（GetOrSet、GetAndDo、GetOrSetAndDo、LoadAndDeleteIf、
 // Iterate、IterateBucket、Filter）的回调都在持有 bucket 锁期间执行，因此：
 //
-//   - 必须快速返回，不能阻塞（等 channel、发网络请求、加别的锁都不行）；
+//   - 必须快速返回，禁止等待 channel、网络操作与用户回调；
+//   - 允许短元数据临界区，但调用方必须自行保证只按「桶锁 → 叶子锁」获取，
+//     叶子锁内不得回调本 map；
 //   - 禁止在回调内调用本 map 的任何方法，否则死锁（sync.RWMutex 不可重入）。
 package concurrenthashmap
 

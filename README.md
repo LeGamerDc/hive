@@ -13,7 +13,7 @@ Hive 是一个面向有状态服务的分布式 RPC/Stream 框架。它解决的
 | 特性 | 说明 |
 |------|------|
 | **对象唯一性** | 通过一致性哈希 + 分布式锁保证同一个对象在整个集群中最多只有一个实例 |
-| **串行执行** | 同一对象的所有任务（RPC 请求、Stream 消息、初始化、销毁、Tick）串行执行，无需业务侧加锁 |
+| **串行执行** | 同一对象的排队任务与正常生命周期回调串行执行；bypass 与强制 Kill 是显式的并发例外 |
 | **生命周期管理** | 自动管理对象的创建、Tick、销毁，支持自定义 WorkerManager 实现淘汰策略 |
 | **平滑迁移** | 在集群扩缩容或节点故障时，自动处理带状态对象的销毁和重建，RPC 重试和 Stream 消息的重放 |
 | **Stateful Stream** | 提供基于对象/节点的双向长连接；对象通过持有的 ServerStream 同步向 client 推送消息 |
@@ -118,9 +118,9 @@ Hive 是一个面向有状态服务的分布式 RPC/Stream 框架。它解决的
 | 组件 | 职责 | 谁实现 |
 |------|------|--------|
 | **Dispatcher** | 框架统一入口：接收 RPC/Stream 请求并派发到正确的对象，协调 WorkerManager 与 ObjectManager，管理框架生命周期 | 框架（`dispatcher/`） |
-| **WorkerManager** | 为任务调度运行 goroutine，管理对象创建/销毁，触发 Tick 与淘汰。**可插拔** | 用户可自定义；标准实现见 `standards/worker/` |
+| **WorkerManager** | 为任务调度运行 goroutine，管理对象创建/销毁，触发 Tick 与淘汰。**可插拔** | 用户可自定义；标准实现见 `standards/worker/` 与 `standards/worker3/` |
 | **ObjectManager** | 对象唯一性协商：创建前确认路由、获取分布式锁，销毁后释放锁。**对 WorkerManager 透明** | 框架内部（`dispatcher/`） |
-| **ManagedObject** | 封装用户对象与生命周期管理，实现 `WrapObject` 与 `ManagedObjectI`。所有 stream 操作在 worker goroutine 中串行执行，因此无锁 | 框架内部（`dispatcher/`） |
+| **ManagedObject** | 封装用户对象与生命周期管理。stream 元数据用小锁保护以应对 Kill，关闭请求与诊断标签用原子量传递 | 框架内部（`dispatcher/`） |
 | **Object** | 业务对象，Hive 管理的核心实体 | 用户（实现 `core.ObjectI`） |
 
 ### 2.3 请求处理流程
@@ -179,6 +179,7 @@ hive/
 │
 ├── standards/               # 标准实现（可替换）                         → standards/README.md
 │   ├── worker/              # 标准 WorkerManager（每对象一 goroutine）
+│   ├── worker3/             # 重新设计的 WorkerManager（mailbox + manager 循环）  → standards/worker3/README.md
 │   ├── streammgr/           # Object 级 ClientStream 集中管理
 │   ├── hostmgr/             # Host 级 ClientStream 集中管理
 │   ├── picker/              # 无状态 Picker（ketama / random_first / round_robin / specify）
@@ -238,7 +239,8 @@ Dispatcher 初始化完成后调用它并把自己作为 factory 传入。
 ### 4.2 消息串行处理
 
 除 bypass 请求外，同一对象的所有 RPC 请求和 Stream 消息在该对象的 worker goroutine 中串行运行。
-这是框架里所有"无需加锁"结论的来源。
+正常生命周期回调也在其中串行执行。强制 Kill 可能在另一 goroutine 上调用 Destroy，
+与卡住的任务或在途 bypass 并发；ManagedObject 保护自身元数据，业务状态的并发安全由业务负责。
 
 ### 4.3 RPC 可靠性
 
@@ -249,18 +251,19 @@ Dispatcher 初始化完成后调用它并把自己作为 factory 传入。
 
 ### 4.4 Stream 可靠性
 
-依赖两段式停止机制确保迁移时消息不丢失：
+迁移时用两段式停止尽量处理已接收的消息：
 
-1. Object 停止前发送 HALTING 通知 client
+1. Object 停止前在后台发送 HALTING 通知 client
 2. Client 收到后停止发送新消息并 CloseSend
-3. 已在 gRPC buffer 中的消息继续被处理
-4. 所有消息处理完毕后才执行 Destroy
+3. 关闭窗口内继续接收和投递 stream 消息
+4. 排空已入队的任务后执行 Destroy
 
-**消息语义**：
-- 发送成功（无错误返回）：消息必定被 Object 处理
-- 发送失败（返回 `ErrHalting` 等）：消息未被处理，用户可感知
+**消息语义**：正常关闭会排空已经入队的 stream 消息。客户端发送成功只代表传输层接受，
+不能推导业务已经处理：服务端队列满、关闭期限之后到达的消息仍可能被丢弃。
+尾部消息即使被处理，其回复也可能因 stream 已结束而无法送达。
 
-**无法保证**：网络在 HALTING 发送前中断可能导致 client 无感知；超时强制关闭可能导致 buffer 中消息未处理完毕。
+**无法保证**：网络在 HALTING 发送前中断可能导致 client 无感知；超时强制关闭或 Kill 可能导致消息未处理完毕。
+HALTING 发送与接收结束的等待独立，发送阻塞不延长等待期限。
 
 细节见 [stream/README.md](stream/README.md) 与 [dispatcher/README.md](dispatcher/README.md)。
 
@@ -273,6 +276,16 @@ Dispatcher 初始化完成后调用它并把自己作为 factory 传入。
 
 - 不保证对象唯一性，不进行分布式锁协商，不支持跨节点迁移
 - 仍保证同一对象的消息串行处理
+
+### 4.7 主动关闭与结果分离
+
+RPC、cast、bypass 与 Tick 可以同时表达本次结果和关闭意图。middleware 与 ManagedObject
+还原结果并登记对象的首个关闭请求，WorkerManager 负责消费请求并驱动销毁；调用方主动关闭的
+原因是 `Requested`，强制 Kill 的原因仍是 `ForceKill`。`standards/worker3` 在每个回调之后消费关闭请求；`standards/worker` 不消费，行为保持原样。
+
+关闭标记只存在于进程内，不经网络传播，因此下游对象关闭不会级联关闭上游对象。
+Init 的关闭标记按初始化失败处理。Destroy 在每个对象生命周期至多调用一次，error 与 panic
+只记录日志，不阻止释放锁；业务存盘的重试与兜底由业务内部完成。
 
 ---
 
@@ -341,6 +354,18 @@ name 前缀中，如 `hive_object_*` / `hive_stream_*`）。
 | `hive_worker_evict_objects_total` | Counter | - | LRU 淘汰对象数量 |
 | `hive_worker_dispatch_errors_total` | Counter | `reason` | Dispatch 失败次数（`busy` / `closing`） |
 
+**`standards/worker3/`**（沿用上表的指标名，两种实现的看板可以连续；以下是取值的差异与新增的指标）
+
+| 指标名 | 类型 | 标签 | 说明 |
+|--------|------|------|------|
+| `hive_worker_objects_total` | Counter | `ns`, `result` | `success` / `init_fail` / `backoff`（写入了退避记录的失败）；三者互斥，之和等于 Init 次数 |
+| `hive_worker_destroy_total` | Counter | `ns`, `reason` | 新增 `requested`；未知原因记为 `unknown` |
+| `hive_worker_dispatch_errors_total` | Counter | `reason` | `busy` / `closing` / `halting` / `moved` / `backoff` |
+| `hive_worker_destroying` | Gauge | - | 正在 Destroy 的对象数 |
+| `hive_worker_destroy_waiting` | Gauge | - | 等待 Destroy 名额的对象数 |
+| `hive_worker_stuck_total` | Counter | `kind` | 同一个步骤持续执行达到 `StuckThreshold` 的次数；`kind` 为 `init` / `rpc` / `cast` / `stream` / `tick` / `refresh` / `task` / `maintenance` / `begin_destroy` / `bypass_wait` / `destroy`。只告警，不自动处理 |
+| `hive_worker_failure_records` | Gauge | - | Init 退避记录数；没有上限，持续增长说明有大量不同的 key 在失败 |
+
 **`standards/lock/`**
 
 | 指标名 | 类型 | 标签 | 说明 |
@@ -402,6 +427,8 @@ registry 为 `context_cancelled` / `etcd_error` / `max_retries_exceeded`。
 | 对象数量异常 | `hive_worker_objects` | 超出预期容量 |
 | 淘汰频繁 | `hive_worker_evict_objects_total` 增长率 | 根据业务评估 |
 | 队列满 | `hive_worker_dispatch_errors_total{reason="busy"}` | > 0 |
+| 回调卡死（worker3） | `hive_worker_stuck_total` 增长 | > 0，按日志里的 key 与 kind 人工判断是否 Kill |
+| 销毁积压（worker3） | `hive_worker_destroy_waiting` | 持续偏高：调大 `DestroyConcurrency` 或排查慢 Destroy |
 | 锁刷新失败 | `hive_object_refresh_errors_total` 增长率 | > 0 需关注 |
 | 锁释放积压 | `hive_sweeplock_pending` | 持续 > 0 |
 
@@ -442,13 +469,14 @@ make bench                     # 性能基准
 
 | 文档 | 内容 |
 |------|------|
-| [dispatcher/README.md](dispatcher/README.md) | 对象唯一性协商、两段式销毁、锁生命周期、无锁模型 |
+| [dispatcher/README.md](dispatcher/README.md) | 对象唯一性协商、两段式销毁、锁生命周期、并发边界 |
 | [stream/README.md](stream/README.md) | 薄封装边界、连接确认、两段式停止、Object vs Host 路由 |
 | [balancer/README.md](balancer/README.md) | 懒连接、属性更新、防抖、对象→节点缓存 |
 | [hashring/README.md](hashring/README.md) | 一致性哈希、突然死亡保护、FakeRing |
 | [internal/README.md](internal/README.md) | 框架内部工具的存在理由与边界 |
 | [standards/README.md](standards/README.md) | 标准实现总览与替换方式 |
 | [standards/worker/README.md](standards/worker/README.md) | 每对象一 goroutine、Tick 分片、LRU 淘汰、bypass |
+| [standards/worker3/README.md](standards/worker3/README.md) | mailbox 与 manager 循环、关闭流水线、Init 退避、Destroy 并发、Kill 的执行权交接 |
 | [standards/streammgr/README.md](standards/streammgr/README.md) | Object 级连接托管、自动重连、TTL 丢弃 |
 | [standards/hostmgr/README.md](standards/hostmgr/README.md) | Host 级连接托管、广播 |
 | [standards/picker/README.md](standards/picker/README.md) | 四种无状态路由策略 |

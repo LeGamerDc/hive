@@ -82,7 +82,7 @@ func BenchmarkTickShardIteration(b *testing.B) {
 	for i := 0; i < b.N; i++ {
 		count := 0
 		for shard := range shards {
-			wm.IterateShard(shard, func(dispatch func(core.Task) error) bool {
+			wm.IterateShard(shard, func(_ core.ObjectKey, dispatch func(core.Task) error) bool {
 				count++
 				return false
 			})
@@ -114,7 +114,7 @@ func BenchmarkTickShardDispatch(b *testing.B) {
 		wg.Store(int64(objectCount))
 
 		for shard := range shards {
-			wm.IterateShard(shard, func(dispatch func(core.Task) error) bool {
+			wm.IterateShard(shard, func(_ core.ObjectKey, dispatch func(core.Task) error) bool {
 				err := dispatch(func(obj core.WrapObject, err error) {
 					dispatched.Add(1)
 				})

@@ -13,6 +13,7 @@ func TestCloseReasonString(t *testing.T) {
 		{IdleKick, "idle_kick"},
 		{ForceKill, "force_kill"},
 		{Shutdown, "shutdown"},
+		{Requested, "requested"},
 		{CloseReason(100), "unknown"},
 	}
 

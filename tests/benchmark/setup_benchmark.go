@@ -55,6 +55,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"os"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -69,6 +70,7 @@ import (
 	"github.com/legamerdc/hive/standards/lock"
 	"github.com/legamerdc/hive/standards/node"
 	"github.com/legamerdc/hive/standards/worker"
+	"github.com/legamerdc/hive/standards/worker3"
 	"github.com/legamerdc/hive/stream"
 	"github.com/legamerdc/hive/tests"
 	"github.com/legamerdc/hive/tests/testpb"
@@ -299,6 +301,18 @@ func (e *BenchEnv) setup() error {
 
 	// Create worker manager creator
 	workerCreator := func(factory core.ManagedObjectFactory) provider.WorkerManagerI {
+		// HIVE_TEST_WORKER=worker3 时改用 standards/worker3，便于同一套基准对比两种实现。
+		if os.Getenv("HIVE_TEST_WORKER") == "worker3" {
+			return worker3.New(factory, func(c *worker3.Config) {
+				c.QueueSize = e.config.WorkerQueueSize
+				c.HashMax = e.config.WorkerHashMax
+				c.TickDuration = e.config.TickDuration
+				c.EvictDuration = e.config.EvictDuration
+				c.EvictMaxIdleTime = e.config.EvictMaxIdleTime
+				c.EvictMaxObjects = e.config.EvictMaxObjects
+				c.BeginDestroyTimeout = e.config.BeginDestroyTimeout
+			})
+		}
 		return worker.New(&worker.Config{
 			ObjectFactory:       factory,
 			QueueSize:           e.config.WorkerQueueSize,
@@ -564,9 +578,10 @@ func (o *BenchObject) Destroy(ns, objectKey string, reason core.CloseReason) err
 }
 
 // Tick 实现 core.ObjectI
-func (o *BenchObject) Tick(tickCount int64, nowMilli int64) {
+func (o *BenchObject) Tick(tickCount int64, nowMilli int64) error {
 	o.tickCount.Store(tickCount)
 	o.lastTickMs.Store(nowMilli)
+	return nil
 }
 
 // OnConnect 实现 core.ObjectI

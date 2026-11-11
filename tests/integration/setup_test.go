@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net"
+	"os"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -20,6 +21,7 @@ import (
 	"github.com/legamerdc/hive/standards/lock"
 	"github.com/legamerdc/hive/standards/node"
 	"github.com/legamerdc/hive/standards/worker"
+	"github.com/legamerdc/hive/standards/worker3"
 	"github.com/legamerdc/hive/stream"
 	"github.com/legamerdc/hive/tests"
 	"github.com/legamerdc/hive/tests/testpb"
@@ -32,6 +34,13 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )
+
+// WorkerImplEnv 选择被测的 WorkerManager 实现：未设置或 "worker" 为 standards/worker，
+// "worker3" 为 standards/worker3。同一套用例对两种实现都应通过。
+const WorkerImplEnv = "HIVE_TEST_WORKER"
+
+// usingWorker3 报告本次运行是否以 standards/worker3 作为 WorkerManager。
+func usingWorker3() bool { return os.Getenv(WorkerImplEnv) == "worker3" }
 
 const (
 	// DefaultNamespace 默认命名空间
@@ -65,6 +74,14 @@ const (
 	panicTickPrefix = "panic-tick-"
 	// panicOnConnectPrefix 触发 OnConnect panic 的 objectKey 前缀
 	panicOnConnectPrefix = "panic-onconnect-"
+	// closeTickPrefix 让对象在第一次 Tick 时返回 core.CloseObject(nil) 的 objectKey 前缀
+	closeTickPrefix = "close-tick-"
+
+	// EchoCloseOK 让 Echo 返回正常响应并请求关闭对象（core.CloseObject(nil)）
+	EchoCloseOK = "close-object:ok"
+	// EchoCloseRetry 让 Echo 返回 core.CloseObject(core.ErrRetry)：客户端重试，打到重建后的新实例。
+	// 每次 ArmCloseRetry 只生效一次，否则重建的实例会再次请求关闭。
+	EchoCloseRetry = "close-object:retry"
 )
 
 // TestConfig 测试配置
@@ -104,6 +121,9 @@ type TestConfig struct {
 
 	// BeginDestroyTimeout 销毁超时
 	BeginDestroyTimeout time.Duration
+
+	// InitBackoff Init 退避策略（仅 worker3）
+	InitBackoff func(key core.ObjectKey, failures int, err error) time.Duration
 }
 
 // DefaultTestConfig 返回默认测试配置
@@ -143,6 +163,12 @@ type TestEnv struct {
 
 	// panicInitUntil 存储 objectKey -> time.Time，InitObject 在该时间之前会 panic
 	panicInitUntil sync.Map
+
+	// initCalls 存储 objectKey -> *atomic.Int64，InitObject 被调用的次数（含失败的）
+	initCalls sync.Map
+
+	// closeRetryArmed 为 true 时，下一次 EchoCloseRetry 返回关闭标记
+	closeRetryArmed atomic.Bool
 
 	nextServerIdx int // 全局递增的节点索引，避免 AddServer/RemoveServer 后 key 冲突
 }
@@ -232,6 +258,18 @@ func (e *TestEnv) createServer() *TestServer {
 
 	// Create worker manager creator
 	workerCreator := func(factory core.ManagedObjectFactory) provider.WorkerManagerI {
+		if usingWorker3() {
+			return worker3.New(factory, func(c *worker3.Config) {
+				c.QueueSize = e.config.WorkerQueueSize
+				c.HashMax = e.config.WorkerHashMax
+				c.TickDuration = e.config.TickDuration
+				c.EvictDuration = e.config.EvictDuration
+				c.EvictMaxIdleTime = e.config.EvictMaxIdleTime
+				c.EvictMaxObjects = e.config.EvictMaxObjects
+				c.BeginDestroyTimeout = e.config.BeginDestroyTimeout
+				c.InitBackoff = e.config.InitBackoff
+			})
+		}
 		return worker.New(&worker.Config{
 			ObjectFactory:       factory,
 			QueueSize:           e.config.WorkerQueueSize,
@@ -506,6 +544,17 @@ func (e *TestEnv) SetPanicInitUntil(objectKey string, until time.Time) {
 	e.panicInitUntil.Store(objectKey, until)
 }
 
+// InitCalls 返回指定 objectKey 的 InitObject 调用次数（含失败的）
+func (e *TestEnv) InitCalls(objectKey string) int64 {
+	if v, ok := e.initCalls.Load(objectKey); ok {
+		return v.(*atomic.Int64).Load()
+	}
+	return 0
+}
+
+// ArmCloseRetry 让下一次 EchoCloseRetry 返回关闭标记
+func (e *TestEnv) ArmCloseRetry() { e.closeRetryArmed.Store(true) }
+
 // TestObject 测试对象
 type TestObject struct {
 	ns         string
@@ -513,8 +562,10 @@ type TestObject struct {
 	counter    atomic.Int64
 	createTime time.Time
 	destroyed  atomic.Bool
-	tickCount  atomic.Int64
-	lastTickMs atomic.Int64
+	// destroyReason 记录 Destroy 收到的原因，-1 表示尚未销毁
+	destroyReason atomic.Int64
+	tickCount     atomic.Int64
+	lastTickMs    atomic.Int64
 
 	// Stream 相关
 	streamHandlers sync.Map // clientID -> *TestStreamHandler
@@ -537,6 +588,8 @@ type TestObjectInit struct {
 
 // InitObject 实现 core.ObjectInitI
 func (i *TestObjectInit) InitObject(ns, objectKey string) (core.ObjectI, error) {
+	calls, _ := i.env.initCalls.LoadOrStore(objectKey, new(atomic.Int64))
+	calls.(*atomic.Int64).Add(1)
 	// 检查限时 panic：在指定时间之前每次调用都 panic
 	if v, ok := i.env.panicInitUntil.Load(objectKey); ok {
 		if time.Now().Before(v.(time.Time)) {
@@ -553,6 +606,7 @@ func (i *TestObjectInit) InitObject(ns, objectKey string) (core.ObjectI, error) 
 		createTime: time.Now(),
 		execOrder:  make([]string, 0),
 	}
+	obj.destroyReason.Store(-1)
 	i.env.createdObjects.Store(objectKey, obj)
 	return obj, nil
 }
@@ -563,17 +617,22 @@ func (o *TestObject) Destroy(ns, objectKey string, reason core.CloseReason) erro
 		panic("intentional panic in Destroy for key: " + objectKey)
 	}
 	time.Sleep(ObjectDestroyDelay)
+	o.destroyReason.Store(int64(reason))
 	o.destroyed.Store(true)
 	return nil
 }
 
 // Tick 实现 core.ObjectI
-func (o *TestObject) Tick(tickCount int64, nowMilli int64) {
+func (o *TestObject) Tick(tickCount int64, nowMilli int64) error {
 	if strings.HasPrefix(o.key, panicTickPrefix) {
 		panic("intentional panic in Tick for key: " + o.key)
 	}
 	o.tickCount.Store(tickCount)
 	o.lastTickMs.Store(nowMilli)
+	if strings.HasPrefix(o.key, closeTickPrefix) {
+		return core.CloseObject(nil)
+	}
+	return nil
 }
 
 // OnConnect 实现 core.ObjectI
@@ -710,11 +769,20 @@ func (s *TestServiceImpl) Echo(ctx context.Context, req *testpb.EchoRequest) (*t
 		return nil, fmt.Errorf("object not found in context")
 	}
 	testObj := obj.(*TestObject)
-	return &testpb.EchoResponse{
+	resp := &testpb.EchoResponse{
 		Message:   req.Message,
 		ObjectKey: testObj.key,
 		Namespace: testObj.ns,
-	}, nil
+	}
+	switch req.Message {
+	case EchoCloseOK:
+		return resp, core.CloseObject(nil)
+	case EchoCloseRetry:
+		if s.env.closeRetryArmed.CompareAndSwap(true, false) {
+			return nil, core.CloseObject(core.ErrRetry)
+		}
+	}
+	return resp, nil
 }
 
 // GetCounter 实现 TestService.GetCounter

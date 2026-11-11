@@ -33,7 +33,8 @@
 // # Constraints
 //
 //   - Bypass handlers run concurrently with the object's worker goroutine and must be
-//     concurrency-safe on their own; prefer strictly read-only methods.
+//     concurrency-safe on their own; prefer strictly read-only methods. Kill does
+//     not wait for them: user Destroy may run during or before a handler finishes.
 //   - Clients must treat core.ErrCast as success and never retry it.
 //   - The client must send the routing metadata (see middleware/client), otherwise the
 //     interceptor cannot tell which object owns the call.
@@ -64,6 +65,8 @@ const (
 func ObjectDispatcherUnaryInterceptor(d *dispatcher.Dispatcher) grpc.UnaryServerInterceptor {
 	return func(ctx context.Context, req any, info *grpc.UnaryServerInfo,
 		handler grpc.UnaryHandler) (resp any, err error) {
+		// Restore every exit, including paths with no object and dispatch errors.
+		defer func() { err, _ = core.DecodeCloseObject(err) }()
 		// Panic recovery
 		defer recoverPanic(&resp, &err)
 
@@ -113,12 +116,12 @@ func ObjectDispatcherUnaryInterceptor(d *dispatcher.Dispatcher) grpc.UnaryServer
 		// Dispatch request
 		if isCast {
 			// Acknowledge cast only after the task has been accepted.
-			if err := dispatchRequestCast(d, key, req, handler); err != nil {
+			if err := dispatchRequestCast(d, key, req, handler, &info.FullMethod); err != nil {
 				return nil, err
 			}
 			return nil, core.ErrCast
 		}
-		return dispatchRequest(ctx, d, key, req, handler)
+		return dispatchRequest(ctx, d, key, req, handler, &info.FullMethod)
 	}
 }
 
@@ -148,14 +151,15 @@ func shouldDelegate(d *dispatcher.Dispatcher, method string) bool {
 //     fall through to normal dispatch.
 func tryBypass(ctx context.Context, d *dispatcher.Dispatcher, key core.ObjectKey,
 	req any, handler grpc.UnaryHandler) (resp any, handlerErr error, bypassed bool) {
-	err := d.TryExecute(key, dispatcher.WrapTaskWithHaltingCheck(func(obj core.WrapObject, taskErr error) {
+	err := d.TryExecute(key, func(obj core.WrapObject, taskErr error) {
 		if taskErr != nil {
 			handlerErr = taskErr
 			return
 		}
 		taskCtx := sctx.AttachObject(ctx, obj.Object())
 		resp, handlerErr = handler(taskCtx, req)
-	}))
+		handlerErr = decodeObjectResult(obj, handlerErr)
+	})
 
 	// TryExecute only ever returns nil or ErrObjectNotExist.
 	if err != nil {
@@ -166,7 +170,7 @@ func tryBypass(ctx context.Context, d *dispatcher.Dispatcher, key core.ObjectKey
 
 // dispatchRequest dispatches the request to the object's worker and waits for result
 func dispatchRequest(ctx context.Context, d *dispatcher.Dispatcher, key core.ObjectKey,
-	req any, handler grpc.UnaryHandler) (any, error) {
+	req any, handler grpc.UnaryHandler, method *string) (any, error) {
 	resultCh := make(chan rpcResult, 1)
 
 	// Wrap task with halting check to centralize the halting detection logic
@@ -174,6 +178,10 @@ func dispatchRequest(ctx context.Context, d *dispatcher.Dispatcher, key core.Obj
 		if taskErr != nil {
 			resultCh <- rpcResult{err: taskErr}
 			return
+		}
+		if mo, ok := obj.(*dispatcher.ManagedObject); ok {
+			mo.SetActivity(core.ActivityRPC, method, 0)
+			defer mo.ClearActivity()
 		}
 
 		// Check context deadline
@@ -194,6 +202,7 @@ func dispatchRequest(ctx context.Context, d *dispatcher.Dispatcher, key core.Obj
 		}); e != nil {
 			err = core.ErrServerPanic
 		}
+		err = decodeObjectResult(obj, err)
 		resultCh <- rpcResult{resp: resp, err: err}
 	})
 
@@ -208,7 +217,7 @@ func dispatchRequest(ctx context.Context, d *dispatcher.Dispatcher, key core.Obj
 // dispatchRequestCast dispatches a cast (fire-and-forget) request to the object's worker
 // Cast methods return immediately without waiting for the task to complete
 func dispatchRequestCast(d *dispatcher.Dispatcher, key core.ObjectKey,
-	req any, handler grpc.UnaryHandler) error {
+	req any, handler grpc.UnaryHandler, method *string) error {
 	// Use a detached context to avoid cancellation when the RPC returns immediately
 	// Cast is fire-and-forget, so we don't want the task to be aborted
 	taskCtx := context.Background()
@@ -218,11 +227,28 @@ func dispatchRequestCast(d *dispatcher.Dispatcher, key core.ObjectKey,
 			// For cast, we don't report errors back to client
 			return
 		}
+		if mo, ok := obj.(*dispatcher.ManagedObject); ok {
+			mo.SetActivity(core.ActivityCast, method, 0)
+			defer mo.ClearActivity()
+		}
 
 		// Execute handler with object attached to context
 		handlerCtx := sctx.AttachObject(taskCtx, obj.Object())
-		_, _ = handler(handlerCtx, req)
+		_, err := handler(handlerCtx, req)
+		_ = decodeObjectResult(obj, err)
 	}))
+}
+
+// decodeObjectResult binds a close request to the object that ran this handler,
+// including when its caller has already timed out or the object was killed.
+func decodeObjectResult(obj core.WrapObject, err error) error {
+	if result, ok := core.DecodeCloseObject(err); ok {
+		if mo, ok := obj.(*dispatcher.ManagedObject); ok {
+			mo.RequestClose(core.Requested)
+		}
+		return result
+	}
+	return err
 }
 
 // rpcResult holds the response and error from RPC handler

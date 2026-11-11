@@ -25,6 +25,7 @@ naming 本身是一个可独立使用的库（见 [naming/README.md](naming/READ
 | 子包 | 实现的接口 | 说明 |
 |------|-----------|------|
 | `worker/` | `provider.WorkerManagerI` | 每对象一 goroutine，附带 Tick 分片调度与 LRU 淘汰 → [worker/README.md](worker/README.md) |
+| `worker3/` | `provider.WorkerManagerI` | `worker/` 的重新设计：每对象一个 mailbox（一条队列 + 可合并的标志）、一个只做决策的 manager 循环；有界的关闭流水线、主动关闭、Init 退避、Destroy 并发上限、可接手卡住回调的 Kill → [worker3/README.md](worker3/README.md) |
 | `lock/` | `provider.DistributedLockI` | 基于 Redis 的 CAS 锁，holder 值对锁层不透明 → [lock/README.md](lock/README.md) |
 | `sweep_lock/` | `provider.DistributedLockI` | 装饰器：Release 因基础设施错误失败时在后台重试直到 claim 解除 → [sweep_lock/README.md](sweep_lock/README.md) |
 | `naming/` | 自有的 `DiscoveryI[T]` / `RegistryI[T]` 泛型接口 | 基于 etcd 的注册与发现，可独立于框架使用 → [naming/README.md](naming/README.md) |
@@ -79,6 +80,7 @@ Go 的泛型实例化**不会**自动满足非泛型接口，两者之间必须�
 | 文档 | 内容 |
 |------|------|
 | [worker/README.md](worker/README.md) | 每对象一 goroutine、两条通路、两段式关闭、Tick 分片、LRU 淘汰、bypass |
+| [worker3/README.md](worker3/README.md) | 执行模型与状态归属、mailbox、关闭流水线、失败表与退避、Destroy 并发、Kill 的执行权交接、不变量与已知限制 |
 | [picker/README.md](picker/README.md) | 四种无状态路由策略、hostID 定向、错误语义 |
 | [lock/README.md](lock/README.md) | Redis CAS 锁语义、holder 不透明性 |
 | [streammgr/README.md](streammgr/README.md) / [hostmgr/README.md](hostmgr/README.md) | client 侧连接托管 |

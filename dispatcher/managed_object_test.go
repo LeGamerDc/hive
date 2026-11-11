@@ -402,6 +402,8 @@ func TestBeginDestroy_WithStreams(t *testing.T) {
 	}
 
 	// Verify Halting was called on streams
+	waitSignal(t, stream1.haltDone)
+	waitSignal(t, stream2.haltDone)
 	if !stream1.isHalted() {
 		t.Error("Stream 1 should be halted")
 	}
@@ -444,6 +446,7 @@ func TestBeginDestroy_WaitsForRecvDoneInsteadOfServerContext(t *testing.T) {
 
 	done := mo.BeginDestroy(context.Background())
 
+	waitSignal(t, stream.haltDone)
 	if !stream.isHalted() {
 		t.Error("Stream should be halted")
 	}

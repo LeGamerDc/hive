@@ -18,7 +18,7 @@ func (m *mockObject) Destroy(ns, objectKey string, reason core.CloseReason) erro
 	return nil
 }
 
-func (m *mockObject) Tick(tickCount int64, nowMilli int64) {}
+func (m *mockObject) Tick(tickCount int64, nowMilli int64) error { return nil }
 
 func (m *mockObject) OnConnect(ss core.ServerStream) core.ObjectStreamHandler {
 	return nil
@@ -54,7 +54,7 @@ func (m *mockManagedObject) Init() error {
 
 func (m *mockManagedObject) Tick(tickCount int64, nowMilli int64) {
 	if m.object != nil {
-		m.object.Tick(tickCount, nowMilli)
+		_ = m.object.Tick(tickCount, nowMilli)
 	}
 }
 
@@ -247,7 +247,7 @@ func TestManagerIterateShard(t *testing.T) {
 	// Count objects across all shards
 	count := 0
 	for shard := 0; shard < m.Shards(); shard++ {
-		m.IterateShard(shard, func(dispatch func(core.Task) error) bool {
+		m.IterateShard(shard, func(_ core.ObjectKey, dispatch func(core.Task) error) bool {
 			count++
 			return false
 		})
@@ -274,7 +274,7 @@ func TestManagerIterateShardDispatch(t *testing.T) {
 	// Use IterateShard with dispatch to queue a task
 	var dispatched int32
 	for shard := 0; shard < m.Shards(); shard++ {
-		m.IterateShard(shard, func(dispatch func(core.Task) error) bool {
+		m.IterateShard(shard, func(_ core.ObjectKey, dispatch func(core.Task) error) bool {
 			err := dispatch(func(obj core.WrapObject, err error) {
 				if err == nil {
 					atomic.AddInt32(&dispatched, 1)
@@ -515,8 +515,8 @@ func TestManagerCheckAndKickObjects(t *testing.T) {
 	}
 
 	// Kick objects not belonging to "local" keys
-	m.CheckAndKickObjects(func(routeKey string) bool {
-		return routeKey == "local1" || routeKey == "local2"
+	m.CheckAndKickObjects(func(key core.ObjectKey) bool {
+		return key.RouteKey == "local1" || key.RouteKey == "local2"
 	})
 
 	// Wait for kick to complete
@@ -644,10 +644,11 @@ func (o *tickCountingObject) Destroy(ns, objectKey string, reason core.CloseReas
 	return nil
 }
 
-func (o *tickCountingObject) Tick(tickCount int64, nowMilli int64) {
+func (o *tickCountingObject) Tick(tickCount int64, nowMilli int64) error {
 	if o.onTick != nil {
 		o.onTick(tickCount)
 	}
+	return nil
 }
 
 func (o *tickCountingObject) OnConnect(ss core.ServerStream) core.ObjectStreamHandler {
@@ -1043,7 +1044,7 @@ func (o *destroyCountingObject) Destroy(ns, objectKey string, reason core.CloseR
 	return nil
 }
 
-func (o *destroyCountingObject) Tick(tickCount int64, nowMilli int64) {}
+func (o *destroyCountingObject) Tick(tickCount int64, nowMilli int64) error { return nil }
 
 func (o *destroyCountingObject) OnConnect(ss core.ServerStream) core.ObjectStreamHandler {
 	return nil
@@ -1555,8 +1556,8 @@ func TestMigrationKick(t *testing.T) {
 	}
 
 	// 模拟迁移：只保留 key1
-	m.CheckAndKickObjects(func(routeKey string) bool {
-		return routeKey == "key1"
+	m.CheckAndKickObjects(func(key core.ObjectKey) bool {
+		return key.RouteKey == "key1"
 	})
 
 	// 等待销毁
@@ -1619,3 +1620,11 @@ func (d *destroyTrackingManagedObject) Destroy(reason core.CloseReason) error {
 }
 
 func (d *destroyTrackingManagedObject) Refresh() {}
+
+func (*mockManagedObject) CloseRequested() (core.CloseReason, bool) { return 0, false }
+
+func (*mockManagedObject) Activity() core.Activity { return core.Activity{} }
+
+func (*destroyTrackingManagedObject) CloseRequested() (core.CloseReason, bool) { return 0, false }
+
+func (*destroyTrackingManagedObject) Activity() core.Activity { return core.Activity{} }

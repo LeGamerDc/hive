@@ -315,13 +315,13 @@ func (m *mockWorkerManager) Kill(key core.ObjectKey) {
 	delete(m.objects, key.WorkerKey())
 }
 
-func (m *mockWorkerManager) CheckAndKickObjects(isMe func(routeKey string) bool) {
+func (m *mockWorkerManager) CheckAndKickObjects(isMe func(key core.ObjectKey) bool) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
 	for key, obj := range m.objects {
 		objKey := obj.Key()
-		if !isMe(objKey.RouteKey) {
+		if !isMe(objKey) {
 			if mo, ok := obj.(core.ManagedObjectI); ok {
 				_ = mo.Destroy(core.Migrating)
 			}
@@ -358,7 +358,7 @@ func (m *mockWorkerManager) Count() int64 {
 	return int64(len(m.objects))
 }
 
-func (m *mockWorkerManager) IterateShard(shard int, fn func(dispatch func(core.Task) error) bool) {
+func (m *mockWorkerManager) IterateShard(shard int, fn func(key core.ObjectKey, dispatch func(core.Task) error) bool) {
 	m.mu.RLock()
 	objs := make([]core.WrapObject, 0, len(m.objects))
 	for _, obj := range m.objects {
@@ -371,7 +371,7 @@ func (m *mockWorkerManager) IterateShard(shard int, fn func(dispatch func(core.T
 			task(obj, nil)
 			return nil
 		}
-		if fn(dispatch) {
+		if fn(obj.Key(), dispatch) {
 			break
 		}
 	}
@@ -457,10 +457,11 @@ func (m *mockObject) Destroy(ns, objectKey string, reason core.CloseReason) erro
 	return nil
 }
 
-func (m *mockObject) Tick(tickCount int64, nowMilli int64) {
+func (m *mockObject) Tick(tickCount int64, nowMilli int64) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.tickCount = tickCount
+	return nil
 }
 
 func (m *mockObject) OnConnect(ss core.ServerStream) core.ObjectStreamHandler {
@@ -517,6 +518,8 @@ type mockServerStream struct {
 	cancelFn   context.CancelFunc
 	recvDone   chan struct{}
 	recvOnce   sync.Once
+	haltDone   chan struct{}
+	haltOnce   sync.Once
 	mu         sync.Mutex
 }
 
@@ -528,6 +531,7 @@ func newMockServerStream(clientName string) *mockServerStream {
 		ctx:        ctx,
 		cancelFn:   cancel,
 		recvDone:   make(chan struct{}),
+		haltDone:   make(chan struct{}),
 	}
 }
 
@@ -562,6 +566,7 @@ func (m *mockServerStream) Halting() error {
 		return m.haltingErr
 	}
 	m.halted = true
+	m.haltOnce.Do(func() { close(m.haltDone) })
 	return nil
 }
 

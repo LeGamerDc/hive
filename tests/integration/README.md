@@ -86,6 +86,7 @@ Mock 会把这些时序抹平，测出来的"通过"没有说服力。所以这�
 | `close_test.go` | 优雅停机：所有对象走完 Destroy、锁被释放；CloseReason 正确 |
 | `panic_test.go` | Init / Destroy / Tick / OnConnect / StreamHandler / RPC handler 六处 panic 的恢复；panic 后经 streammgr 重连 |
 | `hostmgr_test.go` | Host 级 stream 的收发与目标节点重启后的重连 |
+| `worker3_test.go` | 只有 `standards/worker3` 才有的行为：RPC / Tick 主动关闭后在新实例上继续、Init 退避、Kill 卡在回调里的对象后立即恢复。以 `standards/worker` 运行时跳过 |
 | `setup_test.go` | 环境搭建 + `TestObject` / `TestStreamHandler` 的实现 |
 
 `TestStreamHaltingOnDestroy` 是这套测试里最重要的一个：它是两段式停止唯一的端到端验证。
@@ -100,6 +101,8 @@ p=tests/integration make test
 ```
 
 - **必须带 `-race`**（`make test` 已带）。这套测试的价值有一半在竞态检测上。
+- **同一套用例对两种 WorkerManager 都要通过**：默认用 `standards/worker`，设置 `HIVE_TEST_WORKER=worker3` 改用 `standards/worker3`。
+  套件验证的是框架对外的契约，而不是某个实现的细节，所以换实现不换用例；改动 dispatcher / middleware / worker 时两种都跑。
 - 全套约 3 分钟，主要花在注入的 Init/Destroy 延迟和迁移等待上。
 - `go test ./...` 会让本套件与其它包**并行**竞争同一个 etcd / Redis。
   排查偶发失败时，先单独跑本目录再下结论。

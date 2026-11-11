@@ -16,6 +16,8 @@ import (
 	"github.com/legamerdc/hive/logger"
 	"github.com/legamerdc/hive/provider"
 	"go.uber.org/zap"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 // formatHolder 将节点信息编码为分布式锁的 holder 值。
@@ -163,8 +165,8 @@ func (om *ObjectManager) Start(wm provider.WorkerManagerI) {
 			}
 			om.hash.Store(hash)
 			// Kick objects that don't belong to this node
-			wm.CheckAndKickObjects(func(routeKey string) bool {
-				return om.IsMe(routeKey)
+			wm.CheckAndKickObjects(func(key core.ObjectKey) bool {
+				return om.IsMe(key.RouteKey)
 			})
 
 		case shard := <-refreshCh:
@@ -192,7 +194,7 @@ func (om *ObjectManager) startRefreshTicker(shards int) <-chan int {
 
 // dispatchRefresh dispatches refresh tasks to objects in a shard
 func (om *ObjectManager) dispatchRefresh(wm provider.WorkerManagerI, shard int) {
-	wm.IterateShard(shard, func(dispatch func(core.Task) error) bool {
+	wm.IterateShard(shard, func(_ core.ObjectKey, dispatch func(core.Task) error) bool {
 		// Use injected dispatch to queue refresh task (avoid deadlock)
 		_ = dispatch(func(wrapObj core.WrapObject, err error) {
 			if err != nil {
@@ -200,6 +202,8 @@ func (om *ObjectManager) dispatchRefresh(wm provider.WorkerManagerI, shard int) 
 			}
 			// Cast to ManagedObject and call Refresh
 			if mo, ok := wrapObj.(*ManagedObject); ok {
+				mo.SetActivity(core.ActivityRefresh, nil, 0)
+				defer mo.ClearActivity()
 				mo.Refresh()
 			}
 		})
@@ -250,7 +254,7 @@ func checkHostDown(hr hashring.HashringI, registerKey string, ts int64) bool {
 // Occupy acquires ownership of an object
 func (om *ObjectManager) Occupy(key core.ObjectKey) (core.ObjectI, error) {
 	if om.objectInit == nil {
-		return nil, nil
+		return nil, status.Error(codes.FailedPrecondition, "ObjectInit is required")
 	}
 
 	startTime := time.Now()
@@ -355,6 +359,9 @@ func (om *ObjectManager) initObject(
 		obj, initErr = om.objectInit.InitObject(ns, objectKey)
 		return initErr
 	})
+	if obj == nil && err == nil {
+		err = status.Error(codes.FailedPrecondition, "InitObject returned nil object without error")
+	}
 	return obj, err
 }
 

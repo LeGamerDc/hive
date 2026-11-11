@@ -38,6 +38,7 @@
 //
 //   - WithWorkerManagerCreator is required; the creator must not call back into the
 //     Dispatcher before NewDispatcher returns.
+//   - WithObjectInit is required and must return a non-nil object on success.
 //   - Task callbacks run in the object's worker goroutine: never block for long and
 //     never call back into the same object synchronously.
 //   - TryExecute bypasses the queue and runs in the caller's goroutine; such handlers
@@ -85,6 +86,9 @@ func NewDispatcher(ctx context.Context, opts ...Option) (*Dispatcher, error) {
 	// Validate required options
 	if options.WorkerManagerCreator == nil {
 		return nil, errors.New("WorkerManagerCreator is required")
+	}
+	if options.ObjectInit == nil {
+		return nil, errors.New("ObjectInit is required")
 	}
 
 	ctx, cancel := context.WithCancel(ctx)
@@ -251,11 +255,11 @@ func (d *Dispatcher) Kill(ns, objectKey string) {
 	d.wm.Kill(core.ObjectKey{Namespace: ns, ObjectKey: objectKey})
 }
 
-// Destroy sends a kick signal to an object
+// Destroy requests graceful closure of an existing object with core.Requested.
 func (d *Dispatcher) Destroy(ns, objectKey string) bool {
 	key := core.ObjectKey{Namespace: ns, ObjectKey: objectKey}
 	if d.wm.Exist(key) {
-		d.wm.Kick([]string{key.WorkerKey()}, core.ForceKill)
+		d.wm.Kick([]string{key.WorkerKey()}, core.Requested)
 		return true
 	}
 	return false

@@ -28,7 +28,7 @@ func (t *trackableObject) Destroy(ns, objectKey string, reason core.CloseReason)
 	return nil
 }
 
-func (t *trackableObject) Tick(tickCount int64, nowMilli int64) {}
+func (t *trackableObject) Tick(tickCount int64, nowMilli int64) error { return nil }
 
 func (t *trackableObject) OnConnect(ss core.ServerStream) core.ObjectStreamHandler { return nil }
 
@@ -72,7 +72,7 @@ func (t *trackingManagedObject) Init() error {
 
 func (t *trackingManagedObject) Tick(tickCount int64, nowMilli int64) {
 	if t.object != nil {
-		t.object.Tick(tickCount, nowMilli)
+		_ = t.object.Tick(tickCount, nowMilli)
 	}
 }
 
@@ -118,7 +118,7 @@ func (d *delayedBeginDestroyManagedObject) Init() error {
 
 func (d *delayedBeginDestroyManagedObject) Tick(tickCount int64, nowMilli int64) {
 	if d.object != nil {
-		d.object.Tick(tickCount, nowMilli)
+		_ = d.object.Tick(tickCount, nowMilli)
 	}
 }
 
@@ -1159,3 +1159,15 @@ func (t *tickTrackingManagedObject) Destroy(reason core.CloseReason) error {
 }
 
 func (t *tickTrackingManagedObject) Refresh() {}
+
+func (*trackingManagedObject) CloseRequested() (core.CloseReason, bool) { return 0, false }
+
+func (*trackingManagedObject) Activity() core.Activity { return core.Activity{} }
+
+func (*delayedBeginDestroyManagedObject) CloseRequested() (core.CloseReason, bool) { return 0, false }
+
+func (*delayedBeginDestroyManagedObject) Activity() core.Activity { return core.Activity{} }
+
+func (*tickTrackingManagedObject) CloseRequested() (core.CloseReason, bool) { return 0, false }
+
+func (*tickTrackingManagedObject) Activity() core.Activity { return core.Activity{} }

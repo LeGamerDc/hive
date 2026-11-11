@@ -44,7 +44,8 @@ type ServerStream interface {
 	//
 	// 调用约束：
 	//   - 必须在 Connect 回调（OnConnect）期间调用，且最多调用一次。
-	//   - 若用户未在 Connect 回调中调用，框架会在 Connect 返回后自动以空 metadata 调用。
+	//   - 业务若自行确认，必须在 OnConnect 返回前同步完成，不得交给另一个 goroutine。
+	//   - 若用户未在业务回调中调用，框架会在回调返回后自动以空 metadata 调用。
 	//   - 在 Handle 或 Disconnect 中调用将返回错误。
 	//   - 必须在调用 Send 之前调用；否则提前发送的消息会被客户端丢弃。
 	ConfirmConnected(md metadata.MD) error
